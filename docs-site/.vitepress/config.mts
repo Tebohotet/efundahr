@@ -2,7 +2,7 @@ import { defineConfig } from 'vitepress'
 
 export default defineConfig({
   title: 'eFundaHR Docs',
-  description: 'How to use eFundaHR: people, papers, bank details and access.',
+  description: 'How to use eFundaHR: people, papers, bank details, pay runs and access.',
   lang: 'en',
   cleanUrls: true,
   lastUpdated: true,
@@ -13,6 +13,7 @@ export default defineConfig({
     nav: [
       { text: 'Getting Started', link: '/getting-started/signing-in' },
       { text: 'People', link: '/people/adding-people' },
+      { text: 'Payroll', link: '/payroll/pay-runs' },
       { text: 'Administrators', link: '/admin/access-and-roles' },
       { text: 'Security & Activity Log', link: '/security/activity-log' },
       { text: 'Developer Docs', link: 'https://efundahr-developer.web.app' },
@@ -33,6 +34,13 @@ export default defineConfig({
           { text: 'Papers', link: '/people/papers' },
           { text: 'Bank details', link: '/people/bank-details' },
           { text: 'ID and tax numbers', link: '/people/id-and-tax-numbers' },
+        ],
+      },
+      {
+        text: 'Payroll',
+        items: [
+          { text: 'Pay details', link: '/payroll/pay-details' },
+          { text: 'Pay runs', link: '/payroll/pay-runs' },
         ],
       },
       {

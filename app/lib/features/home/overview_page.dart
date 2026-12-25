@@ -17,7 +17,9 @@ class OverviewPage extends StatelessWidget {
     if (!me.isAdmin && !me.has(Roles.payroll)) {
       return Message(me.has(Roles.employee)
           ? 'Open "My record" to see your details and add your papers.'
-          : 'Pay runs, approvals and reports come with the payroll step. There is nothing for you to do here yet.');
+          : me.has(Roles.approver)
+              ? 'Open "Pay runs" to see what waits for your approval.'
+              : 'Payslips and reports come with the next payroll step. There is nothing for you to do here yet.');
     }
     return Loaded<List<Employee>>(
       source: 'OverviewPage',

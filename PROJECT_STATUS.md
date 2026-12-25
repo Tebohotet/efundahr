@@ -5,16 +5,16 @@ Working memory for whoever picks this up next, human or bot. Update it with ever
 ## Now
 
 Step 1 (foundation) passes all tests on Teboho's computer (2026-12-25). Still to do there: try every page, and set up
-the Firebase projects. Step 2 has started: the payroll calculation is in `functions/src/payroll` with tests, not
-connected to the app yet.
+the Firebase projects. Step 2: calculation, pay details, pay runs and approval are built (server, app, docs).
+To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
 
 ## Next up
 
 - [ ] Teboho: the "Then try" checklist in `PROGRESS.md`
 - [ ] Create `efundahr-dev` (`FIREBASE_SETUP_CHECKLIST.md`)
 - [x] Step 2a: payroll calculation
-- [ ] Step 2b: pay details per person (salary, hours, date of birth), pay runs, approval
-- [ ] Step 2c: payslips (PDF), bank CSV, EMP201
+- [x] Step 2b: pay details per person, pay runs, approval
+- [ ] Step 2c: payslips (PDF), totals of the tax year, settling the year, bank CSV, EMP201
 - [ ] Step 3: payment requests, starting with Ilapha refunds
 - [ ] Step 4: job applications, offers, contracts (needs a decision on `efunda_sign`)
 - [ ] Step 5: connect eFundaSA, CatholicSA and Ilapha to the API
@@ -38,6 +38,9 @@ connected to the app yet.
 - **D12. Tax rates are in code, not in `system/taxTables`** as the first specification said. One wrong digit changes
   everybody's pay, so a change goes through tests and Git. A year without rates is refused.
 - **D13. PAYE per period is the SARS table method**, and the year is settled in the last pay (`settleYear`).
+- **D14. Administrators set salaries, payroll prepares, someone else approves.** Payroll cannot give anyone a raise.
+- **D15. An approver may approve a run with their own pay in it**, because in a small business everybody is in it. The
+  log says `ownPayIncluded`.
 
 ## Waiting on
 

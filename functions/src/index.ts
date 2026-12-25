@@ -1,6 +1,6 @@
 /**
  * eFundaHR Cloud Functions. One folder per feature; export each function here.
- * Next steps (payroll, payment requests, applications) follow the same pattern.
+ * Next steps (payslips, payment requests, applications) follow the same pattern.
  */
 import './config';
 
@@ -9,5 +9,8 @@ export { addMember, updateMember } from './people/members';
 export { openEmployeePrivate, saveEmployee, saveEmployeePrivate, setEmployeeStatus } from './people/employees';
 export { decideDocument, documentUploaded, openDocument } from './documents/documents';
 export { decideBank, openBank, saveBank } from './bank/bank';
+export {
+  cancelPayRun, createPayRun, decidePayRun, refreshPayRun, savePayDetails, savePayRunLine, submitPayRun,
+} from './payroll/payRuns';
 export { createApiKey, revokeApiKey } from './api/keys';
 export { api } from './api/api';

@@ -6,13 +6,30 @@ Nothing counts as working until you have tried it in the running app.
 
 ## Step 2: payroll (started 2026-12-25)
 
-- 🟡 Calculation: PAYE, UIF, SDL, net pay, end of the tax year. 17 tests, with figures from the SARS tables. Run
-  `npm test` in `functions`: 37 of 37 is expected.
+- ✅ Calculation: PAYE, UIF, SDL, net pay, end of the tax year (2026-12-25)
+- 🟡 Pay details and pay runs: 49 server tests expected, 12 rules tests, 5 app tests
+
+### Then try
+
+Start the emulators again and run `npm run seed`: the demo data has new people.
+
+- 🟡 `hr@demo.test`: People, Sipho, **Pay**: add a salary. Payroll can look but not change.
+- 🟡 `payroll@demo.test`: Pay runs, **New**. Thandi and Johan are in it. Fill in hours for Johan. Send for approval.
+- 🟡 Still as payroll: there is no **Approve** button.
+- 🟡 `approver@demo.test`: open the run, send it back with a reason. Payroll sees the reason, sends it again, approve it.
+- 🟡 After approval there are no buttons any more, also not for `hr@demo.test`.
+- 🟡 Activity log: every step is there, without salaries.
+- 🟡 Company: **Pays the skills levy (SDL)** shows Yes.
+- 🟡 A phone-size window: six places in the bottom bar still fit.
+
+### Known gaps
+
 - ⚠️ A payroll practitioner has not checked it yet. Do not pay anybody with it before that.
+- ⚠️ No payslips, bank file or EMP201 yet.
+- ⚠️ The tax is not settled in February or when someone leaves (`settleYear` exists, no pay run uses it).
 - ⚠️ The rates end on 28 February 2027. Add the new ones after the Budget speech.
 - ⚠️ No Employment Tax Incentive (ETI), donations or lump sums. See `developer-site/overview/payroll.md`.
-- ⚠️ A person with a passport needs a date of birth for the tax rebate. It cannot be saved yet.
-- Next: pay runs, approval, payslips, bank file and EMP201.
+- ⚠️ Days for someone who starts or leaves are calendar days; working days must be typed as an amount.
 
 ## Step 1: foundation (2026-12-25)
 

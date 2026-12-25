@@ -4,11 +4,11 @@
 
 | Role | Can do now |
 | --- | --- |
-| Administrator | Everything in the business: people, papers, bank details, access, company details, connected apps |
-| Payroll officer | See people and their statuses. No ID numbers, full account numbers or papers |
+| Administrator | Everything in the business: people, papers, bank details, pay, pay runs, access, company details, connected apps |
+| Payroll officer | See people, their statuses and their pay, and prepare pay runs. Cannot change a salary. No ID numbers, full account numbers or papers |
 | Employee | See their own record, add their own papers and bank details |
-| Approver | Nothing yet. Approves pay runs when payroll is added |
-| Viewer (accountant) | Nothing yet. Sees payslips and reports when payroll is added |
+| Approver | See pay runs, and approve or send back the ones they did not work on |
+| Viewer (accountant) | Nothing yet. Payslips and reports come later |
 
 One person can have more than one role.
 

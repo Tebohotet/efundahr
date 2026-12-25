@@ -24,6 +24,20 @@ class Repository {
   static Stream<Employee?> employee(String t, String e) =>
       _db.doc('tenants/$t/employees/$e').snapshots().map((d) => d.exists ? Employee(d.id, d.data()!) : null);
 
+  static Stream<Map<String, dynamic>?> payDetails(String t, String e) => _db.doc('tenants/$t/payDetails/$e').snapshots().map((d) => d.data());
+
+  static Stream<List<PayRun>> payRuns(String t) => _db
+      .collection('tenants/$t/payRuns')
+      .orderBy('periodEnd', descending: true)
+      .limit(100)
+      .snapshots()
+      .map((s) => [for (final d in s.docs) PayRun(d.id, d.data())]);
+
+  static Stream<PayRun?> payRun(String t, String r) => _db.doc('tenants/$t/payRuns/$r').snapshots().map((d) => d.exists ? PayRun(d.id, d.data()!) : null);
+
+  static Stream<List<PayLine>> payLines(String t, String r) =>
+      _db.collection('tenants/$t/payRuns/$r/lines').orderBy('name').snapshots().map((s) => [for (final d in s.docs) PayLine(d.id, d.data())]);
+
   static Stream<List<Member>> members(String t) =>
       _db.collection('tenants/$t/members').orderBy('displayName').snapshots().map((s) => [for (final d in s.docs) Member.fromDoc(d)]);
 

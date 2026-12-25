@@ -53,7 +53,7 @@ class Message extends StatelessWidget {
 void say(BuildContext context, String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
 /// Runs a change and says how it went. Returns the result, or null when it failed.
-/// When the server asks a lone administrator to confirm their own check, this asks and tries once more.
+/// When there is nobody else to check it, the server asks the person to confirm, this asks and tries once more.
 Future<Map<String, dynamic>?> runChange(BuildContext context, String function, Map<String, dynamic> data, {String? done}) async {
   try {
     final r = await HrApi.call(function, data);
@@ -63,7 +63,7 @@ Future<Map<String, dynamic>?> runChange(BuildContext context, String function, M
     if (!context.mounted) return null;
     if (e.needsOverride && data['override'] != true) {
       final yes = await confirm(context, 'Check your own work?',
-          'You are the only administrator, so nobody else can check this. The activity log will show that you approved it yourself.', 'I checked it');
+          'Nobody else in this business can check this. The activity log will show that you approved it yourself.', 'I checked it');
       if (yes && context.mounted) return runChange(context, function, {...data, 'override': true}, done: done);
       return null;
     }

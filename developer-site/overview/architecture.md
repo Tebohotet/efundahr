@@ -28,7 +28,7 @@ The single claim is `platformAdmin`, for eFundaHR staff. It opens the list of bu
 | `app/` | The Flutter app. One folder per feature under `lib/features` |
 | `packages/efunda_style/` | The CatholicSA look as a package |
 | `functions/src/rules/` | Pure rules, no Firebase: papers, bank, identity, readiness |
-| `functions/src/payroll/` | [The payroll calculation](/overview/payroll), also pure |
+| `functions/src/payroll/` | [Payroll](/overview/payroll): the calculation (pure) and the pay runs |
 | `functions/src/status/` | The one list of statuses |
 | `functions/src/<feature>/` | The functions themselves |
 | `firestore-tests/` | Security rules tests, demo data, the staff-role script |
@@ -40,4 +40,4 @@ Firestore, Storage and functions are in `africa-south1` (Johannesburg).
 
 ## What comes next
 
-Pay runs, approval and payslips, then payment requests (refunds and suppliers), then job applications. Each becomes a new folder in `functions/src` and `app/lib/features`, with its statuses added to the list.
+Payslips and the bank file, then payment requests (refunds and suppliers), then job applications. Each becomes a new folder in `functions/src` and `app/lib/features`, with its statuses added to the list.

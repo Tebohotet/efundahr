@@ -8,6 +8,7 @@ All times are server times. "Server only" means the rules refuse every read and 
 | --- | --- |
 | `name`, `legalName`, `address` | Legal name and address are for payslips |
 | `regNo`, `payeRef`, `uifRef`, `sdlRef` | Or null |
+| `sdlLiable` | `true` or `false`; missing until answered, and then no pay run can start |
 | `status`, `statusReason` | Group `tenant` |
 
 ### `members/{uid}`
@@ -27,14 +28,34 @@ All times are server times. "Server only" means the rules refuse every read and 
 | `checks`, `checkExpires`, `checkNotes`, `docs` | One entry per paper. Same shape as Ilapha, read by `DocRecord.fromMaps`. Group `document` |
 | `loginUid` | The login of this employee |
 
+### `payDetails/{employeeId}`
+
+Read by administrators and payroll. `payType`, `frequency`, `amountCents` (salary per period or rate per hour), `hoursPerWeek`, `allowanceCents`, `travelCents`, `travelKind`, `taxMethod`, `directiveBps`, `uifExempt`, `retirement…Cents`, `medicalPeople`, `medical…Cents`. All money is whole cents.
+
+### `payRuns/{runId}`
+
+Read by administrators, payroll and approvers.
+
+| Field | Notes |
+| --- | --- |
+| `number` | PR0001, counted per business |
+| `frequency`, `periodStart`, `periodEnd`, `payDate` | |
+| `status`, `note` | Group `payRun`; why it was sent back |
+| `totals` | People, gross, PAYE, UIF, SDL, net, cost, problems, warnings |
+| `missing` | Who is not in the run and why |
+| `preparedBy`, `version` | See [Payroll](/overview/payroll) |
+| `employer` | Set at approval: legal name, address and references of that day |
+
+`lines/{employeeId}`: `name`, `employeeNumber`, `occupation`, `included`, `input`, `hours`, `rateCents`, `result`, `problem`, `warnings`.
+
 ### Server only
 
 | Path | What |
 | --- | --- |
-| `employeePrivate/{employeeId}` | ID or passport number, country, tax number |
+| `employeePrivate/{employeeId}` | ID or passport number, country, tax number, date of birth |
 | `bankAccounts/{employeeId}` | Full bank details, who saved and who checked |
 | `externalRefs/{app}_{hash}` | Links another app's id to an employee |
-| `system/counters` | The last employee number |
+| `system/counters` | The last employee and pay run numbers |
 
 ### `auditLog/{id}` and `apiKeys/{keyId}`
 

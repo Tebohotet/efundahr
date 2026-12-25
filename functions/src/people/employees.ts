@@ -73,7 +73,7 @@ export const saveEmployeePrivate = onCall(async (req) => {
   const tenantId = id(p.tenantId, 'tenantId');
   const employeeId = id(p.employeeId, 'employeeId');
   await requireEditor(tenantId, by, ['admin']);
-  const details = ok(privateFrom(p));
+  const details = ok(privateFrom(p, todaySA()));
   const ref = db.doc(`tenants/${tenantId}/employees/${employeeId}`);
   const privateRef = db.doc(`tenants/${tenantId}/employeePrivate/${employeeId}`);
   const others = db.collection(`tenants/${tenantId}/employeePrivate`).where('idNumber', '==', details.idNumber).limit(2);
@@ -104,5 +104,5 @@ export const openEmployeePrivate = onCall(async (req) => {
   const d = (await db.doc(`tenants/${tenantId}/employeePrivate/${employeeId}`).get()).data();
   if (!d) return { saved: false };
   await audit(tenantId, { action: 'employee.private.view', actorUid: by, targetId: employeeId });
-  return { saved: true, idType: d.idType, idNumber: d.idNumber, idCountry: d.idCountry, taxNumber: d.taxNumber };
+  return { saved: true, idType: d.idType, idNumber: d.idNumber, idCountry: d.idCountry, taxNumber: d.taxNumber, birthDate: d.birthDate ?? null };
 });

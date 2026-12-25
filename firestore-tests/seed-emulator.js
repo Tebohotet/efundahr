@@ -3,7 +3,7 @@
 //
 // Demo logins (password for all: Demo-Pass-2026):
 //   staff@demo.test (eFundaHR staff), hr@demo.test and boss@demo.test (administrators), payroll@demo.test,
-//   limpho@demo.test (employee)
+//   limpho@demo.test (employee), approver@demo.test (approver)
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
@@ -28,8 +28,8 @@ const staff = await ensureUser('staff@demo.test', 'eFundaHR Staff');
 await auth.setCustomUserClaims(staff, { platformAdmin: true });
 
 const t = db.doc('tenants/sunrise');
-await t.set({ name: 'Sunrise Academy', legalName: 'Sunrise Academy NPC', address: '1 Demo Street, Vredenburg', status: 'active', createdAt: now });
-await t.collection('system').doc('counters').set({ employees: 3 });
+await t.set({ name: 'Sunrise Academy', legalName: 'Sunrise Academy NPC', address: '1 Demo Street, Vredenburg', status: 'active', sdlLiable: true, createdAt: now });
+await t.collection('system').doc('counters').set({ employees: 5 }, { merge: true });
 
 const employee = (id, n, data) => t.collection('employees').doc(id).set({
   employeeNumber: `E000${n}`, workerType: 'employee', email: null, phone: null, department: null, source: { app: 'manual', externalRef: null },
@@ -39,10 +39,26 @@ await employee('limpho', 1, { firstName: 'Limpho', lastName: 'Demo', occupation:
 await employee('sipho', 2, { firstName: 'Sipho', lastName: 'Demo', occupation: 'Caretaker', startDate: '2026-03-01', status: 'draft' });
 await employee('anna', 3, { firstName: 'Anna', lastName: 'Demo', occupation: 'Driver', startDate: null, status: 'draft', workerType: 'commission_driver', source: { app: 'ilapha', externalRef: 'driver-77' } });
 
+// Two people who can be paid, for the first pay run. A passport and a date of birth, so that no real-looking ID is needed.
+const paid = async (id, n, data, pay) => {
+  await employee(id, n, {
+    status: 'active', idType: 'passport', hasTaxNumber: true, bank: { status: 'verified', name: 'FNB', last4: '0000' },
+    checks: { id: 'verified', contract: 'verified', bankLetter: 'verified', workPermit: 'verified' }, checkExpires: { id: '2030-12-31', workPermit: '2030-12-31' }, ...data,
+  });
+  await t.collection('employeePrivate').doc(id).set({ idType: 'passport', idNumber: `DEMO000${n}`, idCountry: 'LS', taxNumber: '0000000000', birthDate: '1988-05-20' });
+  await t.collection('payDetails').doc(id).set({
+    hoursPerWeek: 40, allowanceCents: 0, travelCents: 0, travelKind: 'travel', taxMethod: 'tables', directiveBps: null, uifExempt: false,
+    retirementEmployeeCents: 0, retirementEmployerCents: 0, medicalPeople: 0, medicalEmployeeCents: 0, medicalEmployerCents: 0, ...pay,
+  });
+};
+await paid('thandi', 4, { firstName: 'Thandi', lastName: 'Demo', occupation: 'Principal', startDate: '2026-01-05' }, { payType: 'salary', frequency: 'monthly', amountCents: 32_000_00, retirementEmployeeCents: 1_600_00, retirementEmployerCents: 1_600_00 });
+await paid('johan', 5, { firstName: 'Johan', lastName: 'Demo', occupation: 'Gardener', startDate: '2026-06-01' }, { payType: 'hourly', frequency: 'monthly', amountCents: 48_50 });
+
 const people = [
   ['hr@demo.test', 'Nomsa HR', ['admin']],
   ['boss@demo.test', 'Pieter Boss', ['admin', 'approver']],
   ['payroll@demo.test', 'Zanele Payroll', ['payroll']],
+  ['approver@demo.test', 'Musa Approver', ['approver']],
   ['limpho@demo.test', 'Limpho Demo', ['employee'], { employeeId: 'limpho' }],
 ];
 for (const [email, displayName, roles, extra = {}] of people) {

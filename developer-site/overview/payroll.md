@@ -1,20 +1,35 @@
-# Payroll calculation
+# Payroll
 
 `functions/src/payroll/` turns the earnings of one person for one pay period into net pay. It uses no database and no clock, so the same input always gives the same payslip.
 
 ::: warning
-Not connected to the app yet: pay runs, approval and payslips come next. A payroll practitioner must check it before anybody is paid with it.
+A payroll practitioner must check it before anybody is paid with it.
 :::
 
 | File | What |
 | --- | --- |
+| `payRuns.ts` | The Cloud Functions: pay details, pay runs, approval |
+| `line.ts` | One person in a pay run: who belongs in it, days worked, warnings, totals |
+| `payDetails.ts` | Checks what was typed: salary, hours, extra pay, deductions |
 | `calculate.ts` | `calculatePay(input)`: the whole calculation. Returns a result, or a text that says what is wrong |
 | `tax.ts` | PAYE, age groups, medical credit, `settleYear` for the end of the tax year |
 | `taxTables.ts` | The official figures per tax year, with their sources |
 | `wages.ts` | Hours to money: overtime, Sundays, public holidays |
 | `money.ts` | Whole cents, rounded once |
 
-## The steps
+## Pay runs
+
+`draft` → `submitted` → `approved`. See [Statuses](/reference/statuses).
+
+- **Figures are stored, not worked out on screen.** Each `lines/{employeeId}` has the input, the result and how the tax was found.
+- **`version` goes up with every change.** `decidePayRun` needs the version that was looked at.
+- **`preparedBy` lists everybody who touched the figures.** None of them may approve, unless nobody else has the role.
+- **`submitPayRun` works everything out again.** When a figure changed, the run stays a draft and answers `{changed: true}`.
+- **Approval freezes the run**, with the legal name, address and references of the business as they were.
+- Two runs with the same frequency cannot overlap. A cancelled one does not count.
+- Only worker type `employee` is in a pay run. Drivers on commission, contractors and clergy are not (decision D5).
+
+## The steps of the calculation
 
 1. **Taxable pay.** Earnings, 80% of a travel allowance (20% when it is mostly for work), and what the employer pays into a retirement fund or medical scheme.
 2. **Balance.** Less retirement contributions, at most 27.5% of the pay and R430 000 a year.
@@ -41,6 +56,8 @@ The figures are in code and not in the database, so that a change goes through t
 
 ## Not included yet
 
+- `settleYear` is tested but no pay run uses it yet. Needed for February 2027 and for people who leave
+- Totals of the tax year so far, and opening amounts for a business that starts in the middle of a year
 - Employment Tax Incentive (ETI), which can lower the PAYE a business pays over for young workers
 - Donations through payroll, and lump sums such as severance pay, which need a directive
 - IRP5 source codes, needed for the yearly EMP501

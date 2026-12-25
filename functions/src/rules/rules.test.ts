@@ -22,9 +22,10 @@ test('SA ID numbers: length, date and check digit', () => {
 });
 
 test('private details: spaces are fine, passports need a country, tax number is optional', () => {
-  assert.deepEqual(privateFrom({ idType: 'sa_id', idNumber: '800101 5009 087', taxNumber: '' }), { idType: 'sa_id', idNumber: '8001015009087', idCountry: null, taxNumber: null });
-  assert.equal(typeof privateFrom({ idType: 'passport', idNumber: 'AB123456' }), 'string');
-  assert.equal(typeof privateFrom({ idType: 'passport', idNumber: 'AB123456', idCountry: 'zw' }), 'object');
+  assert.deepEqual(privateFrom({ idType: 'sa_id', idNumber: '800101 5009 087', taxNumber: '' }, '2026-12-25'), { idType: 'sa_id', idNumber: '8001015009087', idCountry: null, taxNumber: null, birthDate: '1980-01-01' });
+  assert.equal(typeof privateFrom({ idType: 'passport', idNumber: 'AB123456' }, '2026-12-25'), 'string');
+  assert.equal(typeof privateFrom({ idType: 'passport', idNumber: 'AB123456', idCountry: 'zw' }, '2026-12-25'), 'object');
+  assert.equal(typeof privateFrom({ idType: 'passport', idNumber: 'AB123456', idCountry: 'zw', birthDate: '1990-02-30' }, '2026-12-25'), 'string');
   assert.equal(validTaxNumber('0123456789'), true);
   assert.equal(validTaxNumber('5123456789'), false);
 });

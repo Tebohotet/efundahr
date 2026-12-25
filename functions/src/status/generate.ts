@@ -1,7 +1,7 @@
 import { STATUSES, type StatusDef } from './statuses';
 
 const TITLES: Record<string, string> = {
-  tenant: 'Business', member: 'Person with access', employee: 'Employee', document: 'Document', bank: 'Bank details',
+  tenant: 'Business', member: 'Person with access', employee: 'Employee', document: 'Document', bank: 'Bank details', payRun: 'Pay run',
 };
 
 /** app/assets/statuses.json */

@@ -180,5 +180,37 @@
         "pending"
       ]
     }
+  },
+  "payRun": {
+    "draft": {
+      "label": "Draft",
+      "tone": "outline",
+      "help": "Being prepared. The figures can still change.",
+      "next": [
+        "submitted",
+        "cancelled"
+      ]
+    },
+    "submitted": {
+      "label": "Waiting for approval",
+      "tone": "brass",
+      "help": "Someone who did not prepare it must approve it or send it back.",
+      "next": [
+        "approved",
+        "draft"
+      ]
+    },
+    "approved": {
+      "label": "Approved",
+      "tone": "sage",
+      "help": "Final. Nothing in it can change. Correct a mistake in the next pay run.",
+      "next": []
+    },
+    "cancelled": {
+      "label": "Cancelled",
+      "tone": "red",
+      "help": "Stopped before approval. Nobody is paid from it.",
+      "next": []
+    }
   }
 }

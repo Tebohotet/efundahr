@@ -36,28 +36,34 @@ export const validPassport = (number: string, country: string): boolean => /^[A-
 /** Income tax reference: 10 digits starting with 0, 1, 2, 3 or 9. This checks the shape only, not with SARS. */
 export const validTaxNumber = (n: string): boolean => /^[01239]\d{9}$/.test(n);
 
+const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
+
 export interface PrivateDetails {
   idType: 'sa_id' | 'passport';
   idNumber: string;
   /** Country of the passport, 2 letters. Null for a South African ID. */
   idCountry: string | null;
   taxNumber: string | null;
+  /** From the ID number, or typed for a passport (may be missing). The tax rebate depends on it. */
+  birthDate: string | null;
 }
 
 /** Cleans what was typed, or says what is wrong. */
-export function privateFrom(p: Record<string, unknown>): PrivateDetails | string {
+export function privateFrom(p: Record<string, unknown>, today: string): PrivateDetails | string {
   const clean = (v: unknown) => String(v ?? '').toUpperCase().replace(/[\s-]/g, '');
   const idNumber = clean(p.idNumber);
   const taxNumber = clean(p.taxNumber);
   if (taxNumber && !validTaxNumber(taxNumber)) return 'A tax number has 10 digits and starts with 0, 1, 2, 3 or 9.';
   if (p.idType === 'sa_id') {
     if (!validSaId(idNumber)) return 'That is not a valid South African ID number. Check all 13 digits.';
-    return { idType: 'sa_id', idNumber, idCountry: null, taxNumber: taxNumber || null };
+    return { idType: 'sa_id', idNumber, idCountry: null, taxNumber: taxNumber || null, birthDate: birthDateFromSaId(idNumber, today) };
   }
   if (p.idType === 'passport') {
     const idCountry = String(p.idCountry ?? '').trim().toUpperCase();
     if (!validPassport(idNumber, idCountry)) return 'Give the passport number as printed and the country (2 letters, e.g. ZW).';
-    return { idType: 'passport', idNumber, idCountry, taxNumber: taxNumber || null };
+    const birthDate = String(p.birthDate ?? '').trim() || null;
+    if (birthDate && !(isDate(birthDate) && birthDate > '1900' && birthDate < today)) return 'The date of birth looks like 1990-12-31.';
+    return { idType: 'passport', idNumber, idCountry, taxNumber: taxNumber || null, birthDate };
   }
   return 'Choose South African ID or passport.';
 }

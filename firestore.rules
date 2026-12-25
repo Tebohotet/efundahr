@@ -38,6 +38,22 @@ service cloud.firestore {
       match /employeePrivate/{e} { allow read, write: if false; }
       match /bankAccounts/{e} { allow read, write: if false; }
 
+      // Salaries: for the people who set them and who work with them. Not for the approver, who sees them per pay run.
+      match /payDetails/{e} {
+        allow read: if hasRole(t, ['admin', 'payroll']);
+        allow write: if false;
+      }
+
+      // Pay runs and the figures per person. An employee does not see these; payslips come separately.
+      match /payRuns/{r} {
+        allow read: if hasRole(t, ['admin', 'payroll', 'approver']);
+        allow write: if false;
+        match /lines/{e} {
+          allow read: if hasRole(t, ['admin', 'payroll', 'approver']);
+          allow write: if false;
+        }
+      }
+
       // Nobody can change or delete the audit log, administrators included.
       match /auditLog/{id} {
         allow read: if hasRole(t, ['admin']);

@@ -24,6 +24,8 @@ This differs from CatholicSA on purpose. There a super admin can clear the audit
 | `employee.private.save`, `employee.private.view` | whether the ID changed, whether there is a tax number |
 | `document.upload`, `document.view`, `document.decide` | kind, result |
 | `bank.save`, `bank.view`, `bank.decide` | bank and last 4 digits before and after; result |
+| `pay.details` | names of changed fields, never the amounts |
+| `payrun.create`, `payrun.line`, `payrun.submit`, `payrun.decide`, `payrun.cancel` | run number, people, net total; result and reason; `ownPayIncluded` when the approver is in the run |
 | `apiKey.create`, `apiKey.revoke` | name, app |
 
 `soleAdminOverride: true` marks a check that someone did on their own work.

@@ -58,3 +58,14 @@ Group name in code: `bank`
 | `pending` | Waiting for a check | Saved or changed. A second person must check it before any payment. | `verified`, `rejected` |
 | `verified` | Verified | A second person compared it with the bank letter. | `pending` |
 | `rejected` | Not accepted | Does not match the bank letter. | `pending` |
+
+## Pay run
+
+Group name in code: `payRun`
+
+| Status | Shown as | Meaning | Can become |
+| --- | --- | --- | --- |
+| `draft` | Draft | Being prepared. The figures can still change. | `submitted`, `cancelled` |
+| `submitted` | Waiting for approval | Someone who did not prepare it must approve it or send it back. | `approved`, `draft` |
+| `approved` | Approved | Final. Nothing in it can change. Correct a mistake in the next pay run. | nothing (final) |
+| `cancelled` | Cancelled | Stopped before approval. Nobody is paid from it. | nothing (final) |

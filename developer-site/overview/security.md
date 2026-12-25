@@ -7,6 +7,8 @@ Not legal advice. A privacy lawyer must review the agreements before real people
 | Data | App reads it directly | Through a function (logged) |
 | --- | --- | --- |
 | Employee details and statuses | Administrator, payroll, the employee (own) | |
+| Salaries (`payDetails`) | Administrator, payroll | |
+| Pay runs | Administrator, payroll, approver | |
 | ID and tax numbers | Nobody | Administrator |
 | Full bank details | Nobody | Administrator |
 | Papers | Nobody | Administrator, the employee (own) |
@@ -15,8 +17,8 @@ Not legal advice. A privacy lawyer must review the agreements before real people
 
 ## Rules we do not break
 
-1. **Nobody checks their own work.** Bank details need a second administrator. A lone administrator must confirm, and the log records it.
-2. **A check belongs to one version.** `decideDocument` and `decideBank` refuse when the paper or the account changed after it was opened.
+1. **Nobody checks their own work.** Bank details need a second administrator, and a pay run needs someone who did not work on it. A lone administrator must confirm, and the log records it.
+2. **A check belongs to one version.** `decideDocument`, `decideBank` and `decidePayRun` refuse when the paper, the account or the run changed after it was opened.
 3. **Private numbers never go into logs**, error messages, the API or the employee record. Tests check this.
 4. **No download links for papers.** A link works for anyone who has it.
 5. **No device cache.** Firestore persistence is off, because the computer may be shared.

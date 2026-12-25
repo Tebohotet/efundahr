@@ -24,6 +24,12 @@ const auditLabels = {
   'bank.save': 'Bank details saved',
   'bank.view': 'Bank details viewed',
   'bank.decide': 'Bank details checked',
+  'pay.details': 'Pay details changed',
+  'payrun.create': 'Pay run started',
+  'payrun.line': 'Pay run figures changed',
+  'payrun.submit': 'Pay run sent for approval',
+  'payrun.decide': 'Pay run approved or sent back',
+  'payrun.cancel': 'Pay run cancelled',
   'apiKey.create': 'App connected',
   'apiKey.revoke': 'App key stopped',
 };

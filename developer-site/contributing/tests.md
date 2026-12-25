@@ -4,9 +4,9 @@ Every part has its own tests. GitHub runs all of them before a deploy.
 
 | What | Where | Needs | Tests |
 | --- | --- | --- | --- |
-| Server functions and rules | `functions` | Node | 37 |
-| Security rules (Firestore, Storage) | `firestore-tests` | Node and Java | 11 |
-| App | `app` | Flutter | 3 |
+| Server functions and rules | `functions` | Node | 49 |
+| Security rules (Firestore, Storage) | `firestore-tests` | Node and Java | 12 |
+| App | `app` | Flutter | 5 |
 | Look of the app | `packages/efunda_style` | Flutter | 4 |
 | Documentation sites | `docs-site`, `developer-site` | Node | 1 check, then the build |
 
@@ -45,6 +45,8 @@ They call the real functions with a small database in memory (`src/testing/fakeD
 - **Starting or leaving inside a period:** the worked examples in the SARS guide.
 - **UIF, SDL, retirement, medical credit:** ceilings, limits, and who does not pay.
 - **Bonus and the end of the tax year:** a bonus is taxed once, and too much tax in a busy month is paid back.
+- **Pay runs:** who is in them, days worked, problems that stop a run, one run per period.
+- **Approval:** nobody who worked on a run approves it, an older version is refused, and nothing changes after approval.
 - **Wrong input:** explained, never guessed. A tax year without rates is refused.
 
 ### Security rules
@@ -52,6 +54,7 @@ They call the real functions with a small database in memory (`src/testing/fakeD
 They try to go around the app and talk to the database directly.
 
 - Each role reads only what it should. Nobody reads ID numbers, bank details or key hashes.
+- Salaries are for administrators and payroll, pay runs also for the approver.
 - Nobody changes anything directly, administrators included. The activity log cannot be changed or deleted.
 - Papers can be added, but not read, replaced or deleted.
 
@@ -59,6 +62,7 @@ They try to go around the app and talk to the database directly.
 
 ### App and look
 
+- Money is shown and typed back correctly, and a pay run line shows net pay, warnings and cost.
 - Statuses load from the generated file, and an unknown one does not crash the app.
 - A form asks for required fields before it calls the server.
 - The app name is in the middle of the header, the menu is spread evenly over the full width, and nothing overflows on a narrow phone.

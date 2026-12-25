@@ -1,8 +1,8 @@
 [
   {
-    "title": "Pay runs, approval, payslips and bank file",
+    "title": "Payslips, bank file and EMP201",
     "status": "next",
-    "summary": "Pay details per person, pay runs that a second person approves, PDF payslips, a bank file and the EMP201 figures."
+    "summary": "PDF payslips that employees open in the app, totals of the tax year, a bank file and the EMP201 figures."
   },
   {
     "title": "Payment requests: refunds and suppliers",
@@ -13,6 +13,13 @@
     "title": "Job applications, offers and contracts",
     "status": "next",
     "summary": "From vacancy to signed contract, then straight into onboarding."
+  },
+  {
+    "date": "2026-12-25",
+    "title": "Pay details and pay runs",
+    "status": "testing",
+    "summary": "Salary or hourly pay per person, pay runs with hours, extra pay and deductions, and approval by someone who did not prepare the run.",
+    "nextSteps": "Try the pay run steps in PROGRESS.md on the emulators."
   },
   {
     "date": "2026-12-25",

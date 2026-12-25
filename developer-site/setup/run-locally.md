@@ -34,10 +34,13 @@ cd ../app && flutter run -d chrome --dart-define=USE_EMULATORS=true
 | `hr@demo.test` | Administrator |
 | `boss@demo.test` | Second administrator, to approve bank details |
 | `payroll@demo.test` | Payroll officer |
+| `approver@demo.test` | Approver of pay runs |
 | `limpho@demo.test` | Employee |
 | `staff@demo.test` | eFundaHR staff |
 
 The password for all of them is `Demo-Pass-2026`. They exist only in the emulator. Stopping it deletes everything.
+
+Thandi (salary) and Johan (per hour) can be paid, so you can try a pay run at once.
 
 The database is at `http://127.0.0.1:4000`. Emails are not sent; the link to set a password is printed in window 1.
 

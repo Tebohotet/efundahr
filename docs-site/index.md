@@ -3,7 +3,7 @@ layout: home
 hero:
   name: eFundaHR Docs
   text: How to use the app
-  tagline: Adding people, checking papers and bank details, and giving access, in plain English.
+  tagline: Adding people, checking papers and bank details, pay runs and access, in plain English.
   actions:
     - theme: brand
       text: Get started
@@ -18,6 +18,9 @@ features:
   - title: Papers & Bank Details
     details: Upload, view and check them safely. Nobody approves their own bank details.
     link: /people/papers
+  - title: Payroll
+    details: Set someone's pay, prepare a pay run and let another person approve it.
+    link: /payroll/pay-runs
   - title: Access & Roles
     details: Who may see and do what in your business.
     link: /admin/access-and-roles

@@ -27,6 +27,7 @@ class PrivateSection extends StatelessWidget {
           FieldSpec('idType', 'Kind of ID', required: true, options: {'sa_id': 'South African ID', 'passport': 'Passport'}),
           FieldSpec('idNumber', 'ID or passport number', required: true),
           FieldSpec('idCountry', 'Passport country', hint: '2 letters, e.g. ZW. Leave empty for a South African ID.'),
+          FieldSpec('birthDate', 'Date of birth', isDate: true, hint: 'For a passport. A South African ID number already contains it.'),
           FieldSpec('taxNumber', 'Tax number', hint: '10 digits. Can be added later.'),
         ],
         function: 'saveEmployeePrivate',
@@ -47,6 +48,7 @@ class PrivateSection extends StatelessWidget {
           width: 420,
           child: Facts({
             r['idType'] == 'passport' ? 'Passport (${r['idCountry']})' : 'South African ID': '${r['idNumber'] ?? ''}',
+            'Date of birth': '${r['birthDate'] ?? ''}',
             'Tax number': '${r['taxNumber'] ?? ''}',
           }),
         ),

@@ -8,6 +8,7 @@
 | PAYE reference | 7 and 9 digits |
 | SDL reference | L and 9 digits |
 | UIF reference | As on your UIF letter |
+| Pays the skills levy (SDL) | **Yes** when you expect to pay more than R500 000 in wages in the next 12 months. A pay run needs an answer |
 
 ## Business status
 

@@ -34,7 +34,10 @@ beforeEach(async () => {
       await setDoc(doc(db, `tenants/${T}/employees/${e}`), { firstName: e, status: 'active' });
       await setDoc(doc(db, `tenants/${T}/employeePrivate/${e}`), { idNumber: 'secret' });
       await setDoc(doc(db, `tenants/${T}/bankAccounts/${e}`), { account: 'secret' });
+      await setDoc(doc(db, `tenants/${T}/payDetails/${e}`), { amountCents: 1 });
+      await setDoc(doc(db, `tenants/${T}/payRuns/r1/lines/${e}`), { name: e });
     }
+    await setDoc(doc(db, `tenants/${T}/payRuns/r1`), { status: 'draft' });
     await setDoc(doc(db, `tenants/${T}/auditLog/a1`), { action: 'x', actorUid: 'hr' });
     await setDoc(doc(db, `tenants/${T}/apiKeys/k1`), { name: 'Ilapha' });
     await setDoc(doc(db, 'apiKeyHashes/k1'), { hash: 'secret' });
@@ -54,6 +57,18 @@ test('administrators and payroll list employees; other roles do not', async () =
 test('an employee opens only their own record', async () => {
   await assertSucceeds(getDoc(doc(as('limpho'), `tenants/${T}/employees/e1`)));
   await assertFails(getDoc(doc(as('limpho'), `tenants/${T}/employees/e2`)));
+});
+
+test('salaries and pay runs: only for the roles that work with them, and nobody writes', async () => {
+  const [salary, run, line] = [`tenants/${T}/payDetails/e1`, `tenants/${T}/payRuns/r1`, `tenants/${T}/payRuns/r1/lines/e1`];
+  for (const u of ['hr', 'pay']) await assertSucceeds(getDoc(doc(as(u), salary)));
+  for (const u of ['approver', 'viewer', 'limpho', 'gone', 'outsider']) await assertFails(getDoc(doc(as(u), salary)));
+  for (const u of ['hr', 'pay', 'approver']) {
+    await assertSucceeds(getDocs(collection(as(u), `tenants/${T}/payRuns`)));
+    await assertSucceeds(getDocs(collection(as(u), `${run}/lines`)));
+  }
+  for (const u of ['viewer', 'limpho', 'gone', 'outsider']) for (const p of [run, line]) await assertFails(getDoc(doc(as(u), p)));
+  for (const p of [salary, run, line]) await assertFails(updateDoc(doc(as('hr'), p), { status: 'approved' }));
 });
 
 test('nobody reads ID numbers, bank details or key hashes directly', async () => {

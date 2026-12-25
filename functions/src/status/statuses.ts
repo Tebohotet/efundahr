@@ -44,6 +44,12 @@ export const STATUSES = {
     verified: { label: 'Verified', tone: 'sage', help: 'A second person compared it with the bank letter.', next: ['pending'] },
     rejected: { label: 'Not accepted', tone: 'red', help: 'Does not match the bank letter.', next: ['pending'] },
   },
+  payRun: {
+    draft: { label: 'Draft', tone: 'outline', help: 'Being prepared. The figures can still change.', next: ['submitted', 'cancelled'] },
+    submitted: { label: 'Waiting for approval', tone: 'brass', help: 'Someone who did not prepare it must approve it or send it back.', next: ['approved', 'draft'] },
+    approved: { label: 'Approved', tone: 'sage', help: 'Final. Nothing in it can change. Correct a mistake in the next pay run.', next: [] },
+    cancelled: { label: 'Cancelled', tone: 'red', help: 'Stopped before approval. Nobody is paid from it.', next: [] },
+  },
 } as const satisfies Record<string, Record<string, StatusDef>>;
 
 export type StatusGroup = keyof typeof STATUSES;

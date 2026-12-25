@@ -34,6 +34,8 @@ export const updateTenant = onCall(async (req) => {
   const tenantId = id(p.tenantId, 'tenantId');
   await requireEditor(tenantId, by, ['admin']);
   const fields = {
+    // Not sent = not changed. A pay run needs an answer.
+    ...(p.sdl ? { sdlLiable: oneOf(p.sdl, 'SDL', ['yes', 'no']) === 'yes' } : {}),
     name: str(p.name, 'Business name', 2, 100),
     legalName: str(p.legalName, 'Legal name', 2, 150),
     address: optStr(p.address, 'Address', 300),

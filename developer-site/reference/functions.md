@@ -17,6 +17,11 @@ The app calls these with `HrApi.call(name, data)`. All of them check the role fi
 | `saveBank` | Admin, own | Status goes back to waiting |
 | `openBank` | Admin | Full details and a `version` |
 | `decideBank` | Admin, not the one who saved | Needs the `version` that was looked at |
+| `savePayDetails` | Admin | Salary or rate, tax, fixed deductions |
+| `createPayRun`, `refreshPayRun`, `cancelPayRun` | Admin, payroll | Draft only, except for making a new one |
+| `savePayRunLine` | Admin, payroll | Hours, extra pay, deductions, or leave someone out |
+| `submitPayRun` | Admin, payroll | To the approver. Answers `{status, changed}` |
+| `decidePayRun` | Admin, approver, not who prepared it | Approved, or back to draft with a reason |
 | `createApiKey`, `revokeApiKey` | Admin | Keys for other apps |
 | `api` | API key | The [HTTP API](/api/overview) |
 
@@ -24,7 +29,7 @@ The app calls these with `HrApi.call(name, data)`. All of them check the role fi
 
 ## When a lone administrator checks their own work
 
-The function answers `failed-precondition` with details `{needsOverride: true}`. The app asks for confirmation and calls again with `override: true`. With two or more active administrators the answer is always no.
+The function answers `failed-precondition` with details `{needsOverride: true}`. The app asks for confirmation and calls again with `override: true`. When someone else has the role, the answer is always no.
 
 ## Adding a function
 

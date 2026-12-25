@@ -74,6 +74,7 @@ function writer(queue: (() => void)[]) {
     set: (r: any, d: Data, o?: { merge?: boolean }) => (queue.push(() => write('set', r.path, d, o?.merge)), w),
     create: (r: any, d: Data) => (queue.push(() => write('create', r.path, d)), w),
     update: (r: any, d: Data) => (queue.push(() => write('update', r.path, d)), w),
+    delete: (r: any) => (queue.push(() => store.delete(r.path)), w),
   };
   return w;
 }
