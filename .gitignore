@@ -14,8 +14,8 @@ service-account*.json
 # Node
 node_modules/
 functions/lib/
-.vitepress/cache/
-.vitepress/dist/
+**/.vitepress/cache/
+**/.vitepress/dist/
 npm-debug.log*
 
 # Firebase
