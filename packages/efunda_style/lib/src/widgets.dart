@@ -28,7 +28,7 @@ class SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 14),
-        child: Row(children: [
+        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Text(numeral, style: const TextStyle(color: AppColors.brass, fontStyle: FontStyle.italic, fontFamily: appSerif, fontSize: 14)),
           const SizedBox(width: 12),
           Flexible(child: Text(title, style: const TextStyle(fontFamily: appSerif, fontSize: 22, color: AppColors.stoneDark))),
@@ -64,7 +64,7 @@ class Pill extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: TextStyle(color: outline ? AppColors.ink : Colors.white, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.4),
+        style: TextStyle(color: outline ? AppColors.ink : Colors.white, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.4),
       ),
     );
   }
@@ -83,5 +83,16 @@ class PaperCard extends StatelessWidget {
         padding: padding,
         decoration: BoxDecoration(color: AppColors.paperDark, borderRadius: BorderRadius.circular(4)),
         child: child,
+      );
+}
+
+/// "Powered by eFundaSA", as in CatholicSA.
+class PoweredByBadge extends StatelessWidget {
+  const PoweredByBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        child: Text('Powered by eFundaSA', style: TextStyle(fontSize: 10, color: Colors.black45, fontStyle: FontStyle.italic)),
       );
 }

@@ -6,11 +6,11 @@ Look here before writing something new.
 
 | Package | What eFundaHR uses |
 | --- | --- |
-| `efunda_core` | `EfundaShell`, `ProfileMenu`, `AppLog`, `LogsView` |
+| `efunda_core` | `AppLog`, `LogsView`, `ShellDestination`, `ProfileMenuItem` |
 | `efunda_docs` | `pickDocument`, `openSecureDoc`, `DocChecklist`, `DocRecord` |
-| `efunda_style` (in this repo) | `efundaTheme`, `SectionLabel`, `Pill`, `AdminMenuCard`, `AdminSectionHost` |
+| `efunda_style` (in this repo) | `AppFrame`, `AppPageHeader`, `AppLogo`, `efundaTheme`, `SectionLabel`, `Pill`, `AdminMenuCard`, `AdminSectionHost` |
 
-`efunda_style` keeps CatholicSA's own names, so CatholicSA can switch to it by changing imports.
+`efunda_style` keeps CatholicSA's own names, so CatholicSA can switch to it by changing imports. `EfundaShell` from `efunda_core` is not used: it has a side menu on wide screens, and CatholicSA has a bar at the bottom.
 
 ## Taken over from another app
 

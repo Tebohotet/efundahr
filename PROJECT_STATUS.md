@@ -4,8 +4,9 @@ Working memory for whoever picks this up next, human or bot. Update it with ever
 
 ## Now
 
-Step 1 (foundation) is built. Function tests pass (20). The Flutter code was type-checked without errors, but the app
-itself, the security rules tests and the deploy workflow have not been run yet.
+Step 1 (foundation) is built and the server tests pass on Teboho's computer. On 2026-12-25 the design was matched to
+CatholicSA (documentation sites and app), and a gap in `storage.rules` was closed. Still to run: the security rules
+tests again, the new `efunda_style` tests, the app itself and the deploy workflow.
 
 ## Next up
 
@@ -28,6 +29,10 @@ itself, the security rules tests and the deploy workflow have not been run yet.
 - **D7. The audit log cannot be cleared.** Different from CatholicSA on purpose.
 - **D8. ID, tax and bank numbers are server only**, and every look is logged.
 - **D9. The CatholicSA look is a package here** (`packages/efunda_style`). CatholicSA itself was not changed.
+- **D10. eFundaHR looks the same as CatholicSA**, so that people who use both are not confused: same header, bottom bar,
+  sign-in page, colors and documentation sites. Only the name and icon differ. In the sites' top bar the links are
+  centered and light, because dark on stone could not be read.
+- **D11. Papers are never replaced in Storage.** A new copy gets a new name; the rule requires `resource == null`.
 
 ## Waiting on
 

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../data/repository.dart';
 import '../../models/models.dart';
 import '../../models/status_book.dart';
+import '../../widgets/account_menu.dart';
 import '../../widgets/common.dart';
 import '../staff/staff_page.dart';
 import 'home_shell.dart';
@@ -53,9 +54,10 @@ class _SignedInRootState extends State<SignedInRoot> {
       );
 
   Widget _choose(List<Member> mine, bool staff) => AdminSectionHost(
-        title: 'eFundaHR',
+        title: 'Businesses',
+        subtitle: 'Choose where you want to work.',
         scroll: true,
-        actions: [IconButton(tooltip: 'Sign out', icon: const Icon(Icons.logout), onPressed: FirebaseAuth.instance.signOut)],
+        actions: [AccountMenu(name: widget.user.displayName ?? widget.user.email ?? 'Signed in')],
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (mine.isEmpty && !staff)
             Message('You are signed in as ${widget.user.email}, but no business has given you access yet. Ask your administrator to add this email address.'),

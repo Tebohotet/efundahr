@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'frame.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -29,13 +30,13 @@ class AdminMenuCard extends StatelessWidget {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(title, style: const TextStyle(fontFamily: appSerif, fontSize: 16)),
+                    Text(title, style: const TextStyle(fontFamily: appSerif, fontSize: 15)),
                     const SizedBox(height: 2),
-                    Text(subtitle, style: TextStyle(fontSize: 12, color: AppColors.ink.withValues(alpha: 0.75))),
+                    Text(subtitle, style: const TextStyle(fontSize: 11, color: Colors.black54)),
                   ]),
                 ),
                 const SizedBox(width: 8),
-                trailing ?? const Icon(Icons.chevron_right, color: AppColors.stone),
+                trailing ?? const Icon(Icons.chevron_right, color: Colors.black38),
               ]),
             ),
           ),
@@ -43,20 +44,26 @@ class AdminMenuCard extends StatelessWidget {
       );
 }
 
-/// A page of its own with the stone header and a back arrow. [child] scrolls by itself (a list) unless [scroll].
+/// A page of its own with the CatholicSA header and a back arrow. [child] scrolls by itself (a list) unless [scroll].
 class AdminSectionHost extends StatelessWidget {
-  const AdminSectionHost({super.key, required this.title, required this.child, this.actions, this.scroll = false});
+  const AdminSectionHost({super.key, required this.title, required this.child, this.subtitle, this.actions, this.scroll = false});
 
   final String title;
+  final String? subtitle;
   final Widget child;
   final List<Widget>? actions;
   final bool scroll;
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(title), actions: actions),
+        backgroundColor: AppColors.paper,
         body: SafeArea(
-          child: CenteredContent(child: scroll ? SingleChildScrollView(padding: const EdgeInsets.all(20), child: child) : child),
+          child: Column(children: [
+            AppPageHeader(title: title, subtitle: subtitle, actions: actions),
+            Expanded(
+              child: CenteredContent(child: scroll ? SingleChildScrollView(padding: const EdgeInsets.all(20), child: child) : child),
+            ),
+          ]),
         ),
       );
 }

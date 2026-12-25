@@ -2,11 +2,12 @@
 
 You cannot create your own account. An administrator of your business adds your email address first.
 
-1. Open eFundaHR and type your email.
-2. The first time, look for the email with a link to set your password. No email? Choose **Set or forgot password** and one is sent again.
-3. Sign in. If you use Google with the same email address, **Sign in with Google** also works (not in the Windows app).
+The page looks the same as CatholicSA's. It starts with Google.
 
-If you belong to one business, it opens straight away. If you belong to more than one, choose it from the list. **Switch business** in the menu under your initials brings the list back.
+- **With Google:** choose **Sign in with Google** and pick the account with the email address that was added. This does not work in the Windows app.
+- **With a password:** choose **Use email and password instead**. The first time, use the link in the email you received to set a password. No email? Type your address and choose **Set or forgot password?**.
+
+If you belong to one business, it opens straight away. If you belong to more than one, choose it from the list. **Switch business** in the account menu (the person icon at the top right) brings the list back.
 
 ## "No business has given you access yet"
 

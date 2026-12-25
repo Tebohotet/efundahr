@@ -15,6 +15,8 @@ const appVersion = '0.1.0';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  AppBrand.name = 'eFundaHR';
+  AppBrand.icon = Icons.person;
   await StatusBook.load();
   await initFirebase();
   AppLog.currentUserId = () => FirebaseAuth.instance.currentUser?.uid;

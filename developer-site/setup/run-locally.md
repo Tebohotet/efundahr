@@ -2,7 +2,7 @@
 
 No Firebase project needed. Everything runs on your computer with made-up people.
 
-You need Flutter, Node 22 and Java 21.
+You need Flutter, Java 21 and Node 22 or newer. Newer than 22 gives an `EBADENGINE` warning, because the functions run on 22 in the cloud. It is safe to ignore.
 
 ## Once
 
@@ -43,11 +43,7 @@ The database is at `http://127.0.0.1:4000`. Emails are not sent; the link to set
 
 ## Tests
 
-```bash
-cd functions && npm test          # rules and functions, no emulator
-cd ../firestore-tests && npm test # security rules, starts the emulator
-cd ../app && flutter analyze && flutter test
-```
+See [Tests](/contributing/tests).
 
 ## These sites
 

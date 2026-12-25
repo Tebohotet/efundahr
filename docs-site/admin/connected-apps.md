@@ -1,6 +1,6 @@
 # Connected apps
 
-Another app, such as Ilapha, can send people to eFundaHR and ask how far their onboarding is. Find it in the menu under your initials.
+Another app, such as Ilapha, can send people to eFundaHR and ask how far their onboarding is. Find it in the account menu, the person icon at the top right.
 
 ## Connecting
 

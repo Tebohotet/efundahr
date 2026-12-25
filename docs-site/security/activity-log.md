@@ -1,6 +1,6 @@
 # The activity log
 
-In the menu under your initials, administrators can open the **Activity log**: the last 200 things that happened in the business.
+In the account menu (the person icon at the top right), administrators can open the **Activity log**: the last 200 things that happened in the business.
 
 It records:
 

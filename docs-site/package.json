@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "vitepress dev",
-    "build": "vitepress build",
+    "check": "node ../docs-shared/check-sites.mjs",
+    "build": "npm run check && vitepress build",
     "preview": "vitepress preview"
   },
   "devDependencies": {

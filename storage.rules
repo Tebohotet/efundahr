@@ -12,7 +12,9 @@ service firebase.storage {
     }
 
     match /tenants/{t}/employees/{e}/documents/{file} {
-      allow create: if mayAdd(t, e)
+      // resource == null: nothing is there yet. Storage treats replacing a file as "create", not "update", so without
+      // this line someone could swap a paper after it was checked.
+      allow create: if resource == null && mayAdd(t, e)
         && request.resource.size <= 10 * 1024 * 1024
         && request.resource.contentType.matches('image/jpeg|image/png|application/pdf')
         && file.matches('^(id|workPermit|contract|bankLetter|taxLetter|address|qualification)-[0-9]{10,16}[.](pdf|jpg|png)$');

@@ -8,14 +8,16 @@ export default defineConfig({
   lastUpdated: true,
   head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }]],
   themeConfig: {
-    logo: '/logo.svg',
+    logo: { light: '/logo-light.svg', dark: '/logo-dark.svg' },
     siteTitle: false,
     nav: [
       { text: 'Overview', link: '/overview/architecture' },
       { text: 'API', link: '/api/overview' },
       { text: 'Reference', link: '/reference/data-model' },
-      { text: 'Setup', link: '/setup/run-locally' },
-      { text: 'User docs', link: 'https://efundahr-docs.web.app' },
+      { text: 'Design', link: '/design/style' },
+      { text: 'Project Setup', link: '/setup/run-locally' },
+      { text: 'Contributing', link: '/contributing/workflow' },
+      { text: 'User Docs', link: 'https://efundahr-docs.web.app' },
     ],
     sidebar: [
       {
@@ -45,9 +47,9 @@ export default defineConfig({
           { text: 'Logs and audit', link: '/reference/logs' },
         ],
       },
-      { text: 'Design', items: [{ text: 'Colours, type and widgets', link: '/design/style' }] },
+      { text: 'Design', items: [{ text: 'Colors, type & widgets', link: '/design/style' }] },
       {
-        text: 'Setup',
+        text: 'Project Setup',
         items: [
           { text: 'Run it locally', link: '/setup/run-locally' },
           { text: 'New Firebase project', link: '/setup/firebase-project-setup' },
@@ -56,12 +58,14 @@ export default defineConfig({
       {
         text: 'Contributing',
         items: [
-          { text: 'Workflow and tests', link: '/contributing/workflow' },
+          { text: 'Branch & PR workflow', link: '/contributing/workflow' },
+          { text: 'Tests', link: '/contributing/tests' },
           { text: 'Status files', link: '/contributing/status-files' },
         ],
       },
     ],
     search: { provider: 'local' },
+    socialLinks: [{ icon: 'github', link: 'https://github.com/Tebohotet/efundahr' }],
     footer: { message: 'Written for whoever works on this app next, human or bot.', copyright: 'eFundaHR' },
     outline: { level: [2, 3] },
   },

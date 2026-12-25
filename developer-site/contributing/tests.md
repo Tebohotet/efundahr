@@ -1,0 +1,69 @@
+# Tests
+
+Every part has its own tests. GitHub runs all of them before a deploy.
+
+| What | Where | Needs | Tests |
+| --- | --- | --- | --- |
+| Server functions and rules | `functions` | Node | 20 |
+| Security rules (Firestore, Storage) | `firestore-tests` | Node and Java | 11 |
+| App | `app` | Flutter | 3 |
+| Look of the app | `packages/efunda_style` | Flutter | 4 |
+| Documentation sites | `docs-site`, `developer-site` | Node | 1 check, then the build |
+
+## Run them
+
+```bash
+cd /c/eFundaSA/efundahr/functions && npm test
+cd ../firestore-tests && npm test
+cd ../app && flutter analyze && flutter test
+cd ../packages/efunda_style && flutter pub get && flutter test
+cd ../../docs-site && npm run build
+cd ../developer-site && npm run build
+```
+
+Run `npm install` once in each Node folder first.
+
+The security rules tests start their own emulators on their own ports (`firebase.test.json`), so they also run while the app and its emulators are open.
+
+## What they prove
+
+### Server functions
+
+They call the real functions with a small database in memory (`src/testing/fakeDb.ts`).
+
+- **Access:** only staff add a business; staff cannot open its people; payroll cannot add people; nobody changes their own access; a suspended business cannot be changed.
+- **Private data:** ID, tax and account numbers never reach the employee record or the activity log.
+- **Second person:** you cannot approve bank details you saved. A lone administrator must confirm, and the log says so. A change made after opening must be looked at again.
+- **Papers:** a renamed file is refused; an employee reaches only their own papers.
+- **Statuses:** nobody becomes active while something required is missing. A missing tax number is allowed.
+- **API:** sending twice makes one person; extra fields are refused; an app cannot see another app's people; a stopped key stops working.
+- **Copies:** the app and these docs have the same statuses and papers as the server.
+
+### Security rules
+
+They try to go around the app and talk to the database directly.
+
+- Each role reads only what it should. Nobody reads ID numbers, bank details or key hashes.
+- Nobody changes anything directly, administrators included. The activity log cannot be changed or deleted.
+- Papers can be added, but not read, replaced or deleted.
+
+`PERMISSION_DENIED` lines in the output are normal: those are the attempts that must fail. So is one `Null value error` for a stranger without access. Only a line with ✖ is a failure.
+
+### App and look
+
+- Statuses load from the generated file, and an unknown one does not crash the app.
+- A form asks for required fields before it calls the server.
+- The app name is in the middle of the header, the menu is spread evenly over the full width, and nothing overflows on a narrow phone.
+
+### Documentation sites
+
+`docs-shared/check-sites.mjs` runs before each build. Every menu link must open a page, every page must be in the side menu, and logos and colors must match the app. The build itself stops on a dead link inside a page.
+
+## A bug these tests found
+
+On 25 December 2026 the test "nobody reads, replaces or deletes a paper from the app" failed. Storage treats replacing a file as a new upload, so the rule `allow update: if false` did not stop it, and an accepted paper could have been swapped. The rule now also requires `resource == null`: nothing may be there yet.
+
+## Not tested automatically
+
+- Real emails, Google sign-in and the deployed project
+- How pages look; try them with the checklist in `PROGRESS.md`

@@ -8,18 +8,18 @@ export default defineConfig({
   lastUpdated: true,
   head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }]],
   themeConfig: {
-    logo: '/logo.svg',
+    logo: { light: '/logo-light.svg', dark: '/logo-dark.svg' },
     siteTitle: false,
     nav: [
-      { text: 'Getting started', link: '/getting-started/signing-in' },
+      { text: 'Getting Started', link: '/getting-started/signing-in' },
       { text: 'People', link: '/people/adding-people' },
       { text: 'Administrators', link: '/admin/access-and-roles' },
-      { text: 'Security', link: '/security/activity-log' },
-      { text: 'Developer docs', link: 'https://efundahr-developer.web.app' },
+      { text: 'Security & Activity Log', link: '/security/activity-log' },
+      { text: 'Developer Docs', link: 'https://efundahr-developer.web.app' },
     ],
     sidebar: [
       {
-        text: 'Getting started',
+        text: 'Getting Started',
         items: [
           { text: 'Signing in', link: '/getting-started/signing-in' },
           { text: 'My record (employees)', link: '/getting-started/my-record' },
@@ -36,7 +36,7 @@ export default defineConfig({
         ],
       },
       {
-        text: 'Administrators',
+        text: 'For Administrators',
         items: [
           { text: 'Access and roles', link: '/admin/access-and-roles' },
           { text: 'Company details', link: '/admin/company-details' },
@@ -44,11 +44,12 @@ export default defineConfig({
         ],
       },
       {
-        text: 'Security',
+        text: 'Security & Activity Log',
         items: [{ text: 'The activity log', link: '/security/activity-log' }],
       },
     ],
     search: { provider: 'local' },
+    socialLinks: [{ icon: 'github', link: 'https://github.com/Tebohotet/efundahr' }],
     footer: { message: 'This guide only covers what works in the app today.', copyright: 'eFundaHR' },
     outline: { level: [2, 3] },
   },

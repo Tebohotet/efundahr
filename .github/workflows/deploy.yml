@@ -51,6 +51,8 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
+      - run: flutter pub get && flutter test
+        working-directory: packages/efunda_style
       - name: Check that Firebase is configured
         if: github.event_name == 'push'
         run: |

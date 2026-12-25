@@ -16,6 +16,13 @@
   },
   {
     "date": "2026-12-25",
+    "title": "Same design as CatholicSA",
+    "status": "testing",
+    "summary": "Header with the name in the middle, menu bar at the bottom, the same sign-in page, and matching documentation sites with centered menus. A page about all tests. Papers can no longer be swapped in storage after they were accepted.",
+    "nextSteps": "Run the security rules tests again and compare the two apps side by side."
+  },
+  {
+    "date": "2026-12-25",
     "title": "Step 1: foundation",
     "status": "testing",
     "summary": "Businesses, access and roles, employees, papers, bank details with a second person, ID and tax numbers, activity log, error logs, statuses, API for other apps, user docs and developer docs.",

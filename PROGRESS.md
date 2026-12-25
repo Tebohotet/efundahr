@@ -6,17 +6,23 @@ Nothing counts as working until you have tried it in the running app.
 
 ## Step 1: foundation (2026-12-25)
 
-### First, in this order
+### Tests
 
-1. `cd functions && npm install && npm test` (20 tests)
-2. `cd firestore-tests && npm install && npm test`. **The security rules have never been run yet.** If one fails, stop
-   and fix that first.
-3. `cd app && flutter analyze && flutter test`
-4. Start the emulators and the app: `developer-site/setup/run-locally.md`
+All commands are in `developer-site/contributing/tests.md`.
+
+- ✅ Server functions: 20 of 20 on Teboho's computer (2026-12-25)
+- ✅ App: `flutter analyze` clean, 3 of 3 tests (2026-12-25, before the new design)
+- 🟡 Security rules: 10 of 11 (2026-12-25). The failure was a real gap: an accepted paper could be swapped. Fixed in
+  `storage.rules`; **run again, 11 of 11 is expected**.
+- 🟡 Look of the app: 4 new tests in `packages/efunda_style`, not run yet
+- ✅ Documentation sites: menu, logo and color check passes, both build
 
 ### Then try
 
-- 🟡 Sign in as `hr@demo.test`. The look is CatholicSA's: stone bar, parchment, brass buttons.
+- 🟡 Start the emulators and the app: `developer-site/setup/run-locally.md`.
+- 🟡 Put eFundaHR and CatholicSA next to each other: same header with the name in the middle, same bar at the bottom,
+  same sign-in page, same documentation sites.
+- 🟡 Choose **Use email and password instead** and sign in as `hr@demo.test`.
 - 🟡 People: add someone, search, filter by status, edit.
 - ✅🟡 Limpho: try **Change to Active**. The app lists what is missing.
 - ✅🟡 Papers: upload a PDF and a photo, view them (watermark), accept one, turn one down.
@@ -26,7 +32,7 @@ Nothing counts as working until you have tried it in the running app.
 - 🟡 `limpho@demo.test` sees only their own record. `payroll@demo.test` sees people but cannot open papers or ID numbers.
 - 🟡 `staff@demo.test`: add a business, suspend it, read error logs, open the Developer Hub.
 - ✅🟡 Connected apps: create a key and send someone with it (developer site, API).
-- 🟡 Make the window narrow: the side navigation becomes a bottom bar.
+- 🟡 Make the window narrow like a phone: the bottom bar and header still fit.
 - 🟡 Both documentation sites: `npm install && npm run dev`.
 
 ### Known gaps
@@ -38,3 +44,4 @@ Nothing counts as working until you have tried it in the running app.
 - ⚠️ All people of a business are loaded at once. Fine for hundreds, not for many thousands.
 - ⚠️ The API has no limit per key on the number of requests.
 - ⚠️ No designed logo.
+- ⚠️ CatholicSA's Help and Chat side panels are not in eFundaHR yet.

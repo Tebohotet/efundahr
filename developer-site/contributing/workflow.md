@@ -1,7 +1,7 @@
-# Workflow and tests
+# Branch & PR workflow
 
 1. Branch from `develop`, make the change, open a pull request.
-2. All tests run by themselves: functions, security rules, app, and both sites.
+2. All [tests](/contributing/tests) run by themselves: functions, security rules, app, and both sites.
 3. Merge to `develop`: it is deployed to dev. Try it there.
 4. Merge `develop` to `main`: it goes live.
 
