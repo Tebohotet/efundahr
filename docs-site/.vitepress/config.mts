@@ -1,0 +1,55 @@
+import { defineConfig } from 'vitepress'
+
+export default defineConfig({
+  title: 'eFundaHR Docs',
+  description: 'How to use eFundaHR: people, papers, bank details and access.',
+  lang: 'en',
+  cleanUrls: true,
+  lastUpdated: true,
+  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }]],
+  themeConfig: {
+    logo: '/logo.svg',
+    siteTitle: false,
+    nav: [
+      { text: 'Getting started', link: '/getting-started/signing-in' },
+      { text: 'People', link: '/people/adding-people' },
+      { text: 'Administrators', link: '/admin/access-and-roles' },
+      { text: 'Security', link: '/security/activity-log' },
+      { text: 'Developer docs', link: 'https://efundahr-developer.web.app' },
+    ],
+    sidebar: [
+      {
+        text: 'Getting started',
+        items: [
+          { text: 'Signing in', link: '/getting-started/signing-in' },
+          { text: 'My record (employees)', link: '/getting-started/my-record' },
+        ],
+      },
+      {
+        text: 'People',
+        items: [
+          { text: 'Adding people', link: '/people/adding-people' },
+          { text: 'Statuses: draft to left', link: '/people/statuses' },
+          { text: 'Papers', link: '/people/papers' },
+          { text: 'Bank details', link: '/people/bank-details' },
+          { text: 'ID and tax numbers', link: '/people/id-and-tax-numbers' },
+        ],
+      },
+      {
+        text: 'Administrators',
+        items: [
+          { text: 'Access and roles', link: '/admin/access-and-roles' },
+          { text: 'Company details', link: '/admin/company-details' },
+          { text: 'Connected apps', link: '/admin/connected-apps' },
+        ],
+      },
+      {
+        text: 'Security',
+        items: [{ text: 'The activity log', link: '/security/activity-log' }],
+      },
+    ],
+    search: { provider: 'local' },
+    footer: { message: 'This guide only covers what works in the app today.', copyright: 'eFundaHR' },
+    outline: { level: [2, 3] },
+  },
+})

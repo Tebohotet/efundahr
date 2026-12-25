@@ -1,0 +1,84 @@
+rules_version = '2';
+
+// eFundaHR Firestore security rules. These rules ARE the security boundary; the app only hides things for convenience.
+// Apart from error logs, the app never writes: every change goes through a Cloud Function, which checks it and
+// writes the audit log. Every rule change needs a test in firestore-tests/.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+
+    // eFundaHR staff. Set only by firestore-tests/set-platform-admin.js. Staff see businesses and error logs,
+    // never a business's people.
+    function isPlatformAdmin() { return signedIn() && request.auth.token.get('platformAdmin', false) == true; }
+
+    function memberPath(t) { return /databases/$(database)/documents/tenants/$(t)/members/$(uid()); }
+    function me(t) { return get(memberPath(t)).data; }
+    function isMember(t) { return signedIn() && exists(memberPath(t)) && me(t).status == 'active'; }
+    function hasRole(t, roles) { return isMember(t) && me(t).roles.hasAny(roles); }
+
+    match /tenants/{t} {
+      allow read: if isMember(t) || isPlatformAdmin();
+      allow write: if false;
+
+      match /members/{memberUid} {
+        allow read: if (signedIn() && memberUid == uid()) || hasRole(t, ['admin']);
+        allow write: if false;
+      }
+
+      // Ordinary details and statuses. Payroll reads them for pay runs; an employee reads only their own.
+      match /employees/{e} {
+        allow get: if hasRole(t, ['admin', 'payroll']) || (hasRole(t, ['employee']) && me(t).get('employeeId', '') == e);
+        allow list: if hasRole(t, ['admin', 'payroll']);
+        allow write: if false;
+      }
+
+      // ID and tax numbers, and full bank details: only through functions, which log every view.
+      match /employeePrivate/{e} { allow read, write: if false; }
+      match /bankAccounts/{e} { allow read, write: if false; }
+
+      // Nobody can change or delete the audit log, administrators included.
+      match /auditLog/{id} {
+        allow read: if hasRole(t, ['admin']);
+        allow write: if false;
+      }
+
+      // Names of the keys only. The hashes are in apiKeyHashes.
+      match /apiKeys/{k} {
+        allow read: if hasRole(t, ['admin']);
+        allow write: if false;
+      }
+      match /externalRefs/{r} { allow read, write: if false; }
+      match /system/{d} { allow read, write: if false; }
+    }
+
+    match /apiKeyHashes/{k} { allow read, write: if false; }
+
+    // "Which businesses am I in?": a person may list only their own membership records, across all businesses.
+    match /{path=**}/members/{memberUid} {
+      allow list: if signedIn() && resource.data.uid == uid();
+    }
+
+    // Crashes and errors (AppLog in efunda_core). Fixed fields, same as the eFundaSA LMS. orgId holds the tenant id.
+    match /appLogs/{logId} {
+      function optString(d, key, maxLen) { return !(key in d) || (d[key] is string && d[key].size() <= maxLen); }
+      function validLog() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['level', 'message', 'source', 'stack', 'userId', 'orgId', 'appVersion', 'platform', 'at'])
+          && d.level in ['info', 'warning', 'error']
+          && d.message is string && d.message.size() > 0 && d.message.size() <= 2000
+          && optString(d, 'source', 200)
+          && optString(d, 'stack', 4000)
+          && optString(d, 'orgId', 128)
+          && optString(d, 'appVersion', 40)
+          && optString(d, 'platform', 20)
+          && (!('userId' in d) || d.userId == uid())
+          && d.at == request.time;
+      }
+      allow create: if signedIn() && validLog();
+      allow read, delete: if isPlatformAdmin();
+      allow update: if false;
+    }
+  }
+}

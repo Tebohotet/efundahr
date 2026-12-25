@@ -1,0 +1,53 @@
+// ID, passport and tax numbers. validSaId and validPassport come from Ilapha (functions/src/rules/identity.ts).
+// Difference: Ilapha keeps only a hash. eFundaHR must keep the number itself, because SARS certificates need it,
+// so it lives in employeePrivate, which no app can read directly.
+
+/** A valid South African ID number: 13 digits, a real birth date, and the Luhn check digit. */
+export function validSaId(id: string): boolean {
+  if (!/^\d{13}$/.test(id)) return false;
+  const mm = Number(id.slice(2, 4));
+  const dd = Number(id.slice(4, 6));
+  if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return false;
+  if (!['0', '1'].includes(id[10])) return false; // citizen or permanent resident
+  let sum = 0;
+  for (let i = 0; i < 13; i++) {
+    let d = Number(id[12 - i]);
+    if (i % 2 === 1) {
+      d *= 2;
+      if (d > 9) d -= 9;
+    }
+    sum += d;
+  }
+  return sum % 10 === 0;
+}
+
+export const validPassport = (number: string, country: string): boolean => /^[A-Z0-9]{6,12}$/.test(number) && /^[A-Z]{2}$/.test(country);
+
+/** Income tax reference: 10 digits starting with 0, 1, 2, 3 or 9. This checks the shape only, not with SARS. */
+export const validTaxNumber = (n: string): boolean => /^[01239]\d{9}$/.test(n);
+
+export interface PrivateDetails {
+  idType: 'sa_id' | 'passport';
+  idNumber: string;
+  /** Country of the passport, 2 letters. Null for a South African ID. */
+  idCountry: string | null;
+  taxNumber: string | null;
+}
+
+/** Cleans what was typed, or says what is wrong. */
+export function privateFrom(p: Record<string, unknown>): PrivateDetails | string {
+  const clean = (v: unknown) => String(v ?? '').toUpperCase().replace(/[\s-]/g, '');
+  const idNumber = clean(p.idNumber);
+  const taxNumber = clean(p.taxNumber);
+  if (taxNumber && !validTaxNumber(taxNumber)) return 'A tax number has 10 digits and starts with 0, 1, 2, 3 or 9.';
+  if (p.idType === 'sa_id') {
+    if (!validSaId(idNumber)) return 'That is not a valid South African ID number. Check all 13 digits.';
+    return { idType: 'sa_id', idNumber, idCountry: null, taxNumber: taxNumber || null };
+  }
+  if (p.idType === 'passport') {
+    const idCountry = String(p.idCountry ?? '').trim().toUpperCase();
+    if (!validPassport(idNumber, idCountry)) return 'Give the passport number as printed and the country (2 letters, e.g. ZW).';
+    return { idType: 'passport', idNumber, idCountry, taxNumber: taxNumber || null };
+  }
+  return 'Choose South African ID or passport.';
+}

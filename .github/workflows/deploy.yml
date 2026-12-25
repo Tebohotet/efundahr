@@ -1,0 +1,105 @@
+name: Build and Deploy
+
+# Same idea as CatholicSA: analyze and test first, deploy only when everything passes.
+#   push to main    -> live (efundahr-prod), secret FIREBASE_SERVICE_ACCOUNT
+#   push to develop -> dev  (efundahr-dev),  secret FIREBASE_SERVICE_ACCOUNT_DEV
+#   pull request    -> tests only
+# Unlike CatholicSA, the two documentation sites are built and deployed here as well.
+#
+# PACKAGES_TOKEN: only needed while efunda_core is a private repo. A fine-grained GitHub token with read-only
+# "Contents" access to TebohoTet/efunda_core.
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: Functions and security rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - run: npm ci && npm test
+        working-directory: functions
+      - run: npm ci && npm test
+        working-directory: firestore-tests
+
+  app:
+    name: App
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: app }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable }
+      - name: Let pub read the private eFundaSA packages
+        env:
+          PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+        run: |
+          if [ -n "$PACKAGES_TOKEN" ]; then
+            git config --global url."https://x-access-token:${PACKAGES_TOKEN}@github.com/".insteadOf "https://github.com/"
+          fi
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+      - name: Check that Firebase is configured
+        if: github.event_name == 'push'
+        run: |
+          f=lib/firebase_options_${{ github.ref == 'refs/heads/main' && 'prod' || 'dev' }}.dart
+          if grep -q PLACEHOLDER "$f"; then
+            echo "::error::$f is still the placeholder. See FIREBASE_SETUP_CHECKLIST.md, step 2."
+            exit 1
+          fi
+      - run: flutter build web --release --dart-define=APP_ENV=${{ github.ref == 'refs/heads/main' && 'prod' || 'dev' }}
+      - uses: actions/upload-artifact@v4
+        with: { name: web-build, path: app/build/web, retention-days: 1 }
+
+  sites:
+    name: Documentation sites
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: { site: [docs-site, developer-site] }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 } # "last updated" dates come from git
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm ci && npm run build
+        working-directory: ${{ matrix.site }}
+      - uses: actions/upload-artifact@v4
+        with: { name: '${{ matrix.site }}', path: '${{ matrix.site }}/.vitepress/dist', include-hidden-files: true, retention-days: 1 }
+
+  deploy:
+    name: Deploy (${{ github.ref == 'refs/heads/main' && 'live' || 'dev' }})
+    needs: [server, app, sites]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    concurrency: deploy-${{ github.ref }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: web-build, path: app/build/web }
+      - uses: actions/download-artifact@v4
+        with: { name: docs-site, path: docs-site/.vitepress/dist }
+      - uses: actions/download-artifact@v4
+        with: { name: developer-site, path: developer-site/.vitepress/dist }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm ci
+        working-directory: functions
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ github.ref == 'refs/heads/main' && secrets.FIREBASE_SERVICE_ACCOUNT || secrets.FIREBASE_SERVICE_ACCOUNT_DEV }}
+      - run: npx firebase-tools@15 deploy --only hosting,functions,firestore,storage --project "${{ github.ref == 'refs/heads/main' && 'efundahr-prod' || 'efundahr-dev' }}" --non-interactive --force
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ steps.auth.outputs.credentials_file_path }}

@@ -1,0 +1,81 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:efunda_style/efunda_style.dart';
+import 'package:flutter/material.dart';
+
+import '../../data/repository.dart';
+import '../../models/models.dart';
+import '../../widgets/common.dart';
+
+/// What each action in the log means. New actions show their code until they are added here.
+const auditLabels = {
+  'tenant.create': 'Business added',
+  'tenant.update': 'Company details changed',
+  'tenant.status': 'Business status changed',
+  'member.add': 'Access given',
+  'member.update': 'Access changed',
+  'employee.create': 'Employee added',
+  'employee.update': 'Employee details changed',
+  'employee.status': 'Employee status changed',
+  'employee.private.save': 'ID or tax number saved',
+  'employee.private.view': 'ID and tax numbers viewed',
+  'document.upload': 'Paper uploaded',
+  'document.view': 'Paper viewed',
+  'document.decide': 'Paper checked',
+  'bank.save': 'Bank details saved',
+  'bank.view': 'Bank details viewed',
+  'bank.decide': 'Bank details checked',
+  'apiKey.create': 'App connected',
+  'apiKey.revoke': 'App key stopped',
+};
+
+/// The last 200 entries. Nobody can change or delete them.
+class AuditPage extends StatelessWidget {
+  const AuditPage({super.key, required this.tenantId});
+  final String tenantId;
+
+  static String _details(Map<String, dynamic> d) => [
+        for (final e in d.entries)
+          if (e.value != null) '${e.key}: ${e.value is List ? (e.value as List).join(', ') : e.value}',
+      ].join(' · ');
+
+  @override
+  Widget build(BuildContext context) => AdminSectionHost(
+        title: 'Activity log',
+        child: Loaded<List<Member>>(
+          source: 'AuditPage',
+          stream: Repository.members(tenantId),
+          builder: (context, members) {
+            final names = {for (final m in members) m.uid: m.displayName};
+            return Loaded<List<Employee>>(
+              source: 'AuditPage',
+              stream: Repository.employees(tenantId),
+              builder: (context, employees) {
+                final targets = {...names, for (final e in employees) e.id: e.name};
+                return Loaded<List<Map<String, dynamic>>>(
+                  source: 'AuditPage',
+                  stream: Repository.auditLog(tenantId),
+                  builder: (context, log) => log.isEmpty
+                      ? const Message('Nothing yet.')
+                      : ListView.separated(
+                          itemCount: log.length,
+                          separatorBuilder: (_, _) => const Divider(height: 1),
+                          itemBuilder: (context, i) {
+                            final l = log[i];
+                            final actor = '${l['actorUid']}';
+                            final who = names[actor] ?? (actor.startsWith('api:') ? 'Connected app' : 'eFundaHR staff');
+                            final target = targets[l['targetId']];
+                            final at = (l['at'] as Timestamp?)?.toDate().toString().substring(0, 16) ?? '';
+                            final details = _details(Map<String, dynamic>.from(l['details'] as Map? ?? const {}));
+                            return ListTile(
+                              title: Text('${auditLabels[l['action']] ?? l['action']}${target == null ? '' : ': $target'}'),
+                              subtitle: Text([at, who, if (details.isNotEmpty) details].join(' · ')),
+                            );
+                          },
+                        ),
+                );
+              },
+            );
+          },
+        ),
+      );
+}

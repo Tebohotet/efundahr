@@ -1,0 +1,151 @@
+/*
+ * One shared design for the eFundaHR docs and developer sites.
+ *
+ * These are the exact same design tokens as packages/efunda_style/lib/src/theme.dart (the
+ * Flutter app's own AppColors + serif heading font), so both docs sites
+ * actually look like part of the same product instead of generic VitePress
+ * defaults. If the app's own palette ever changes, update AppColors there
+ * and this file to match - this is the one other place those colors are
+ * duplicated.
+ *
+ * Both docs-site and developer-site import this same file - edit it once,
+ * both sites pick up the change.
+ */
+
+:root {
+  /* --- eFundaSA brand tokens (the CatholicSA palette) (see packages/efunda_style/lib/src/theme.dart) --- */
+  --ehr-ink: #26241f;
+  --ehr-paper: #e9e2d0;
+  --ehr-paper-dark: #ddd3ba;
+  --ehr-stone: #324054;
+  --ehr-stone-dark: #232c3a;
+  --ehr-brass: #a9822f;
+  --ehr-sage: #4c7a5e;
+  --ehr-serif: 'Times New Roman', Georgia, serif;
+
+  /* --- VitePress theme variable overrides --- */
+  --vp-c-brand-1: #7a5a14; /* links and code: brass is too pale to read on parchment */
+  --vp-c-brand-2: var(--ehr-brass);
+  --vp-c-brand-3: var(--ehr-brass);
+  --vp-c-brand-soft: rgba(169, 130, 47, 0.14);
+
+  --vp-c-bg: var(--ehr-paper);
+  --vp-c-bg-alt: var(--ehr-paper-dark);
+  --vp-c-bg-soft: var(--ehr-paper-dark);
+
+  --vp-c-text-1: var(--ehr-ink);
+  --vp-c-text-2: rgba(38, 36, 31, 0.78);
+  --vp-c-text-3: rgba(38, 36, 31, 0.56);
+
+  --vp-c-divider: rgba(38, 36, 31, 0.14);
+
+  --vp-nav-bg-color: var(--ehr-stone);
+  --vp-sidebar-bg-color: var(--ehr-paper-dark);
+
+  --vp-button-brand-bg: var(--ehr-brass);
+  --vp-button-brand-hover-bg: #8f6e27;
+  --vp-button-brand-border: var(--ehr-brass);
+  --vp-button-brand-text: #ffffff;
+}
+
+/* Dark mode: swap to the stone/stoneDark side of the same palette, same
+   family of colors as the app's own dark surfaces, not a different brand. */
+/* Links and code go back to a light brass on the dark background. */
+.dark {
+  --vp-c-brand-1: #d9b45a;
+  --vp-c-bg: var(--ehr-stone-dark);
+  --vp-c-bg-alt: var(--ehr-stone);
+  --vp-c-bg-soft: var(--ehr-stone);
+
+  --vp-c-text-1: #ece6d6;
+  --vp-c-text-2: rgba(236, 230, 214, 0.78);
+  --vp-c-text-3: rgba(236, 230, 214, 0.56);
+
+  --vp-c-divider: rgba(236, 230, 214, 0.14);
+
+  --vp-nav-bg-color: var(--ehr-stone-dark);
+  --vp-sidebar-bg-color: var(--ehr-stone-dark);
+}
+
+/* Headings in the app's own serif, matching SectionLabel's roman-numeral
+   header style - the same "I. Section Title" feel the app itself uses. */
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3,
+.VPNavBarTitle .title,
+.VPHero .name,
+.VPHero .text {
+  font-family: var(--ehr-serif);
+}
+
+.vp-doc h2 {
+  border-top: none;
+  border-bottom: 1px solid var(--vp-c-divider);
+  padding-bottom: 8px;
+}
+
+/* The brass "Pill" tag look, reused here for callouts/status labels. */
+.ehr-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: var(--ehr-brass);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.ehr-pill.sage {
+  background: var(--ehr-sage);
+}
+
+.ehr-pill.outline {
+  background: transparent;
+  color: var(--ehr-ink);
+  border: 1px solid rgba(38, 36, 31, 0.35);
+}
+
+.ehr-pill.red {
+  background: #9b3b32;
+}
+
+/* The top bar is stone everywhere: over the side navigation and at the top of the home page too. */
+.VPNavBar,
+.VPNavBar.home.top,
+.VPNavBar .content-body,
+.VPNavBar.has-sidebar .title {
+  background-color: var(--ehr-stone) !important;
+}
+.VPNavBar .divider-line {
+  background-color: transparent !important;
+}
+.VPNavBar.has-sidebar > .wrapper > .container > .title {
+  background-color: var(--ehr-stone) !important;
+}
+.VPNavBar .VPNavBarMenuLink,
+.VPNavBar .VPNavBarTitle .title,
+.VPNavBar .VPNavBarExtra .button,
+.VPNavBar .VPNavBarSearch .DocSearch-Button,
+.VPNavBar .VPNavBarSearch .DocSearch-Button-Placeholder,
+.VPNavBar .VPNavBarSearch .DocSearch-Button-Key {
+  color: #ece6d6 !important;
+}
+.VPNavBar .VPNavBarSearch .DocSearch-Button {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+.VPNavBar .VPNavBarHamburger .top,
+.VPNavBar .VPNavBarHamburger .middle,
+.VPNavBar .VPNavBarHamburger .bottom {
+  background-color: #ece6d6 !important;
+}
+.VPNavBar .VPNavBarMenuLink.active,
+.VPNavBar .VPNavBarMenuLink:hover {
+  color: #e2c06f !important;
+}
+
+.VPButton.alt {
+  --vp-button-alt-bg: transparent;
+  --vp-button-alt-border: var(--ehr-stone);
+}

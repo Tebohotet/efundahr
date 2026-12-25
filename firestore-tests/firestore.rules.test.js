@@ -1,0 +1,105 @@
+// Firestore security rules tests. Run with `npm test` (starts the emulator).
+import { readFileSync } from 'node:fs';
+import { after, before, beforeEach, test } from 'node:test';
+import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
+import { addDoc, collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore';
+
+const T = 'sunrise';
+let env;
+const as = (uid, token) => env.authenticatedContext(uid, token).firestore();
+
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: 'demo-efundahr',
+    firestore: { rules: readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8') },
+  });
+});
+after(async () => env.cleanup());
+
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    const m = (t, uid, roles, extra = {}) => setDoc(doc(db, `tenants/${t}/members/${uid}`), { uid, roles, status: 'active', displayName: uid, ...extra });
+    await setDoc(doc(db, `tenants/${T}`), { name: 'Sunrise', status: 'active' });
+    await setDoc(doc(db, 'tenants/other'), { name: 'Other', status: 'active' });
+    await m(T, 'hr', ['admin']);
+    await m(T, 'pay', ['payroll']);
+    await m(T, 'approver', ['approver']);
+    await m(T, 'viewer', ['viewer']);
+    await m(T, 'limpho', ['employee'], { employeeId: 'e1' });
+    await m(T, 'gone', ['admin'], { status: 'suspended' });
+    await m('other', 'outsider', ['admin']);
+    for (const e of ['e1', 'e2']) {
+      await setDoc(doc(db, `tenants/${T}/employees/${e}`), { firstName: e, status: 'active' });
+      await setDoc(doc(db, `tenants/${T}/employeePrivate/${e}`), { idNumber: 'secret' });
+      await setDoc(doc(db, `tenants/${T}/bankAccounts/${e}`), { account: 'secret' });
+    }
+    await setDoc(doc(db, `tenants/${T}/auditLog/a1`), { action: 'x', actorUid: 'hr' });
+    await setDoc(doc(db, `tenants/${T}/apiKeys/k1`), { name: 'Ilapha' });
+    await setDoc(doc(db, 'apiKeyHashes/k1'), { hash: 'secret' });
+    await setDoc(doc(db, 'appLogs/l1'), { level: 'error', message: 'x' });
+  });
+});
+
+const employees = (db, t = T) => collection(db, `tenants/${t}/employees`);
+
+test('administrators and payroll list employees; other roles do not', async () => {
+  await assertSucceeds(getDocs(employees(as('hr'))));
+  await assertSucceeds(getDocs(employees(as('pay'))));
+  for (const u of ['approver', 'viewer', 'limpho', 'gone', 'outsider']) await assertFails(getDocs(employees(as(u))));
+  await assertFails(getDocs(employees(env.unauthenticatedContext().firestore())));
+});
+
+test('an employee opens only their own record', async () => {
+  await assertSucceeds(getDoc(doc(as('limpho'), `tenants/${T}/employees/e1`)));
+  await assertFails(getDoc(doc(as('limpho'), `tenants/${T}/employees/e2`)));
+});
+
+test('nobody reads ID numbers, bank details or key hashes directly', async () => {
+  for (const u of ['hr', 'pay', 'limpho']) {
+    await assertFails(getDoc(doc(as(u), `tenants/${T}/employeePrivate/e1`)));
+    await assertFails(getDoc(doc(as(u), `tenants/${T}/bankAccounts/e1`)));
+    await assertFails(getDoc(doc(as(u), 'apiKeyHashes/k1')));
+  }
+});
+
+test('eFundaHR staff see businesses but not their people', async () => {
+  const staff = as('staff', { platformAdmin: true });
+  await assertSucceeds(getDocs(collection(staff, 'tenants')));
+  await assertFails(getDocs(employees(staff)));
+  await assertFails(getDocs(collection(staff, `tenants/${T}/auditLog`)));
+  await assertFails(getDocs(collection(as('hr'), 'tenants')));
+});
+
+test('the app cannot change anything directly, not even an administrator', async () => {
+  const db = as('hr');
+  await assertFails(updateDoc(doc(db, `tenants/${T}`), { name: 'x' }));
+  await assertFails(updateDoc(doc(db, `tenants/${T}/members/hr`), { roles: ['admin', 'approver'] }));
+  await assertFails(updateDoc(doc(db, `tenants/${T}/employees/e1`), { status: 'left' }));
+  await assertFails(addDoc(collection(db, `tenants/${T}/auditLog`), { action: 'fake' }));
+  await assertFails(deleteDoc(doc(db, `tenants/${T}/auditLog/a1`)));
+});
+
+test('only administrators read the audit log and key names', async () => {
+  await assertSucceeds(getDocs(collection(as('hr'), `tenants/${T}/auditLog`)));
+  await assertSucceeds(getDocs(collection(as('hr'), `tenants/${T}/apiKeys`)));
+  await assertFails(getDocs(collection(as('pay'), `tenants/${T}/auditLog`)));
+  await assertFails(getDocs(collection(as('pay'), `tenants/${T}/apiKeys`)));
+});
+
+test('a person finds their own businesses and nobody else\'s', async () => {
+  const mine = (db, uid) => getDocs(query(collectionGroup(db, 'members'), where('uid', '==', uid)));
+  await assertSucceeds(mine(as('pay'), 'pay'));
+  await assertFails(mine(as('pay'), 'hr'));
+});
+
+test('error logs: signed-in people add with fixed fields, only staff read and clear', async () => {
+  const log = { level: 'error', message: 'Boom', userId: 'pay', at: serverTimestamp() };
+  await assertSucceeds(addDoc(collection(as('pay'), 'appLogs'), log));
+  await assertFails(addDoc(collection(as('pay'), 'appLogs'), { ...log, userId: 'hr' }));
+  await assertFails(addDoc(collection(as('pay'), 'appLogs'), { ...log, idNumber: '1' }));
+  await assertFails(getDocs(collection(as('hr'), 'appLogs')));
+  await assertSucceeds(getDocs(collection(as('staff', { platformAdmin: true }), 'appLogs')));
+  await assertSucceeds(deleteDoc(doc(as('staff', { platformAdmin: true }), 'appLogs/l1')));
+});

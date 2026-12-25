@@ -1,0 +1,29 @@
+# Security and POPIA
+
+Not legal advice. A privacy lawyer must review the agreements before real people are added.
+
+## Who can read what
+
+| Data | App reads it directly | Through a function (logged) |
+| --- | --- | --- |
+| Employee details and statuses | Administrator, payroll, the employee (own) | |
+| ID and tax numbers | Nobody | Administrator |
+| Full bank details | Nobody | Administrator |
+| Papers | Nobody | Administrator, the employee (own) |
+| Audit log | Administrator | |
+| API key hashes | Nobody | |
+
+## Rules we do not break
+
+1. **Nobody checks their own work.** Bank details need a second administrator. A lone administrator must confirm, and the log records it.
+2. **A check belongs to one version.** `decideDocument` and `decideBank` refuse when the paper or the account changed after it was opened.
+3. **Private numbers never go into logs**, error messages, the API or the employee record. Tests check this.
+4. **No download links for papers.** A link works for anyone who has it.
+5. **No device cache.** Firestore persistence is off, because the computer may be shared.
+
+## Still to decide
+
+- How long to keep records of people who left, and of applicants who were not hired
+- The operator agreement between eFundaHR and each business
+- Whether checks on criminal records will be done, and by which authorised company
+- App Check (stops other programs from calling the functions): switch it on before going live

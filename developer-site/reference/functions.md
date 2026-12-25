@@ -1,0 +1,35 @@
+# Cloud Functions
+
+The app calls these with `HrApi.call(name, data)`. All of them check the role first, and every change is in the audit log.
+
+| Function | Who | What |
+| --- | --- | --- |
+| `createTenant` | Staff | Adds a business and its first administrator |
+| `setTenantStatus` | Staff | Trial, active or suspended |
+| `updateTenant` | Admin | Company details |
+| `addMember`, `updateMember` | Admin | Access, roles, suspend. Never your own |
+| `saveEmployee` | Admin | Adds (no `employeeId`) or changes details |
+| `setEmployeeStatus` | Admin | Checks the allowed steps. `active` needs everything in order |
+| `saveEmployeePrivate`, `openEmployeePrivate` | Admin | ID and tax numbers. Opening is logged |
+| `documentUploaded` | Admin, own | After an upload: checks the real file type, marks it waiting |
+| `openDocument` | Admin, own | Returns the file and logs the view |
+| `decideDocument` | Admin, not own | Verified, rejected or not needed |
+| `saveBank` | Admin, own | Status goes back to waiting |
+| `openBank` | Admin | Full details and a `version` |
+| `decideBank` | Admin, not the one who saved | Needs the `version` that was looked at |
+| `createApiKey`, `revokeApiKey` | Admin | Keys for other apps |
+| `api` | API key | The [HTTP API](/api/overview) |
+
+"Own" is the employee the login belongs to. "Staff" is eFundaHR staff.
+
+## When a lone administrator checks their own work
+
+The function answers `failed-precondition` with details `{needsOverride: true}`. The app asks for confirmation and calls again with `override: true`. With two or more active administrators the answer is always no.
+
+## Adding a function
+
+1. Put pure rules in `src/rules` with a test.
+2. Write the function in `src/<feature>`: guard first, then checks, then one transaction with `auditIn`.
+3. Export it in `src/index.ts`.
+4. Test it in `src/functions.test.ts`, including who may **not** use it.
+5. Add the action to `auditLabels` in the app and to the [list of actions](/reference/logs).

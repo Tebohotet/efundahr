@@ -1,0 +1,53 @@
+// Fills the LOCAL emulators with a demo business, so the app can be tried end to end.
+// Two terminals, from firestore-tests:  1) npm run emulators   2) npm run seed
+//
+// Demo logins (password for all: Demo-Pass-2026):
+//   staff@demo.test (eFundaHR staff), hr@demo.test and boss@demo.test (administrators), payroll@demo.test,
+//   limpho@demo.test (employee)
+import { initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import { FieldValue, getFirestore } from 'firebase-admin/firestore';
+
+process.env.FIRESTORE_EMULATOR_HOST ??= '127.0.0.1:8080';
+process.env.FIREBASE_AUTH_EMULATOR_HOST ??= '127.0.0.1:9099';
+
+initializeApp({ projectId: 'demo-efundahr' }); // a demo- project can never be a real one
+const auth = getAuth();
+const db = getFirestore();
+const now = FieldValue.serverTimestamp();
+
+async function ensureUser(email, displayName) {
+  try {
+    return (await auth.getUserByEmail(email)).uid;
+  } catch {
+    return (await auth.createUser({ email, displayName, password: 'Demo-Pass-2026', emailVerified: true })).uid;
+  }
+}
+
+const staff = await ensureUser('staff@demo.test', 'eFundaHR Staff');
+await auth.setCustomUserClaims(staff, { platformAdmin: true });
+
+const t = db.doc('tenants/sunrise');
+await t.set({ name: 'Sunrise Academy', legalName: 'Sunrise Academy NPC', address: '1 Demo Street, Vredenburg', status: 'active', createdAt: now });
+await t.collection('system').doc('counters').set({ employees: 3 });
+
+const employee = (id, n, data) => t.collection('employees').doc(id).set({
+  employeeNumber: `E000${n}`, workerType: 'employee', email: null, phone: null, department: null, source: { app: 'manual', externalRef: null },
+  hasTaxNumber: false, bank: { status: 'missing' }, checks: {}, checkExpires: {}, checkNotes: {}, docs: {}, createdAt: now, updatedAt: now, ...data,
+});
+await employee('limpho', 1, { firstName: 'Limpho', lastName: 'Demo', occupation: 'Teacher', startDate: '2026-01-05', status: 'onboarding' });
+await employee('sipho', 2, { firstName: 'Sipho', lastName: 'Demo', occupation: 'Caretaker', startDate: '2026-03-01', status: 'draft' });
+await employee('anna', 3, { firstName: 'Anna', lastName: 'Demo', occupation: 'Driver', startDate: null, status: 'draft', workerType: 'commission_driver', source: { app: 'ilapha', externalRef: 'driver-77' } });
+
+const people = [
+  ['hr@demo.test', 'Nomsa HR', ['admin']],
+  ['boss@demo.test', 'Pieter Boss', ['admin', 'approver']],
+  ['payroll@demo.test', 'Zanele Payroll', ['payroll']],
+  ['limpho@demo.test', 'Limpho Demo', ['employee'], { employeeId: 'limpho' }],
+];
+for (const [email, displayName, roles, extra = {}] of people) {
+  const uid = await ensureUser(email, displayName);
+  await t.collection('members').doc(uid).set({ uid, email, displayName, roles, status: 'active', addedAt: now, ...extra });
+  if (extra.employeeId) await t.collection('employees').doc(extra.employeeId).update({ loginUid: uid });
+}
+console.log('Ready. Sign in as hr@demo.test with Demo-Pass-2026.');

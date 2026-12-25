@@ -1,0 +1,39 @@
+# Logs and audit
+
+Two different things, kept apart.
+
+| | Audit log | Error log |
+| --- | --- | --- |
+| Answers | Who did what? | What went wrong? |
+| Where | `tenants/{t}/auditLog` | `appLogs` |
+| Written by | Functions only | The app (`AppLog` in efunda_core) |
+| Read by | Administrators of the business | eFundaHR staff |
+| Can be cleared | Never | Yes |
+
+This differs from CatholicSA on purpose. There a super admin can clear the audit log. Here it is evidence about money and personal data, so nobody can.
+
+## Audit entries
+
+`{action, actorUid, targetId, details, at}`. `actorUid` is a person, or `api:<keyId>` for another app.
+
+| Action | Details |
+| --- | --- |
+| `tenant.create`, `tenant.update`, `tenant.status` | first administrator; from, to, reason |
+| `member.add`, `member.update` | roles, status, employeeId |
+| `employee.create`, `employee.update`, `employee.status` | number and app; names of changed fields; from, to |
+| `employee.private.save`, `employee.private.view` | whether the ID changed, whether there is a tax number |
+| `document.upload`, `document.view`, `document.decide` | kind, result |
+| `bank.save`, `bank.view`, `bank.decide` | bank and last 4 digits before and after; result |
+| `apiKey.create`, `apiKey.revoke` | name, app |
+
+`soleAdminOverride: true` marks a check that someone did on their own work.
+
+Never put an ID number, tax number, full account number or file contents in `details`.
+
+## Error log
+
+`AppLog.install` in `main.dart` catches crashes. Pages that use `Loaded` and calls through `HrApi` add their own entries. The same message is sent at most once a minute.
+
+Staff read them under **eFundaHR staff → Error logs**, with filters and a copy button.
+
+Server errors are in Google Cloud Logging: `firebase functions:log`.

@@ -1,0 +1,68 @@
+import { defineConfig } from 'vitepress'
+
+export default defineConfig({
+  title: 'eFundaHR Developer',
+  description: 'Technical reference for eFundaHR: architecture, API, data model, statuses, logs and setup.',
+  lang: 'en',
+  cleanUrls: true,
+  lastUpdated: true,
+  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }]],
+  themeConfig: {
+    logo: '/logo.svg',
+    siteTitle: false,
+    nav: [
+      { text: 'Overview', link: '/overview/architecture' },
+      { text: 'API', link: '/api/overview' },
+      { text: 'Reference', link: '/reference/data-model' },
+      { text: 'Setup', link: '/setup/run-locally' },
+      { text: 'User docs', link: 'https://efundahr-docs.web.app' },
+    ],
+    sidebar: [
+      {
+        text: 'Overview',
+        items: [
+          { text: 'Architecture', link: '/overview/architecture' },
+          { text: 'Shared code', link: '/overview/shared-code' },
+          { text: 'Environments', link: '/overview/environments' },
+          { text: 'Security and POPIA', link: '/overview/security' },
+        ],
+      },
+      {
+        text: 'API',
+        items: [
+          { text: 'Overview and keys', link: '/api/overview' },
+          { text: 'Employees', link: '/api/employees' },
+          { text: 'Errors', link: '/api/errors' },
+          { text: 'Connecting an app', link: '/api/connecting-an-app' },
+        ],
+      },
+      {
+        text: 'Reference',
+        items: [
+          { text: 'Data model', link: '/reference/data-model' },
+          { text: 'Cloud Functions', link: '/reference/functions' },
+          { text: 'Statuses', link: '/reference/statuses' },
+          { text: 'Logs and audit', link: '/reference/logs' },
+        ],
+      },
+      { text: 'Design', items: [{ text: 'Colours, type and widgets', link: '/design/style' }] },
+      {
+        text: 'Setup',
+        items: [
+          { text: 'Run it locally', link: '/setup/run-locally' },
+          { text: 'New Firebase project', link: '/setup/firebase-project-setup' },
+        ],
+      },
+      {
+        text: 'Contributing',
+        items: [
+          { text: 'Workflow and tests', link: '/contributing/workflow' },
+          { text: 'Status files', link: '/contributing/status-files' },
+        ],
+      },
+    ],
+    search: { provider: 'local' },
+    footer: { message: 'Written for whoever works on this app next, human or bot.', copyright: 'eFundaHR' },
+    outline: { level: [2, 3] },
+  },
+})

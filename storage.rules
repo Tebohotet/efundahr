@@ -1,0 +1,22 @@
+rules_version = '2';
+
+// Employee papers: the app may only ADD a file, to the right folder. Nobody reads, replaces or deletes one from the
+// app, and no download links are made. A paper is opened through the openDocument function, which logs every view.
+// Same pattern as Ilapha.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function me(t) { return firestore.get(/databases/(default)/documents/tenants/$(t)/members/$(request.auth.uid)).data; }
+    function mayAdd(t, e) {
+      return request.auth != null && me(t).status == 'active'
+        && ('admin' in me(t).roles || ('employee' in me(t).roles && me(t).get('employeeId', '') == e));
+    }
+
+    match /tenants/{t}/employees/{e}/documents/{file} {
+      allow create: if mayAdd(t, e)
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/jpeg|image/png|application/pdf')
+        && file.matches('^(id|workPermit|contract|bankLetter|taxLetter|address|qualification)-[0-9]{10,16}[.](pdf|jpg|png)$');
+      allow read, update, delete: if false;
+    }
+  }
+}

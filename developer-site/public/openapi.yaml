@@ -1,0 +1,91 @@
+openapi: 3.0.3
+info:
+  title: eFundaHR API
+  version: "1"
+  description: >
+    For servers of other apps. Never accepts or returns ID numbers, tax numbers, bank details or papers.
+servers:
+  - url: https://africa-south1-{project}.cloudfunctions.net/api/v1
+    variables:
+      project: { default: efundahr-dev, enum: [efundahr-dev, efundahr-prod] }
+  - url: http://127.0.0.1:5001/demo-efundahr/africa-south1/api/v1
+    description: Local emulators
+security: [{ key: [] }]
+paths:
+  /health:
+    get:
+      summary: Is the service running?
+      security: []
+      responses:
+        "200": { description: Yes, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean } } } } } }
+  /statuses:
+    get:
+      summary: Every status with its label, meaning and next steps
+      security: []
+      responses:
+        "200": { description: Statuses by group, content: { application/json: { schema: { type: object } } } }
+  /employees:
+    post:
+      summary: Send a person
+      description: Sending the same externalRef again returns the first record with 200 and changes nothing.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/NewEmployee" } } }
+      responses:
+        "201": { $ref: "#/components/responses/Employee" }
+        "200": { $ref: "#/components/responses/Employee" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+    get:
+      summary: Find a person by your own id
+      parameters:
+        - { name: externalRef, in: query, required: true, schema: { type: string, maxLength: 128 } }
+      responses:
+        "200": { $ref: "#/components/responses/Employee" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /employees/{id}:
+    get:
+      summary: Where a person stands
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { $ref: "#/components/responses/Employee" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+components:
+  securitySchemes:
+    key: { type: http, scheme: bearer, description: "efhr_<key id>_<secret>, from Connected apps" }
+  responses:
+    Employee: { description: The person, content: { application/json: { schema: { $ref: "#/components/schemas/Employee" } } } }
+    Error: { description: What went wrong, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  schemas:
+    WorkerType: { type: string, enum: [employee, contractor, commission_driver, clergy_volunteer] }
+    NewEmployee:
+      type: object
+      additionalProperties: false
+      required: [externalRef, firstName, lastName, workerType]
+      properties:
+        externalRef: { type: string, maxLength: 128, example: driver/77 }
+        firstName: { type: string, maxLength: 60 }
+        lastName: { type: string, maxLength: 60 }
+        workerType: { $ref: "#/components/schemas/WorkerType" }
+        email: { type: string, format: email }
+        phone: { type: string, example: "082 123 4567" }
+        occupation: { type: string, maxLength: 80 }
+        department: { type: string, maxLength: 80 }
+        startDate: { type: string, format: date }
+    Employee:
+      type: object
+      properties:
+        id: { type: string }
+        externalRef: { type: string }
+        employeeNumber: { type: string, example: E0003 }
+        status: { type: string, enum: [draft, onboarding, active, suspended, left, archived] }
+        workerType: { $ref: "#/components/schemas/WorkerType" }
+        ready: { type: boolean, description: Nothing stops this person from becoming active }
+        openItems: { type: integer }
+    Error:
+      type: object
+      properties:
+        error: { type: object, properties: { code: { type: string }, message: { type: string } } }

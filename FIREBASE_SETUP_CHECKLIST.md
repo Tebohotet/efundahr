@@ -1,0 +1,80 @@
+# New Firebase project
+
+Do this once for `efundahr-dev`, and again for `efundahr-prod` when you go live. Based on what the CatholicSA dev
+project needed. The commands show dev.
+
+Project ids and site names are unique across all of Firebase. If one is taken, choose another and change it in
+`.firebaserc`, `.github/workflows/deploy.yml` and `app/lib/config/env.dart`.
+
+## 1. Create the project
+
+- Firebase console: **Add project**, id `efundahr-dev`. Upgrade to the Blaze plan and set a budget alert.
+- **Firestore Database**: create, Native mode, location **africa-south1**. The location can never be changed.
+- **Storage**: get started, location **africa-south1**.
+- **Authentication**: switch on Email/Password and Google.
+- **Authentication → Settings → User actions**: switch off "Enable create (sign-up)", so that only administrators add
+  people. If the option is not there, it needs the Identity Platform upgrade; a person who signs up alone still sees
+  nothing without access.
+
+## 2. Connect the app
+
+```bash
+cd app
+flutterfire configure --project=efundahr-dev --out=lib/firebase_options_dev.dart --platforms=android,web,windows
+cd .. && git status
+```
+
+`flutterfire` can also rewrite `firebase.json`. If `git status` lists it: `git checkout -- firebase.json`.
+
+## 3. Create the hosting sites
+
+```bash
+firebase hosting:sites:create efundahr-dev-docs --project efundahr-dev
+firebase hosting:sites:create efundahr-dev-developer --project efundahr-dev
+```
+
+For live the names are `efundahr-docs` and `efundahr-developer`.
+
+## 4. First deploy, from your own computer
+
+```bash
+(cd functions && npm install)
+(cd docs-site && npm install && npm run build)
+(cd developer-site && npm install && npm run build)
+(cd app && flutter build web --release)
+firebase deploy --project efundahr-dev
+```
+
+Say **yes** when it asks to let Storage rules read Firestore. Without that every upload is refused.
+
+If it says a function's service agent is still being created, wait a few minutes and run the last line again.
+
+## 5. Make yourself eFundaHR staff
+
+1. Sign in once in the app, so that your account exists (add yourself first under Authentication → Users).
+2. Console → Project settings → Service accounts → **Generate new private key**. Save it outside the repo, for example
+   `C:\eFundaSA\keys\efundahr-dev.json`. Never commit it or paste it in a chat.
+3. Git Bash:
+
+```bash
+cd firestore-tests && npm install
+export GOOGLE_APPLICATION_CREDENTIALS=/c/eFundaSA/keys/efundahr-dev.json
+npm run set-platform-admin -- --project efundahr-dev --email you@example.com
+```
+
+Sign out and in again. **eFundaHR staff** appears, where you add the first business.
+
+## 6. Automatic deploys (when you want them)
+
+1. Make a service account for GitHub with the roles **Editor**, **Cloud Functions Admin**, **Cloud Run Admin**,
+   **Service Account User** and **Firebase Rules Admin**.
+2. `gh secret set FIREBASE_SERVICE_ACCOUNT_DEV < key.json`, then delete the key file.
+3. While `efunda_core` is a private repo: `gh secret set PACKAGES_TOKEN`, with a token that can only read that repo.
+4. Push to `develop`. The first runs often fail on one missing permission; the error names it. Add it and run again.
+
+## Before real people are added
+
+- App Check on, for Firestore, Storage and Functions
+- Daily Firestore backups on
+- Operator agreement and privacy notice checked by a lawyer
+- At least two administrators in every business

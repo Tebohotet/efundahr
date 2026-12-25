@@ -1,0 +1,7 @@
+# Copy to pubspec_overrides.yaml (git ignores it) to use your local package folders instead of the GitHub copies.
+# Then run: flutter pub get
+dependency_overrides:
+  efunda_core:
+    path: ../../packages/efunda_core
+  efunda_docs:
+    path: ../../packages/efunda_docs

@@ -1,0 +1,46 @@
+# Secrets: never commit
+keys/
+.env
+.env.*
+*.jks
+*.keystore
+key.properties
+service-account*.json
+*-firebase-adminsdk-*.json
+*.p8
+*.p12
+*.mobileprovision
+
+# Node
+node_modules/
+functions/lib/
+.vitepress/cache/
+.vitepress/dist/
+npm-debug.log*
+
+# Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+storage-debug.log
+ui-debug.log
+database-debug.log
+pubsub-debug.log
+
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+._*
+Thumbs.db
+
+# Local package overrides (see app/pubspec_overrides.yaml.example)
+pubspec_overrides.yaml

@@ -1,0 +1,63 @@
+// Every status in eFundaHR, in one place: its name on screen, its colour, what it means and what may come next.
+// The server checks changes against this list. The app and the developer site read a generated copy:
+//   npm run statuses   (writes app/assets/statuses.json and developer-site/reference/statuses.md)
+// A test fails when the copies are out of date.
+
+export type Tone = 'brass' | 'sage' | 'outline' | 'red';
+
+export interface StatusDef {
+  label: string;
+  /** Colour of the Pill in the app: brass = needs attention, sage = good, outline = neutral, red = stopped. */
+  tone: Tone;
+  help: string;
+  next: readonly string[];
+}
+
+export const STATUSES = {
+  tenant: {
+    trial: { label: 'Trial', tone: 'brass', help: 'Trying eFundaHR. Everything works.', next: ['active', 'suspended'] },
+    active: { label: 'Active', tone: 'sage', help: 'A paying business.', next: ['suspended'] },
+    suspended: { label: 'Suspended', tone: 'red', help: 'People can still read their data, but nothing can be changed.', next: ['active'] },
+  },
+  member: {
+    active: { label: 'Active', tone: 'sage', help: 'Can sign in to this business.', next: ['suspended'] },
+    suspended: { label: 'Suspended', tone: 'red', help: 'Has no access to this business. The record stays for the audit log.', next: ['active'] },
+  },
+  employee: {
+    draft: { label: 'Draft', tone: 'outline', help: 'Captured, or sent by another app. Nobody has checked it yet.', next: ['onboarding', 'archived'] },
+    onboarding: { label: 'Onboarding', tone: 'brass', help: 'Papers and details are being collected and checked.', next: ['active', 'archived'] },
+    active: { label: 'Active', tone: 'sage', help: 'Works here. Everything required was checked.', next: ['suspended', 'left'] },
+    suspended: { label: 'Suspended', tone: 'red', help: 'Still employed but not at work for now.', next: ['active', 'left'] },
+    left: { label: 'Left', tone: 'outline', help: 'No longer works here. Records are kept for the period the law requires.', next: ['onboarding', 'archived'] },
+    archived: { label: 'Archived', tone: 'outline', help: 'Hidden from the normal lists.', next: [] },
+  },
+  document: {
+    missing: { label: 'Missing', tone: 'brass', help: 'Nothing uploaded yet.', next: ['pending', 'not_needed'] },
+    pending: { label: 'Waiting for a check', tone: 'brass', help: 'Uploaded. Someone must check it.', next: ['pending', 'verified', 'rejected', 'not_needed'] },
+    verified: { label: 'Verified', tone: 'sage', help: 'Checked and accepted.', next: ['pending', 'rejected'] },
+    rejected: { label: 'Not accepted', tone: 'red', help: 'Checked and turned down, with a reason.', next: ['pending', 'not_needed'] },
+    not_needed: { label: 'Not needed', tone: 'outline', help: 'This person does not need this paper.', next: ['pending'] },
+  },
+  bank: {
+    missing: { label: 'Missing', tone: 'brass', help: 'No bank details saved.', next: ['pending'] },
+    pending: { label: 'Waiting for a check', tone: 'brass', help: 'Saved or changed. A second person must check it before any payment.', next: ['pending', 'verified', 'rejected'] },
+    verified: { label: 'Verified', tone: 'sage', help: 'A second person compared it with the bank letter.', next: ['pending'] },
+    rejected: { label: 'Not accepted', tone: 'red', help: 'Does not match the bank letter.', next: ['pending'] },
+  },
+} as const satisfies Record<string, Record<string, StatusDef>>;
+
+export type StatusGroup = keyof typeof STATUSES;
+export type StatusOf<G extends StatusGroup> = keyof (typeof STATUSES)[G] & string;
+
+const group = (g: StatusGroup) => STATUSES[g] as Record<string, StatusDef>;
+
+export const isStatus = <G extends StatusGroup>(g: G, v: unknown): v is StatusOf<G> => typeof v === 'string' && Object.hasOwn(STATUSES[g], v);
+
+/** Why this change is not allowed, or null when it is fine. */
+export function changeProblem(g: StatusGroup, from: string, to: string): string | null {
+  const a = group(g)[from];
+  const b = group(g)[to];
+  if (!a || !b) return `Unknown ${g} status.`;
+  if (a.next.includes(to)) return null;
+  return from === to ? `It is already ${b.label}.` : `${a.label} cannot change to ${b.label}.`;
+}

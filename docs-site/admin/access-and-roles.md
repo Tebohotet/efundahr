@@ -1,0 +1,25 @@
+# Access and roles
+
+**Access** shows who can sign in to your business.
+
+| Role | Can do now |
+| --- | --- |
+| Administrator | Everything in the business: people, papers, bank details, access, company details, connected apps |
+| Payroll officer | See people and their statuses. No ID numbers, full account numbers or papers |
+| Employee | See their own record, add their own papers and bank details |
+| Approver | Nothing yet. Approves pay runs when payroll is added |
+| Viewer (accountant) | Nothing yet. Sees payslips and reports when payroll is added |
+
+One person can have more than one role.
+
+## Giving access
+
+1. Choose **Add**, then type the name and email and tick the roles.
+2. For the Employee role, also choose which employee record belongs to this login.
+3. A new person gets an email to set a password.
+
+## Changing or stopping access
+
+Choose the person, then **Change roles** or **Suspend access**. It works at once. You cannot change your own access; another administrator must do it.
+
+Keep at least two administrators. Otherwise nobody can check bank details properly or help when one is locked out.

@@ -1,0 +1,110 @@
+import 'package:efunda_style/efunda_style.dart';
+import 'package:flutter/material.dart';
+
+import '../../data/repository.dart';
+import '../../models/models.dart';
+import '../../models/status_book.dart';
+import '../../widgets/common.dart';
+import 'bank_section.dart';
+import 'employees_page.dart';
+import 'papers_section.dart';
+import 'private_section.dart';
+
+/// One person, on a page of its own.
+class EmployeePage extends StatelessWidget {
+  const EmployeePage({super.key, required this.me, required this.employeeId});
+  final Member me;
+  final String employeeId;
+
+  static void open(BuildContext context, Member me, String employeeId) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EmployeePage(me: me, employeeId: employeeId)));
+
+  @override
+  Widget build(BuildContext context) => AdminSectionHost(title: 'Employee', child: EmployeeView(me: me, employeeId: employeeId));
+}
+
+/// The record itself. Administrators may change it; the employee sees their own and adds papers and bank details;
+/// payroll only looks.
+class EmployeeView extends StatelessWidget {
+  const EmployeeView({super.key, required this.me, required this.employeeId});
+  final Member me;
+  final String employeeId;
+
+  Map<String, dynamic> get _ids => {'tenantId': me.tenantId, 'employeeId': employeeId};
+
+  Future<void> _changeStatus(BuildContext context, Employee e, String to) async {
+    final next = StatusBook.of('employee', to);
+    if (to == 'left' || to == 'suspended') {
+      await FormDialog.show(
+        context,
+        FormDialog(
+          title: '${next.label}: ${e.name}',
+          intro: next.help,
+          fields: [const FieldSpec('reason', 'Reason', required: true), if (to == 'left') const FieldSpec('endDate', 'Last day of work', required: true, isDate: true)],
+          function: 'setEmployeeStatus',
+          data: {..._ids, 'status': to},
+        ),
+      );
+    } else if (await confirm(context, 'Change to ${next.label}?', next.help, 'Change') && context.mounted) {
+      await runChange(context, 'setEmployeeStatus', {..._ids, 'status': to}, done: '${e.name} is now ${next.label}.');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Loaded<Employee?>(
+        source: 'EmployeeView',
+        stream: Repository.employee(me.tenantId, employeeId),
+        builder: (context, e) {
+          if (e == null) return const Message('This record does not exist any more.');
+          final own = me.employeeId == employeeId;
+          return CenteredContent(
+            maxWidth: 900,
+            child: ListView(padding: const EdgeInsets.all(20), children: [
+              Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                Text(e.name, style: Theme.of(context).textTheme.headlineMedium),
+                StatusPill('employee', e.status),
+              ]),
+              const SizedBox(height: 4),
+              Text(StatusBook.of('employee', e.status).help),
+              if (me.isAdmin && StatusBook.of('employee', e.status).next.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Wrap(spacing: 8, runSpacing: 8, children: [
+                    for (final to in StatusBook.of('employee', e.status).next)
+                      OutlinedButton(onPressed: () => _changeStatus(context, e, to), child: Text('Change to ${StatusBook.of('employee', to).label}')),
+                  ]),
+                ),
+              const SizedBox(height: 28),
+              SectionLabel(
+                numeral: 'I',
+                title: 'Details',
+                trailing: me.isAdmin
+                    ? TextButton.icon(
+                        icon: const Icon(Icons.edit_outlined, size: 18),
+                        label: const Text('Edit'),
+                        onPressed: () => FormDialog.show(context, FormDialog(title: 'Edit details', fields: employeeFields, function: 'saveEmployee', data: _ids, initial: e.data)),
+                      )
+                    : null,
+              ),
+              Facts({
+                'Employee number': e.number,
+                'Worker type': e.workerType,
+                'Occupation': e.text('occupation'),
+                'Department': e.text('department'),
+                'Start date': e.text('startDate'),
+                if (e.text('endDate').isNotEmpty) 'Last day': e.text('endDate'),
+                'Email': e.text('email'),
+                'Phone': e.text('phone'),
+                'Added from': sourceApps[e.sourceApp] ?? e.sourceApp,
+                if (me.isAdmin) 'Own login': e.hasLogin ? 'Yes' : 'No (give access under Access)',
+              }),
+              const SizedBox(height: 28),
+              PapersSection(me: me, employee: e),
+              const SizedBox(height: 28),
+              BankSection(me: me, employee: e),
+              if (!own || me.isAdmin) ...[const SizedBox(height: 28), PrivateSection(me: me, employee: e)],
+            ]),
+          );
+        },
+      );
+}

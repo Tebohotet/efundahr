@@ -1,0 +1,184 @@
+{
+  "tenant": {
+    "trial": {
+      "label": "Trial",
+      "tone": "brass",
+      "help": "Trying eFundaHR. Everything works.",
+      "next": [
+        "active",
+        "suspended"
+      ]
+    },
+    "active": {
+      "label": "Active",
+      "tone": "sage",
+      "help": "A paying business.",
+      "next": [
+        "suspended"
+      ]
+    },
+    "suspended": {
+      "label": "Suspended",
+      "tone": "red",
+      "help": "People can still read their data, but nothing can be changed.",
+      "next": [
+        "active"
+      ]
+    }
+  },
+  "member": {
+    "active": {
+      "label": "Active",
+      "tone": "sage",
+      "help": "Can sign in to this business.",
+      "next": [
+        "suspended"
+      ]
+    },
+    "suspended": {
+      "label": "Suspended",
+      "tone": "red",
+      "help": "Has no access to this business. The record stays for the audit log.",
+      "next": [
+        "active"
+      ]
+    }
+  },
+  "employee": {
+    "draft": {
+      "label": "Draft",
+      "tone": "outline",
+      "help": "Captured, or sent by another app. Nobody has checked it yet.",
+      "next": [
+        "onboarding",
+        "archived"
+      ]
+    },
+    "onboarding": {
+      "label": "Onboarding",
+      "tone": "brass",
+      "help": "Papers and details are being collected and checked.",
+      "next": [
+        "active",
+        "archived"
+      ]
+    },
+    "active": {
+      "label": "Active",
+      "tone": "sage",
+      "help": "Works here. Everything required was checked.",
+      "next": [
+        "suspended",
+        "left"
+      ]
+    },
+    "suspended": {
+      "label": "Suspended",
+      "tone": "red",
+      "help": "Still employed but not at work for now.",
+      "next": [
+        "active",
+        "left"
+      ]
+    },
+    "left": {
+      "label": "Left",
+      "tone": "outline",
+      "help": "No longer works here. Records are kept for the period the law requires.",
+      "next": [
+        "onboarding",
+        "archived"
+      ]
+    },
+    "archived": {
+      "label": "Archived",
+      "tone": "outline",
+      "help": "Hidden from the normal lists.",
+      "next": []
+    }
+  },
+  "document": {
+    "missing": {
+      "label": "Missing",
+      "tone": "brass",
+      "help": "Nothing uploaded yet.",
+      "next": [
+        "pending",
+        "not_needed"
+      ]
+    },
+    "pending": {
+      "label": "Waiting for a check",
+      "tone": "brass",
+      "help": "Uploaded. Someone must check it.",
+      "next": [
+        "pending",
+        "verified",
+        "rejected",
+        "not_needed"
+      ]
+    },
+    "verified": {
+      "label": "Verified",
+      "tone": "sage",
+      "help": "Checked and accepted.",
+      "next": [
+        "pending",
+        "rejected"
+      ]
+    },
+    "rejected": {
+      "label": "Not accepted",
+      "tone": "red",
+      "help": "Checked and turned down, with a reason.",
+      "next": [
+        "pending",
+        "not_needed"
+      ]
+    },
+    "not_needed": {
+      "label": "Not needed",
+      "tone": "outline",
+      "help": "This person does not need this paper.",
+      "next": [
+        "pending"
+      ]
+    }
+  },
+  "bank": {
+    "missing": {
+      "label": "Missing",
+      "tone": "brass",
+      "help": "No bank details saved.",
+      "next": [
+        "pending"
+      ]
+    },
+    "pending": {
+      "label": "Waiting for a check",
+      "tone": "brass",
+      "help": "Saved or changed. A second person must check it before any payment.",
+      "next": [
+        "pending",
+        "verified",
+        "rejected"
+      ]
+    },
+    "verified": {
+      "label": "Verified",
+      "tone": "sage",
+      "help": "A second person compared it with the bank letter.",
+      "next": [
+        "pending"
+      ]
+    },
+    "rejected": {
+      "label": "Not accepted",
+      "tone": "red",
+      "help": "Does not match the bank letter.",
+      "next": [
+        "pending"
+      ]
+    }
+  }
+}
