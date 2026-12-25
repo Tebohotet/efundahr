@@ -4,7 +4,7 @@ Every part has its own tests. GitHub runs all of them before a deploy.
 
 | What | Where | Needs | Tests |
 | --- | --- | --- | --- |
-| Server functions and rules | `functions` | Node | 20 |
+| Server functions and rules | `functions` | Node | 37 |
 | Security rules (Firestore, Storage) | `firestore-tests` | Node and Java | 11 |
 | App | `app` | Flutter | 3 |
 | Look of the app | `packages/efunda_style` | Flutter | 4 |
@@ -38,6 +38,14 @@ They call the real functions with a small database in memory (`src/testing/fakeD
 - **Statuses:** nobody becomes active while something required is missing. A missing tax number is allowed.
 - **API:** sending twice makes one person; extra fields are refused; an app cannot see another app's people; a stopped key stops working.
 - **Copies:** the app and these docs have the same statuses and papers as the server.
+
+### Payroll
+
+- **PAYE:** 69 rows of the SARS monthly, fortnightly and weekly tables, each for three age groups. SARS prints whole rands, so up to 52 cents difference is rounding.
+- **Starting or leaving inside a period:** the worked examples in the SARS guide.
+- **UIF, SDL, retirement, medical credit:** ceilings, limits, and who does not pay.
+- **Bonus and the end of the tax year:** a bonus is taxed once, and too much tax in a busy month is paid back.
+- **Wrong input:** explained, never guessed. A tax year without rates is refused.
 
 ### Security rules
 

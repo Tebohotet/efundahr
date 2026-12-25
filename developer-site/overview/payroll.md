@@ -1,0 +1,54 @@
+# Payroll calculation
+
+`functions/src/payroll/` turns the earnings of one person for one pay period into net pay. It uses no database and no clock, so the same input always gives the same payslip.
+
+::: warning
+Not connected to the app yet: pay runs, approval and payslips come next. A payroll practitioner must check it before anybody is paid with it.
+:::
+
+| File | What |
+| --- | --- |
+| `calculate.ts` | `calculatePay(input)`: the whole calculation. Returns a result, or a text that says what is wrong |
+| `tax.ts` | PAYE, age groups, medical credit, `settleYear` for the end of the tax year |
+| `taxTables.ts` | The official figures per tax year, with their sources |
+| `wages.ts` | Hours to money: overtime, Sundays, public holidays |
+| `money.ts` | Whole cents, rounded once |
+
+## The steps
+
+1. **Taxable pay.** Earnings, 80% of a travel allowance (20% when it is mostly for work), and what the employer pays into a retirement fund or medical scheme.
+2. **Balance.** Less retirement contributions, at most 27.5% of the pay and R430 000 a year.
+3. **PAYE.** The balance becomes a yearly amount. The tax of that year, less the rebates, is divided back to the period. Then the medical credit comes off.
+4. **Bonus and leave paid out.** Added on top of the yearly amount. The extra tax is taken at once, because this pay does not come every month.
+5. **UIF.** 1% from the employee and 1% from the employer, up to R17 712 a month. Commission does not count.
+6. **SDL.** 1% of the balance, from the employer, only when the business owes it.
+7. **Net pay.** Pay in money, less all deductions, plus costs paid back.
+
+Someone who starts or leaves inside a period gives `brokenPeriod` (calendar days). Without it, half a month of pay would be taxed as a low salary.
+
+## Rules that are easy to get wrong
+
+- The tax year follows the pay date or the end of the period, **whichever is earlier**.
+- Someone who turns 65 or 75 before the end of February gets the larger rebate from March.
+- A tax directive is a percentage of the pay **before** deductions. The 25% for people who work less than 22 hours a week is on the balance.
+- A month with much overtime is taxed as if every month were like that. `settleYear` corrects it in the last pay of the tax year, or when someone leaves.
+
+## Every year
+
+The rates end on 28 February 2027. After that date the calculation refuses, on purpose: old rates would give wrong pay without anyone noticing. When SARS publishes the new rates after the Budget speech, add an entry to `taxTables.ts` (the steps are at the top of the file).
+
+The figures are in code and not in the database, so that a change goes through the tests and stays in Git.
+
+## Not included yet
+
+- Employment Tax Incentive (ETI), which can lower the PAYE a business pays over for young workers
+- Donations through payroll, and lump sums such as severance pay, which need a directive
+- IRP5 source codes, needed for the yearly EMP501
+- Repayment of too much UIF when one person is paid more than once in a month
+
+## Sources
+
+- [SARS: rates of tax for individuals](https://www.sars.gov.za/tax-rates/income-tax/rates-of-tax-for-individuals/)
+- [SARS: guide for employers, employees' tax 2027](https://www.sars.gov.za/guide-for-employers-in-respect-of-employees-tax-2027/)
+- [SARS: UIF](https://www.sars.gov.za/types-of-tax/unemployment-insurance-fund/) and [SDL](https://www.sars.gov.za/types-of-tax/skills-development-levy/)
+- [Unemployment Insurance Contributions Act, definition of remuneration](https://www.acts.co.za/unemployment-insurance-contributions-act-2002/1_definitions_1.php)

@@ -4,15 +4,17 @@ Working memory for whoever picks this up next, human or bot. Update it with ever
 
 ## Now
 
-Step 1 (foundation) is built and the server tests pass on Teboho's computer. On 2026-12-25 the design was matched to
-CatholicSA (documentation sites and app), and a gap in `storage.rules` was closed. Still to run: the security rules
-tests again, the new `efunda_style` tests, the app itself and the deploy workflow.
+Step 1 (foundation) passes all tests on Teboho's computer (2026-12-25). Still to do there: try every page, and set up
+the Firebase projects. Step 2 has started: the payroll calculation is in `functions/src/payroll` with tests, not
+connected to the app yet.
 
 ## Next up
 
-- [ ] Teboho: run the tests and the checklist in `PROGRESS.md`
+- [ ] Teboho: the "Then try" checklist in `PROGRESS.md`
 - [ ] Create `efundahr-dev` (`FIREBASE_SETUP_CHECKLIST.md`)
-- [ ] Step 2: payroll engine (pure module, whole cents, dated tax tables), pay runs, approval, payslips, bank CSV
+- [x] Step 2a: payroll calculation
+- [ ] Step 2b: pay details per person (salary, hours, date of birth), pay runs, approval
+- [ ] Step 2c: payslips (PDF), bank CSV, EMP201
 - [ ] Step 3: payment requests, starting with Ilapha refunds
 - [ ] Step 4: job applications, offers, contracts (needs a decision on `efunda_sign`)
 - [ ] Step 5: connect eFundaSA, CatholicSA and Ilapha to the API
@@ -33,8 +35,13 @@ tests again, the new `efunda_style` tests, the app itself and the deploy workflo
   sign-in page, colors and documentation sites. Only the name and icon differ. In the sites' top bar the links are
   centered and light, because dark on stone could not be read.
 - **D11. Papers are never replaced in Storage.** A new copy gets a new name; the rule requires `resource == null`.
+- **D12. Tax rates are in code, not in `system/taxTables`** as the first specification said. One wrong digit changes
+  everybody's pay, so a change goes through tests and Git. A year without rates is refused.
+- **D13. PAYE per period is the SARS table method**, and the year is settled in the last pay (`settleYear`).
 
 ## Waiting on
 
 - Lawyer: how long to keep records, the operator agreement, worker types for drivers and clergy
 - A payroll practitioner to check the step 2 calculations
+- Which bank each business pays from, for the bank file
+- Whether each business pays more than R500 000 in wages a year (SDL)

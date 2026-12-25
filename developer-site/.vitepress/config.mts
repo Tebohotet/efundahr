@@ -24,6 +24,7 @@ export default defineConfig({
         text: 'Overview',
         items: [
           { text: 'Architecture', link: '/overview/architecture' },
+          { text: 'Payroll calculation', link: '/overview/payroll' },
           { text: 'Shared code', link: '/overview/shared-code' },
           { text: 'Environments', link: '/overview/environments' },
           { text: 'Security and POPIA', link: '/overview/security' },

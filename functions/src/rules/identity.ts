@@ -21,6 +21,16 @@ export function validSaId(id: string): boolean {
   return sum % 10 === 0;
 }
 
+/**
+ * Date of birth from an SA ID number. It has a year of 2 digits, so the century is a guess: 20xx when that makes the
+ * person at least 15 (the lowest legal working age), otherwise 19xx.
+ */
+export function birthDateFromSaId(id: string, today: string): string {
+  const date = (century: string) => `${century}${id.slice(0, 2)}-${id.slice(2, 4)}-${id.slice(4, 6)}`;
+  const turns15 = `${2015 + Number(id.slice(0, 2))}${date('20').slice(4)}`;
+  return date(turns15 <= today ? '20' : '19');
+}
+
 export const validPassport = (number: string, country: string): boolean => /^[A-Z0-9]{6,12}$/.test(number) && /^[A-Z]{2}$/.test(country);
 
 /** Income tax reference: 10 digits starting with 0, 1, 2, 3 or 9. This checks the shape only, not with SARS. */
