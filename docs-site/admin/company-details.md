@@ -20,7 +20,7 @@ Needed for the bank files of [pay runs](/payroll/bank-file) and [payments](/paym
 | Part | What you get |
 | --- | --- |
 | People and pay | People, papers, hours, jobs and pay runs |
-| Tenders | [Asking suppliers for a price](/tenders/asking) |
+| Tenders | [Asking suppliers for a price](/tenders/asking), and [quick quotes](/tenders/quick-quotes) |
 | Suppliers and refunds | [Payments](/payments/paying) that are not pay |
 | Staff transport | [Drivers, vehicles and trips](/transport/planning) |
 

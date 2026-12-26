@@ -14,6 +14,7 @@ import { moneyFrom } from '../payroll/money';
 import type { StatusOf } from '../status/statuses';
 import { mayOpenPaper } from './evaluate';
 import { BID_PAPERS, validBidPath, type BidPaper } from './rules';
+import { tidyQuotes } from './quotes';
 import { publicTender, tenderRef, unpublish, type TenderDoc } from './tenders';
 
 type Params = Record<string, unknown>;
@@ -189,4 +190,5 @@ export async function tidyTenders(now: number): Promise<{ closed: number; forgot
 /** Every 15 minutes, so that a closed tender leaves the list soon. A late bid is refused at once, by saveBid. */
 export const tidyTendersOften = onSchedule({ schedule: 'every 15 minutes', timeZone: 'Africa/Johannesburg', region: 'europe-west1', timeoutSeconds: 540 }, async () => {
   await tidyTenders(Date.now());
+  await tidyQuotes(saDate(Date.now()));
 });

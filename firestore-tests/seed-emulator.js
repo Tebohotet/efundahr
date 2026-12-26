@@ -172,6 +172,17 @@ await t.collection('work').doc('demowork').set({
 await t.collection('system').doc('counters').set({ tenders: 2, contracts: 1 }, { merge: true });
 await t.collection('system').doc('counters').set({ payees: 3, payments: 2 }, { merge: true });
 
+// Quick quotes: one to compare, and one that is still open.
+const asked = (key, name, phone, state = 'answered', payeeId = null) => ({ key, name, phone, payeeId, state, typedBy: null });
+const quote = { location: 'Vredenburg', choice: null, reason: null, files: [], preparedBy: buyer, wakeOn: null, createdAt: now };
+await t.collection('quotes').doc('demoquote1').set({
+  ...quote, number: 'Q0001', title: 'Fix the front gate', what: 'The motor of the sliding gate at the front does not work. Fix it, or replace it.', answerBy: day(-1), status: 'comparing',
+  suppliers: [asked('demoa', company.name, company.phone, 'answered', `b_${ben}`), asked('demob', 'Demo Gates', '+27820000021'), asked('democ', 'Demo Motors', null)],
+  answers: [{ key: 'demob', priceCents: 2_450_00, ready: 'Within 3 days', note: 'New motor, 1 year guarantee' }, { key: 'demoa', priceCents: 2_900_00, ready: 'Tomorrow', note: null }, { key: 'democ', priceCents: 41_000_00, ready: 'In 2 weeks', note: 'A whole new gate' }],
+});
+await t.collection('quotes').doc('demoquote2').set({ ...quote, number: 'Q0002', title: '20 chairs for the hall', what: '20 stacking chairs, black, with delivery to the school.', answerBy: day(5), wakeOn: day(6), status: 'open', suppliers: [asked('demod', 'West Coast Stationery', '+27820000002', 'asked', 'demosupplier'), asked('demoe', 'Demo Chairs', '+27820000022', 'asked')], answers: [] });
+await t.collection('system').doc('counters').set({ quotes: 2 }, { merge: true });
+
 // Staff transport: a driver with a login, two buses (one disc ends soon, one insurance is over), and two trips tomorrow.
 await ensureUser('driver@demo.test', 'Dan Driver');
 const paper = (expires) => ({ status: 'verified', expires, path: null, name: null, type: null, savedBy: 'demo', note: null });

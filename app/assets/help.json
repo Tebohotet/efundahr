@@ -994,6 +994,61 @@
         "The addresses are only for driving. Do not share them."
       ],
       "link": "/transport/for-drivers"
+    },
+    "quotes": {
+      "title": "Quick quotes",
+      "summary": "For something small: a few suppliers give a price, without a tender.",
+      "steps": [
+        "Choose Ask for a price, and say what you need.",
+        "Choose your suppliers, or type new ones with their phone number.",
+        "Send each one the link."
+      ],
+      "tips": [
+        "Ask at least three.",
+        "Too expensive for a quick quote? Then you need a tender."
+      ],
+      "limits": [
+        "Above the limit you cannot choose a price. An administrator sets the limit."
+      ],
+      "link": "/tenders/quick-quotes"
+    },
+    "quote": {
+      "title": "One quick quote",
+      "summary": "Send the links, wait, compare and choose.",
+      "steps": [
+        "Choose Send the link for every supplier.",
+        "A supplier called you? Choose Type the answer.",
+        "Choose Compare the prices, or wait: after the last day they open by themselves.",
+        "Choose one, and make the contract."
+      ],
+      "tips": [
+        "Not the lowest, or fewer than three prices? Give the reason. Somebody may ask later.",
+        "Tell the others too: Say thank you on WhatsApp."
+      ],
+      "limits": [
+        "Nobody sees a price before the comparison.",
+        "After it nobody can answer or change a price.",
+        "Who chooses a supplier cannot approve the payment."
+      ],
+      "link": "/tenders/quick-quotes"
+    },
+    "quoteLink": {
+      "title": "Give a price",
+      "summary": "A business asks you for a price. You need no account.",
+      "steps": [
+        "Read what they need.",
+        "Choose Give my price. Give one price for everything, with VAT.",
+        "Not for you? Choose No, thank you."
+      ],
+      "tips": [
+        "You can change your answer until the last day, with the same link.",
+        "Wait for the order before you start."
+      ],
+      "limits": [
+        "You do not see who else was asked.",
+        "You cannot add a document. Send it to the business."
+      ],
+      "link": "/tenders/quick-quotes"
     }
   },
   "courses": [
@@ -1030,6 +1085,8 @@
         "helpdesk",
         "jobs",
         "job",
+        "quotes",
+        "quote",
         "tenders",
         "tender",
         "payments",
@@ -1133,7 +1190,8 @@
       "title": "Getting money back with eFundaHR",
       "description": "What to do with the link, and what nobody may ask you.",
       "lessons": [
-        "bankLink"
+        "bankLink",
+        "quoteLink"
       ]
     },
     {

@@ -83,6 +83,12 @@ export const STATUSES = {
     awarded: { label: 'Awarded', tone: 'sage', help: 'A supplier was chosen, and all bidders know it.', next: [] },
     cancelled: { label: 'Cancelled', tone: 'red', help: 'Nobody will be chosen.', next: [] },
   },
+  quote: {
+    open: { label: 'Asking', tone: 'brass', help: 'Suppliers can answer until the last day. Nobody sees a price yet.', next: ['comparing', 'cancelled'] },
+    comparing: { label: 'Compare', tone: 'brass', help: 'The prices are open. Nobody can answer any more. Choose one.', next: ['chosen', 'cancelled'] },
+    chosen: { label: 'Chosen', tone: 'sage', help: 'A supplier was chosen. Now make the contract, or the payment when there is an invoice.', next: [] },
+    cancelled: { label: 'Cancelled', tone: 'red', help: 'Nobody was chosen.', next: [] },
+  },
   bid: {
     intent: { label: 'Planning to bid', tone: 'outline', help: 'You get messages about changes and answers. Nothing was sent yet.', next: ['submitted', 'withdrawn', 'stopped'] },
     submitted: { label: 'Sent', tone: 'brass', help: 'Your bid takes part. The business sees it after the closing time.', next: ['submitted', 'withdrawn', 'awarded', 'unsuccessful', 'stopped'] },

@@ -39,10 +39,10 @@ service firebase.storage {
         && file.matches('^file-[0-9]{10,16}[.](pdf|jpg|png)$');
       allow read, update, delete: if false;
     }
-    // Bank letters of suppliers, invoices, signed contracts, and papers of drivers and vehicles. Opened through openMoneyFile
+    // Bank letters of suppliers, invoices, signed contracts, quotations, and papers of drivers and vehicles. Opened through openMoneyFile
     // and openFleetPaper.
     match /tenants/{t}/{area}/{id}/{file} {
-      allow create: if area in ['payees', 'payments', 'contracts', 'drivers', 'vehicles'] && resource == null && request.auth != null && me(t).status == 'active' && me(t).roles.hasAny(['admin', 'buyer'])
+      allow create: if area in ['payees', 'payments', 'contracts', 'quotes', 'drivers', 'vehicles'] && resource == null && request.auth != null && me(t).status == 'active' && me(t).roles.hasAny(['admin', 'buyer'])
         && request.resource.size <= 10 * 1024 * 1024
         && request.resource.contentType.matches('image/jpeg|image/png|application/pdf')
         && file.matches('^file-[0-9]{10,16}[.](pdf|jpg|png)$');

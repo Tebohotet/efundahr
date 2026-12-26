@@ -25,6 +25,8 @@ import 'package:efundahr/features/payments/payment_pages.dart';
 import 'package:efundahr/features/transport/trip_card.dart';
 import 'package:efundahr/features/transport/trip_editor.dart';
 import 'package:efundahr/features/tenders/my_bids.dart';
+import 'package:efundahr/features/tenders/quote_link_page.dart';
+import 'package:efundahr/features/tenders/quote_pages.dart';
 import 'package:efundahr/features/tenders/tender_pages.dart';
 import 'package:efundahr/models/billing.dart';
 import 'package:efundahr/models/contracts.dart';
@@ -33,6 +35,7 @@ import 'package:efundahr/models/models.dart';
 import 'package:efundahr/models/tenders.dart';
 import 'package:efundahr/models/open_items.dart';
 import 'package:efundahr/models/status_book.dart';
+import 'package:efundahr/models/quotes.dart';
 import 'package:efundahr/models/transport.dart';
 import 'package:efundahr/widgets/account_menu.dart';
 import 'package:efundahr/widgets/common.dart';
@@ -157,7 +160,7 @@ void main() {
       expect(HrChat.route(RouteSettings(name: path)), isNotNull, reason: path);
     }
     expect(HrChat.route(const RouteSettings(name: '/')), isNull);
-    for (final path in ['/join/abc', '/jobs', '/jobs/abc', '/applications', '/tenders', '/tenders/abc', '/bids', '/trips', '/bank/abc', '/start', '/chat']) {
+    for (final path in ['/join/abc', '/jobs', '/jobs/abc', '/applications', '/tenders', '/tenders/abc', '/bids', '/trips', '/quote/abc', '/bank/abc', '/start', '/chat']) {
       expect(appRoute(RouteSettings(name: path)), isNotNull, reason: path);
     }
     expect(appRoute(const RouteSettings(name: '/')), isNull);
@@ -609,6 +612,71 @@ void main() {
     await tester.pump();
     expect(sent!['riders'], [{'employeeId': 'ann', 'place': '1 First Street', 'time': '05:10'}]);
     expect([sent!['driverId'], sent!['vehicleId'], sent!['direction']], ['d1', 'v1', 'work']);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('quick quote on a phone: no price while it is open, then the lowest on top', (tester) async {
+    tester.view.physicalSize = const Size(340, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Map<String, dynamic> s(String key, String name, String state) => {'key': key, 'name': name, 'phone': '+27820000000', 'state': state, 'typedBy': null};
+    final asked = [s('a', 'A supplier with a very long name', 'answered'), s('b', 'Bay Gates', 'answered'), s('c', 'Coast', 'asked')];
+    final done = <String>[];
+    Future<void> show(Map<String, dynamic> q) => tester.pumpWidget(MaterialApp(
+          theme: efundaTheme(),
+          home: Scaffold(
+            body: ListView(children: [
+              QuoteAnswers(
+                q: JobData('q', q),
+                onLink: q['status'] == 'open' ? (x) => done.add('link ${x['key']}') : null,
+                onChoose: q['status'] == 'comparing' ? (x) => done.add('choose ${x['key']}') : null,
+              ),
+            ]),
+          ),
+        ));
+    await show({'status': 'open', 'suppliers': asked, 'answers': const []});
+    expect(find.text('Gave a price'), findsNWidgets(2));
+    await tester.tap(find.text('Send the link'));
+    final compared = JobData('q', {
+      'status': 'comparing', 'suppliers': asked,
+      'answers': const [{'key': 'a', 'priceCents': 300000, 'ready': 'Friday', 'note': null}, {'key': 'b', 'priceCents': 250000, 'ready': 'Monday', 'note': 'With a guarantee'}],
+    });
+    await show(compared.data);
+    expect(find.text('Lowest'), findsOneWidget);
+    await tester.tap(find.text('Choose').first);
+    expect(done, ['link c', 'choose b']);
+    expect(compared.attention('a'), ['It is not the lowest price.', 'There are only 2 prices.']);
+    expect(compared.attention('b'), ['There are only 2 prices.']);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('what a supplier sees with the link: answer, then only look', (tester) async {
+    tester.view.physicalSize = const Size(340, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final done = <String>[];
+    Future<void> show(Map<String, dynamic> more) => tester.pumpWidget(MaterialApp(
+          theme: efundaTheme(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: QuoteRequest(
+                d: {'business': 'St Peter', 'name': 'Bay Gates', 'number': 'Q0001', 'title': 'Fix the front gate of the church', 'what': 'The motor does not work.', 'location': 'Vredenburg', 'answerBy': '2027-01-08', 'open': true, 'chosen': null, 'mine': null, ...more},
+                onAnswer: () => done.add('price'),
+                onNo: () => done.add('no'),
+              ),
+            ),
+          ),
+        ));
+    await show(const {});
+    await tester.tap(find.text('Give my price'));
+    await tester.tap(find.text('No, thank you'));
+    expect(done, ['price', 'no']);
+    await show(const {'mine': {'priceCents': 250000, 'ready': 'Monday'}});
+    expect(find.text('Change my answer'), findsOneWidget);
+    expect(find.text('No, thank you'), findsNothing);
+    await show(const {'open': false, 'chosen': false, 'mine': {'priceCents': 250000, 'ready': 'Monday'}});
+    expect(find.text('Change my answer'), findsNothing);
+    expect(find.text('Somebody else was chosen this time. Thank you.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

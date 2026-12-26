@@ -10,6 +10,7 @@
 //   contract: one chat for every contract, with administrators and procurement officers. The supplier hears it in the bid chat
 //   driver: one chat for every driver, with the driver (when they have a login) and who plans the transport
 //   vehicle: one chat for every vehicle, about its papers
+//   quote: one chat for every quick quote, with administrators and procurement officers. Never a price before the comparison
 //   billing: one chat for the administrators about our own invoices
 //   payrun: one chat for every pay run, with the people who prepared it and the people who may approve it
 import { chatAppApi } from 'efunda_chat_functions';
@@ -19,7 +20,7 @@ import { db } from '../lib/db';
 import { adminsOf, chatOptions } from './chat';
 
 export interface Notice {
-  kind: 'record' | 'payrun' | 'application' | 'tender' | 'bid' | 'payee' | 'payment' | 'contract' | 'driver' | 'vehicle' | 'billing';
+  kind: 'record' | 'payrun' | 'application' | 'tender' | 'bid' | 'payee' | 'payment' | 'contract' | 'driver' | 'vehicle' | 'quote' | 'billing';
   tenantId: string;
   id: string;
   title: string;
@@ -134,6 +135,11 @@ export async function tellFleet(tenantId: string, area: 'drivers' | 'vehicles', 
   if (!d) return;
   const [kind, title] = area === 'drivers' ? (['driver', `Driver ${d.name}`] as const) : (['vehicle', `Vehicle ${d.registration}`] as const);
   await send({ kind, tenantId, id: docId, title: title.slice(0, 80), by, text, status, members: [...(d.uid && d.status === 'active' ? [d.uid as string] : []), ...(await withRole(tenantId, ['admin', 'approver', 'buyer']))] });
+}
+
+export async function tellQuote(tenantId: string, quoteId: string, by: string, text: string, status: string): Promise<void> {
+  const q = (await db.doc(`tenants/${tenantId}/quotes/${quoteId}`).get()).data();
+  if (q) await send({ kind: 'quote', tenantId, id: quoteId, title: `Quote ${q.number}: ${q.title}`.slice(0, 80), by, text, status, members: await withRole(tenantId, ['admin', 'buyer']) });
 }
 
 /** About our own invoices, for the administrators. */

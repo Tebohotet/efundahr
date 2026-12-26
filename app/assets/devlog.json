@@ -1,13 +1,15 @@
 [
   {
-    "title": "Quick quotes",
-    "status": "next",
-    "summary": "Ask a few suppliers for a price for something small, without a whole tender."
-  },
-  {
     "title": "IRP5 certificates and EMP501",
     "status": "next",
     "summary": "The yearly tax certificates for employees and the reconciliation for SARS."
+  },
+  {
+    "date": "2026-12-26",
+    "title": "Quick quotes",
+    "status": "testing",
+    "summary": "Ask a few suppliers for a price with a link on WhatsApp. They need no account, nobody sees a price before the comparison, and there is a limit above which it must be a tender.",
+    "nextSteps": "Try it with buyer on the emulators, and open the link in a private window."
   },
   {
     "date": "2026-12-26",

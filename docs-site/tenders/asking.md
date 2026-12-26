@@ -2,6 +2,8 @@
 
 From the first idea to the chosen supplier. Administrators and procurement officers find it under **Tenders**. Is it not there? An administrator switches it on under **Company**, [Parts you use](/admin/company-details#parts-you-use).
 
+Only something small? A [quick quote](/tenders/quick-quotes) is faster.
+
 ## 1. The tender
 
 Choose **New**.

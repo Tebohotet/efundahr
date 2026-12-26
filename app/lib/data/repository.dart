@@ -125,6 +125,10 @@ class Repository {
   static Stream<List<JobData>> payees(String t) => _rows('tenants/$t/payees', 'number').map((all) => all..sort((a, b) => a.text('name').toLowerCase().compareTo(b.text('name').toLowerCase())));
   static Stream<JobData?> payee(String t, String id) => _row('tenants/$t/payees/$id');
 
+  /// Quick quotes, the newest first.
+  static Stream<List<JobData>> quotes(String t) => _rows('tenants/$t/quotes', 'number');
+  static Stream<JobData?> quote(String t, String id) => _row('tenants/$t/quotes/$id');
+
   /// Staff transport. [area] is drivers or vehicles.
   static Stream<List<JobData>> fleet(String t, String area) => _rows('tenants/$t/$area', area == 'drivers' ? 'name' : 'registration').map((all) => all.reversed.toList());
   static Stream<JobData?> fleetItem(String t, String area, String id) => _row('tenants/$t/$area/$id');

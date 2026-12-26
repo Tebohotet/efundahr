@@ -4,6 +4,14 @@ Nothing counts as working until you have tried it in the running app.
 
 ✅ tested by an automated test · 🟡 built, try it by hand · ⚠️ known gap
 
+## Step 8c: quick quotes (2026-12-26)
+
+- 🟡 Expected on your computer: 162 server, 30 rules, 36 app, 8 look
+- 🟡 `buyer@demo.test`: **Tenders**, **Quick quotes**. Q0001 has three prices to compare. Q0002 is still open: make a link and open it in a private window.
+- 🟡 Choose a price that is not the lowest: it asks for a reason.
+- 🟡 `hr@demo.test`: **Change the limit**.
+- ⚠️ No file with the link, and one price for everything.
+
 ## Step 8b: staff transport (2026-12-26)
 
 - 🟡 Expected on your computer: 158 server, 29 rules, 34 app, 8 look

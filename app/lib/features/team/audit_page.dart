@@ -68,6 +68,13 @@ const auditLabels = {
   'work.file': 'Document added to work',
   'work.view': 'Document of work viewed',
   'work.decide': 'Work confirmed, or not',
+  'quote.save': 'Price asked, or more time given',
+  'quote.link': 'Link for a price made',
+  'quote.answer': 'Supplier answered',
+  'quote.compare': 'Prices compared',
+  'quote.choose': 'Price chosen',
+  'quote.cancel': 'Quick quote cancelled',
+  'quote.limit': 'Limit of quick quotes changed',
   'driver.save': 'Driver saved',
   'vehicle.save': 'Vehicle saved',
   'fleet.status': 'Driver or vehicle blocked or allowed',
@@ -143,6 +150,8 @@ class AuditPage extends StatelessWidget {
                             final actor = '${l['actorUid']}';
                             final who = names[actor] ?? (actor.startsWith('api:')
                                     ? 'Connected app'
+                                    : actor == 'link'
+                                        ? 'With the link'
                                     : actor == 'system'
                                         ? 'eFundaHR, by itself'
                                         : (l['details'] as Map?)?['byDriver'] == true

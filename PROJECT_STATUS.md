@@ -33,7 +33,7 @@ To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
 - [ ] Step 6c: Ilapha sends its hand-paid refunds (needs `efundahr-dev`)
 - [x] Step 8a: contracts, finished work, payment slip and proof of the bank, one price for each business
 - [x] Step 8b: drivers and vehicles with papers that expire, and a transport roster for each shift
-- [ ] Step 8c: quick quotes without a tender
+- [x] Step 8c: quick quotes without a tender
 - [x] Step 7: a business signs up by itself, plans, invoices, our fees through Paystack or EFT
 
 ## Decisions
@@ -118,6 +118,8 @@ To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
   most drivers work for a transport company. Places where people live are erased after 90 days.
 - **D57. An administrator may say that a permit is not needed, with a reason** (2026-12-26), because the law asks other papers of a
   company that carries people for money than of a business with its own small car. Licence, disc and insurance are always needed.
+- **D58. A quick quote has a limit, R30 000 until the business changes it** (2026-12-26), and the prices stay closed until they are
+  compared, also for the person who asks. Otherwise somebody can tell one supplier what another asks.
 
 ## Waiting on
 

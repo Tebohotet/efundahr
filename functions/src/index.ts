@@ -16,6 +16,7 @@ export { saveJob, setJobStatus } from './jobs/jobs';
 export { decideApplications, jobReview, makeOffer, planInterview, saveReview } from './jobs/panel';
 export { askQuestion, openBidPaper, saveBid, tidyTendersOften, withdrawBid } from './procurement/bids';
 export { decideAward, proposeAward, scoreBid, setBidAside, tenderReview } from './procurement/evaluate';
+export { answerQuote, cancelQuote, chooseQuote, compareQuote, createQuoteLink, extendQuote, openQuoteLink, saveQuote, saveQuoteLimit, typeQuote } from './procurement/quotes';
 export { addTenderFile, answerQuestion, listTenders, openBids, openTenderFile, removeTenderFile, saveTender, setTenderStatus } from './procurement/tenders';
 export { addMoneyFile, decidePayeeBank, openMoneyFile, openPayeeBank, savePayee, savePayeeBank, setPayeeStatus } from './payments/payees';
 export { cancelPayment, closePaymentFile, decidePayment, makePaymentFile, paymentReturned, savePayment, submitPayment } from './payments/payments';

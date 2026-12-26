@@ -77,6 +77,7 @@ export default defineConfig({
         items: [
           { text: 'Bidding for a tender', link: '/tenders/bidding' },
           { text: 'Asking suppliers for a price', link: '/tenders/asking' },
+          { text: 'Quick quotes', link: '/tenders/quick-quotes' },
         ],
       },
       {

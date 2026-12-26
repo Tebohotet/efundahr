@@ -103,6 +103,12 @@ service cloud.firestore {
         allow read, write: if false;
         match /{inside=**} { allow read, write: if false; }
       }
+      // Quick quotes. The prices are in answers until they are compared: for nobody.
+      match /quotes/{q} {
+        allow read: if hasRole(t, ['admin', 'buyer']);
+        allow write: if false;
+        match /answers/{a} { allow read, write: if false; }
+      }
       // Suppliers, and people who get a refund. The account numbers are in payeeBanks: only through functions, which log it.
       match /payees/{s} { allow read: if hasRole(t, ['admin', 'buyer', 'payroll']); allow write: if false; }
       match /payeeBanks/{s} { allow read, write: if false; }
@@ -124,6 +130,7 @@ service cloud.firestore {
 
     match /apiKeyHashes/{k} { allow read, write: if false; }
     match /inviteLinks/{h} { allow read, write: if false; }
+    match /quoteLinks/{h} { allow read, write: if false; }
     match /payLinks/{h} { allow read, write: if false; }
     match /feePayments/{f} { allow read, write: if false; }
     match /platformLog/{l} { allow read: if isPlatformAdmin(); allow write: if false; }

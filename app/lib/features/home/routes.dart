@@ -8,6 +8,7 @@ import '../payments/my_money.dart';
 import '../people/invite_link.dart';
 import '../tenders/my_bids.dart';
 import '../tenders/public_tenders.dart';
+import '../tenders/quote_link_page.dart';
 import '../transport/my_transport.dart';
 import 'public_frame.dart';
 
@@ -19,6 +20,7 @@ Route<Object>? appRoute(RouteSettings settings) {
     ['jobs', final id] => PublicJobPage(jobId: id),
     ['tenders'] => const PublicFrame.at(PublicTab.tenders),
     ['tenders', final id] => PublicTenderPage(tenderId: id),
+    ['quote', final token] => QuoteLinkPage(token: token),
     ['trips'] => const MyTripsPage(),
     ['bids'] => const MyBidsPage(),
     ['money'] => const MyMoneyPage(),

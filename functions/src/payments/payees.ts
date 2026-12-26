@@ -182,8 +182,8 @@ export const decidePayeeBank = onCall(async (req) => {
   return { ok: true };
 });
 
-/** A bank letter with a supplier, an invoice with a payment, or the signed contract. */
-const AREAS = { payees: 'This supplier does not exist.', payments: 'This payment does not exist.', contracts: 'This contract does not exist.' } as const;
+/** A bank letter with a supplier, an invoice with a payment, the signed contract, or a quotation. */
+const AREAS = { payees: 'This supplier does not exist.', payments: 'This payment does not exist.', contracts: 'This contract does not exist.', quotes: 'This request does not exist.' } as const;
 const place = (p: Params) => ({ area: oneOf(p.area, 'area', Object.keys(AREAS) as (keyof typeof AREAS)[]), docId: id(p.id, 'id') });
 export const addMoneyFile = onCall(async (req) => {
   const { by, p, tenantId } = await begin(req, ['admin', 'buyer']);
@@ -199,6 +199,8 @@ export const addMoneyFile = onCall(async (req) => {
     // What somebody approved must stay what they saw.
     if (area === 'payments' && d.status !== 'draft') throw new HttpsError('failed-precondition', 'This payment was sent for approval, so it cannot change. Ask the approver to send it back.');
     if (area === 'contracts' && d.status === 'stopped') throw new HttpsError('failed-precondition', 'This contract was stopped.');
+    // A quotation shows a price, and nobody may see one before the comparison.
+    if (area === 'quotes' && d.status !== 'comparing' && d.status !== 'chosen') throw new HttpsError('failed-precondition', 'First compare the prices. Then add the quotations.');
     if (d.files.length >= 10) throw new HttpsError('failed-precondition', 'At most 10 files.');
     if ((d.files as StoredFile[]).some((f) => f.path === path)) return;
     tx.update(ref, { files: [...d.files, file] });
@@ -211,7 +213,7 @@ export const openMoneyFile = onCall({ memory: '512MiB' }, async (req) => {
   const p = (req.data ?? {}) as Params;
   const tenantId = id(p.tenantId, 'tenantId');
   const { area, docId } = place(p);
-  await requireMember(tenantId, by, area === 'payees' ? ['admin', 'buyer'] : ['admin', 'buyer', 'approver', 'payroll']);
+  await requireMember(tenantId, by, area === 'payees' || area === 'quotes' ? ['admin', 'buyer'] : ['admin', 'buyer', 'approver', 'payroll']);
   const f = ((await db.doc(`tenants/${tenantId}/${area}/${docId}`).get()).data()?.files as StoredFile[] | undefined)?.[Number(p.index)];
   if (!f) throw new HttpsError('not-found', 'This file does not exist.');
   await audit(tenantId, { action: 'payment.view', actorUid: by, targetId: docId, details: { name: f.name } });

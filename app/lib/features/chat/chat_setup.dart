@@ -9,6 +9,7 @@ import '../../data/repository.dart';
 import '../../models/help_book.dart';
 import '../../models/models.dart';
 import '../../models/payments.dart';
+import '../../models/tenders.dart';
 import '../../models/transport.dart';
 import '../../widgets/common.dart';
 import '../billing/plan_page.dart';
@@ -20,6 +21,7 @@ import '../payments/payee_pages.dart';
 import '../payments/payment_pages.dart';
 import '../payroll/pay_run_page.dart';
 import '../people/employee_page.dart';
+import '../tenders/quote_pages.dart';
 import '../tenders/tender_pages.dart';
 import '../transport/fleet_pages.dart';
 import 'chat_panel.dart';
@@ -40,7 +42,7 @@ class HrChat {
     headingFont: appSerif,
     header: ChatHeaderStyle(background: AppColors.stone, foreground: Colors.white),
     headerBuilder: _header,
-    style: ChatStyle(accent: AppColors.brass, contextIcons: {'business': Icons.business, 'record': Icons.badge_outlined, 'payrun': Icons.payments_outlined, 'application': Icons.work_outline, 'tender': Icons.gavel, 'bid': Icons.request_quote_outlined, 'payee': Icons.storefront_outlined, 'payment': Icons.account_balance_outlined, 'contract': Icons.handshake_outlined, 'driver': Icons.airport_shuttle_outlined, 'vehicle': Icons.airport_shuttle_outlined, 'billing': Icons.receipt_long_outlined, 'support': Icons.support_agent}),
+    style: ChatStyle(accent: AppColors.brass, contextIcons: {'business': Icons.business, 'record': Icons.badge_outlined, 'payrun': Icons.payments_outlined, 'application': Icons.work_outline, 'tender': Icons.gavel, 'bid': Icons.request_quote_outlined, 'payee': Icons.storefront_outlined, 'payment': Icons.account_balance_outlined, 'contract': Icons.handshake_outlined, 'driver': Icons.airport_shuttle_outlined, 'vehicle': Icons.airport_shuttle_outlined, 'quote': Icons.request_quote_outlined, 'billing': Icons.receipt_long_outlined, 'support': Icons.support_agent}),
     maxContentWidth: 900,
   );
 
@@ -108,7 +110,7 @@ class HrChat {
 Future<Object?>? openChatPage(BuildContext context, String path, {bool replace = false}) =>
     replace ? Navigator.of(context).pushReplacementNamed<Object?, Object?>(path) : Navigator.of(context).pushNamed<Object?>(path);
 
-/// Opens the page of a card in the chat: /open/{record|payrun|hours|application|tender|bid|payment|contract|payee|driver|vehicle|billing}/{business}/{id} (functions/src/chat/notices.ts).
+/// Opens the page of a card in the chat: /open/{record|payrun|hours|application|tender|bid|payment|contract|payee|driver|vehicle|quote|billing}/{business}/{id} (functions/src/chat/notices.ts).
 void openChatCard(BuildContext context, String link) {
   final p = Uri.parse(link).pathSegments;
   final me = HrChat.me;
@@ -142,6 +144,7 @@ void openChatCard(BuildContext context, String link) {
   if (p[1] == 'contract' && seesPayments(me)) return page(ContractPage(me: me, contractId: p[3]));
   if (p[1] == 'payee' && seesPayees(me)) return page(PayeePage(me: me, payeeId: p[3]));
   if ((p[1] == 'driver' || p[1] == 'vehicle') && seesTransport(me)) return page(FleetItemPage(me: me, area: '${p[1]}s', id: p[3]));
+  if (p[1] == 'quote' && runsTenders(me)) return page(QuotePage(me: me, quoteId: p[3]));
   if (p[1] == 'billing' && me.isAdmin) return page(PlanPage(me: me));
   say(context, 'You cannot open this page.');
 }

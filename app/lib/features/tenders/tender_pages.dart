@@ -19,6 +19,7 @@ import '../payments/contract_pages.dart';
 import '../jobs/job_pages.dart';
 import '../people/invite_link.dart';
 import 'public_tenders.dart';
+import 'quote_pages.dart';
 
 /// The tenders of a business, as a page of its own for somebody who is only on a panel.
 class TendersPage extends StatelessWidget {
@@ -61,6 +62,15 @@ class _TendersViewState extends State<TendersView> {
           final runs = runsTenders(widget.me);
           return CenteredContent(
             child: ListView(padding: const EdgeInsets.all(20), children: [
+              if (runs) ...[
+                AdminMenuCard(
+                  icon: Icons.request_quote_outlined,
+                  title: 'Quick quotes',
+                  subtitle: 'For something small: ask a few suppliers, on WhatsApp',
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuotesPage(me: widget.me))),
+                ),
+                const SizedBox(height: 16),
+              ],
               SectionLabel(
                 numeral: 'I',
                 title: runs ? 'Tenders' : 'Where you are on the panel',

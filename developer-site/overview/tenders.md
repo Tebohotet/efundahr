@@ -35,6 +35,21 @@ What is separate is the access. The role `buyer` opens no employee, salary or ID
 
 Sealed means closed by the rules and functions. Somebody with owner access to the Firebase project can still read the database. Keep that to as few people as possible.
 
+## Quick quotes
+
+`quotes.ts` and `quoteRules.ts`: a price from at most 10 suppliers, with a link and without a login.
+
+| Path | What | Who reads it |
+| --- | --- | --- |
+| `tenants/{t}/quotes/{id}` | The request, who was asked, and later the prices | Administrator, procurement |
+| `.../answers/{key}` | A price before the comparison | Nobody |
+| `quoteLinks/{hash}` | The link of one supplier | Nobody |
+
+- `compare` copies `answers` into the request and changes the status in one transaction. Before that no notice, log entry or function answer has a price. A test looks for it everywhere.
+- `tidyQuotes` runs with `tidyTendersOften`. `wakeOn` is the day after the last day.
+- `chooseQuote` checks `tenants/{t}.quoteLimitCents`, asks for a reason with `whyNeeded`, and makes the supplier with `chosenBy`, so the rules of [Payments](/overview/payments) hold.
+- A link works until somebody makes a new one. It shows only the own answer and whether it was chosen.
+
 ## Often
 
 `tidyTendersOften` runs every 15 minutes from `europe-west1`: it closes tenders and deletes bids whose `forgetOn` is over. `KEEP_BIDS_DAYS` is 365 and must be confirmed by a lawyer. The emulators do not run schedules.

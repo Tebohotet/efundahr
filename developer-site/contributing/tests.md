@@ -4,9 +4,9 @@ Every part has its own tests. GitHub runs all of them before a deploy.
 
 | What | Where | Needs | Tests |
 | --- | --- | --- | --- |
-| Server functions and rules | `functions` | Node | 158 |
-| Security rules (Firestore, Storage) | `firestore-tests` | Node and Java | 29 |
-| App | `app` | Flutter | 34 |
+| Server functions and rules | `functions` | Node | 162 |
+| Security rules (Firestore, Storage) | `firestore-tests` | Node and Java | 30 |
+| App | `app` | Flutter | 36 |
 | Look of the app | `packages/efunda_style` | Flutter | 8 |
 | Documentation sites | `docs-site`, `developer-site` | Node | 1 check, then the build |
 
@@ -60,6 +60,12 @@ They call the real functions with a small database in memory (`src/testing/fakeD
 - Not paid is read-only after four weeks. Paying opens it at once, but not when staff closed it.
 - A false message, a wrong amount and a second payment change nothing.
 - New prices need 30 days when somebody has a plan.
+
+### Quick quotes
+
+- Before the comparison a price is nowhere: not in the request, a message or the activity log. A supplier never sees who else was asked.
+- Not the lowest, too few prices, or the same supplier again and again needs a reason. Above the limit is refused.
+- After the last day the prices open by themselves.
 
 ### Staff transport
 

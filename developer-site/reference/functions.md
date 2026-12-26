@@ -40,7 +40,10 @@ The app calls these with `HrApi.call(name, data)`. All of them check the role fi
 | `decideAward` | Another admin | The award |
 | `openTenderFile` | Everybody, or who was invited | A document of a tender |
 | `openBidPaper` | The bidder; admin, buyer, panel after the opening | A file of a bid. Logged for the business |
-| `tidyTendersOften` | Every 15 minutes | Closes tenders, deletes old bids |
+| `tidyTendersOften` | Every 15 minutes | Closes tenders, deletes old bids, compares quick quotes after the last day |
+| `saveQuote`, `extendQuote`, `createQuoteLink`, `typeQuote`, `compareQuote`, `chooseQuote`, `cancelQuote` | Admin, buyer | [Quick quotes](/overview/tenders#quick-quotes) |
+| `openQuoteLink`, `answerQuote` | Who has the link | The request, and the own price |
+| `saveQuoteLimit` | Admin | The highest amount of a quick quote |
 | `savePayee`, `savePayeeBank`, `createPayLink`, `addMoneyFile` | Admin, buyer | [Suppliers and people](/overview/payments). `savePayeeBank` also for who won a tender |
 | `openPayeeBank`, `decidePayeeBank`, `setPayeeStatus` | Admin | The full account, the check, blocking |
 | `openPayLink`, `savePayLinkBank` | Who has the link | Typing bank details, once |

@@ -123,6 +123,17 @@ Group name in code: `tender`
 | `awarded` | Awarded | A supplier was chosen, and all bidders know it. | nothing (final) |
 | `cancelled` | Cancelled | Nobody will be chosen. | nothing (final) |
 
+## quote
+
+Group name in code: `quote`
+
+| Status | Shown as | Meaning | Can become |
+| --- | --- | --- | --- |
+| `open` | Asking | Suppliers can answer until the last day. Nobody sees a price yet. | `comparing`, `cancelled` |
+| `comparing` | Compare | The prices are open. Nobody can answer any more. Choose one. | `chosen`, `cancelled` |
+| `chosen` | Chosen | A supplier was chosen. Now make the contract, or the payment when there is an invoice. | nothing (final) |
+| `cancelled` | Cancelled | Nobody was chosen. | nothing (final) |
+
 ## bid
 
 Group name in code: `bid`

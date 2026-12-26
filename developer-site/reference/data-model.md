@@ -111,9 +111,9 @@ All but the last are under `tenants/{t}`. See [Payments](/overview/payments).
 
 Under `tenants/{t}`. See [Staff transport](/overview/transport).
 
-## `publicTenders`, `tenderInvites`, `bids`
+## `publicTenders`, `tenderInvites`, `bids`, `quoteLinks`
 
-And `tenants/{t}/tenders`, and the field `modules` of a business. See [Tenders](/overview/tenders).
+And `tenants/{t}/tenders`, `tenants/{t}/quotes`, and the field `modules` of a business. See [Tenders](/overview/tenders).
 
 ## `appLogs/{id}`
 

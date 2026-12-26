@@ -63,6 +63,9 @@ beforeEach(async () => {
     for (const c of ['payments', 'paymentFiles', 'contracts', 'work']) await setDoc(doc(db, `tenants/${T}/${c}/p1`), { amountCents: 1 });
     for (const c of ['drivers', 'vehicles', 'trips', 'pickups']) await setDoc(doc(db, `tenants/${T}/${c}/x1`), { email: 'limpho@x.test', riderIds: ['e1'] });
     await m(T, 'buyer', ['buyer']);
+    await setDoc(doc(db, `tenants/${T}/quotes/q1`), { title: 'Gate' });
+    await setDoc(doc(db, `tenants/${T}/quotes/q1/answers/a1`), { priceCents: 1 });
+    await setDoc(doc(db, 'quoteLinks/h1'), { tenantId: T, quoteId: 'q1', key: 'a1' });
     await setDoc(doc(db, 'payLinks/h1'), { tenantId: T, payeeId: 's1' });
     await setDoc(doc(db, `tenants/${T}/invoices/EF1`), { totalCents: 1 });
     for (const p of ['platform/prices', 'platform/seller', 'platform/counters', 'feePayments/x']) await setDoc(doc(db, p), { a: 1 });
@@ -228,6 +231,17 @@ test('suppliers and payments: only the roles that work with them, account number
     await assertFails(updateDoc(doc(as('hr'), `tenants/${T}/${c}/p1`), { amountCents: 2 }));
   }
   for (const p of [`tenants/${T}/payeeBanks/s1`, 'payLinks/h1']) await assertFails(getDoc(doc(as('hr'), p)));
+});
+
+test('quick quotes: administrators and procurement see the request, nobody a price or a link', async () => {
+  for (const u of ['hr', 'buyer']) {
+    await assertSucceeds(getDocs(collection(as(u), `tenants/${T}/quotes`)));
+    await assertFails(getDoc(doc(as(u), `tenants/${T}/quotes/q1/answers/a1`)));
+    await assertFails(getDocs(collection(as(u), `tenants/${T}/quotes/q1/answers`)));
+    await assertFails(getDoc(doc(as(u), 'quoteLinks/h1')));
+  }
+  for (const u of ['approver', 'pay', 'viewer', 'limpho', 'outsider']) await assertFails(getDoc(doc(as(u), `tenants/${T}/quotes/q1`)));
+  await assertFails(updateDoc(doc(as('buyer'), `tenants/${T}/quotes/q1`), { status: 'chosen' }));
 });
 
 test('transport: who plans it sees the trips, procurement only drivers and vehicles, and a pick-up place is for nobody', async () => {
