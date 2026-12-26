@@ -1,6 +1,6 @@
 /**
  * eFundaHR Cloud Functions. One folder per feature; export each function here.
- * Next steps (EMP201, payment requests, applications) follow the same pattern.
+ * Next steps (EMP501, payment requests, applications) follow the same pattern.
  */
 import './config';
 
@@ -13,6 +13,7 @@ export { makeBankFile, savePayingAccount } from './bank/bankFiles';
 export {
   cancelPayRun, createPayRun, decidePayRun, refreshPayRun, savePayDetails, savePayRunLine, submitPayRun,
 } from './payroll/payRuns';
+export { declareEmp201, payEmp201 } from './payroll/declarations';
 export { openPayslip, saveEarlierPay } from './payroll/payslips';
 export { createApiKey, revokeApiKey } from './api/keys';
 export { api } from './api/api';

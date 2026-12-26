@@ -5,6 +5,7 @@ import '../../data/repository.dart';
 import '../../models/models.dart';
 import '../../models/status_book.dart';
 import '../../widgets/common.dart';
+import 'emp201_pages.dart';
 import 'pay_run_page.dart';
 
 /// All pay runs, the newest first.
@@ -44,6 +45,13 @@ class PayRunsPage extends StatelessWidget {
         stream: Repository.payRuns(me.tenantId),
         builder: (context, runs) => CenteredContent(
           child: ListView(padding: const EdgeInsets.all(20), children: [
+            AdminMenuCard(
+              icon: Icons.account_balance_outlined,
+              title: 'SARS',
+              subtitle: 'The monthly declaration of PAYE, SDL and UIF (EMP201)',
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Emp201ListPage(me: me))),
+            ),
+            const SizedBox(height: 20),
             SectionLabel(
               numeral: 'I',
               title: 'Pay runs',

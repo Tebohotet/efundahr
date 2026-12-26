@@ -41,6 +41,7 @@ beforeEach(async () => {
     }
     await setDoc(doc(db, `tenants/${T}/payRuns/r1`), { status: 'draft' });
     await setDoc(doc(db, `tenants/${T}/payRuns/r1/bankFiles/1`), { count: 1 });
+    await setDoc(doc(db, `tenants/${T}/emp201/2026-12`), { payeCents: 1 });
     await setDoc(doc(db, `tenants/${T}/system/payingAccount`), { account: 'secret' });
     await setDoc(doc(db, `tenants/${T}/auditLog/a1`), { action: 'x', actorUid: 'hr' });
     await setDoc(doc(db, `tenants/${T}/apiKeys/k1`), { name: 'Ilapha' });
@@ -93,6 +94,13 @@ test('bank files show no account, and the paying account is for the server only'
   for (const u of ['viewer', 'limpho', 'outsider']) await assertFails(files(u));
   for (const u of ['hr', 'pay']) await assertFails(getDoc(doc(as(u), `tenants/${T}/system/payingAccount`)));
   await assertFails(setDoc(doc(as('pay'), `tenants/${T}/payRuns/r1/bankFiles/2`), { count: 0 }));
+});
+
+test('declarations to SARS: also for the accountant, not for employees, and nobody writes', async () => {
+  const all = (u) => getDocs(collection(as(u), `tenants/${T}/emp201`));
+  for (const u of ['hr', 'pay', 'approver', 'viewer']) await assertSucceeds(all(u));
+  for (const u of ['limpho', 'gone', 'outsider']) await assertFails(all(u));
+  await assertFails(updateDoc(doc(as('hr'), `tenants/${T}/emp201/2026-12`), { status: 'paid' }));
 });
 
 test('nobody reads ID numbers, bank details or key hashes directly', async () => {

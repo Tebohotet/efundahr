@@ -24,6 +24,7 @@ The app calls these with `HrApi.call(name, data)`. All of them check the role fi
 | `submitPayRun` | Admin, payroll | To the approver. Answers `{status, changed}` |
 | `decidePayRun` | Admin, approver, not who prepared it | Approved (makes the payslips), or back to draft with a reason |
 | `makeBankFile` | Admin, payroll | The file with payments. Answers `{name, type, data, count, totalCents, date, waiting, sameAccount}` |
+| `declareEmp201`, `payEmp201` | Admin, payroll | The [EMP201](/overview/emp201) of a month was sent, and SARS was paid |
 | `openPayslip` | Admin, payroll, own | The PDF. Logged when it is not your own |
 | `saveEarlierPay` | Admin | Pay of this tax year from before eFundaHR |
 | `createApiKey`, `revokeApiKey` | Admin | Keys for other apps |

@@ -69,3 +69,14 @@ Group name in code: `payRun`
 | `submitted` | Waiting for approval | Someone who did not prepare it must approve it or send it back. | `approved`, `draft` |
 | `approved` | Approved | Final. Nothing in it can change. Correct a mistake in the next pay run. | nothing (final) |
 | `cancelled` | Cancelled | Stopped before approval. Nobody is paid from it. | nothing (final) |
+
+## emp201
+
+Group name in code: `emp201`
+
+| Status | Shown as | Meaning | Can become |
+| --- | --- | --- | --- |
+| `open` | To send | Not declared to SARS yet. More pay runs can still be added to this month. | `declared`, `paid` |
+| `declared` | Sent, to pay | Sent on eFiling. SARS must still be paid. | `paid`, `changed` |
+| `paid` | Paid | Sent and paid, or there was nothing to pay. | `changed`, `declared` |
+| `changed` | Send again | The figures changed after the declaration was sent. SARS needs a corrected one. | `declared`, `paid` |

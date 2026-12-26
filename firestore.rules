@@ -55,6 +55,12 @@ service cloud.firestore {
         allow write: if false;
       }
 
+      // The monthly declarations to SARS: totals of the business, no people. Also for the accountant.
+      match /emp201/{m} {
+        allow read: if hasRole(t, ['admin', 'payroll', 'approver', 'viewer']);
+        allow write: if false;
+      }
+
       // Pay runs and the figures per person. An employee does not see these, only the payslip.
       match /payRuns/{r} {
         allow read: if hasRole(t, ['admin', 'payroll', 'approver']);

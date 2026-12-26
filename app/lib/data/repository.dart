@@ -41,6 +41,9 @@ class Repository {
   static Stream<List<BankFile>> bankFiles(String t, String r) =>
       _db.collection('tenants/$t/payRuns/$r/bankFiles').orderBy('createdAt').snapshots().map((s) => [for (final d in s.docs) BankFile(d.id, d.data())]);
 
+  static Stream<List<Emp201>> emp201(String t) =>
+      _db.collection('tenants/$t/emp201').snapshots().map((s) => [for (final d in s.docs) Emp201(d.id, d.data())]);
+
   /// The newest first. Sorted here, so that Firestore needs no extra index.
   static Stream<List<Payslip>> payslips(String t, String e) => _db.collection('tenants/$t/payslips').where('employeeId', isEqualTo: e).snapshots().map(
       (s) => [for (final d in s.docs) Payslip(d.id, d.data())]..sort((a, b) => b.text('periodEnd').compareTo(a.text('periodEnd'))));

@@ -50,6 +50,12 @@ export const STATUSES = {
     approved: { label: 'Approved', tone: 'sage', help: 'Final. Nothing in it can change. Correct a mistake in the next pay run.', next: [] },
     cancelled: { label: 'Cancelled', tone: 'red', help: 'Stopped before approval. Nobody is paid from it.', next: [] },
   },
+  emp201: {
+    open: { label: 'To send', tone: 'brass', help: 'Not declared to SARS yet. More pay runs can still be added to this month.', next: ['declared', 'paid'] },
+    declared: { label: 'Sent, to pay', tone: 'brass', help: 'Sent on eFiling. SARS must still be paid.', next: ['paid', 'changed', 'declared'] },
+    paid: { label: 'Paid', tone: 'sage', help: 'Sent and paid, or there was nothing to pay.', next: ['changed', 'declared'] },
+    changed: { label: 'Send again', tone: 'red', help: 'The figures changed after the declaration was sent. SARS needs a corrected one.', next: ['declared', 'paid'] },
+  },
 } as const satisfies Record<string, Record<string, StatusDef>>;
 
 export type StatusGroup = keyof typeof STATUSES;

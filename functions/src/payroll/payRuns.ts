@@ -10,7 +10,8 @@ import type { Role } from '../lib/roles';
 import { id, ok, oneOf, optDate, optStr } from '../lib/validate';
 import { changeProblem, type StatusOf } from '../status/statuses';
 import { PERIODS_PER_YEAR, type PayFrequency } from './calculate';
-import { belongs, lineFigures, overlaps, periodProblem, totalsOf, type LineFigures, type Period, type Person } from './line';
+import { addToMonth } from './declarations';
+import { belongs, lineFigures, overlaps, periodProblem, totalsOf, type LineFigures, type Period, type Person, type Totals } from './line';
 import { NO_INPUT, payDetailsFrom, periodInputFrom, type PayDetails, type PeriodInput } from './payDetails';
 import { payslipFrom, payslipId, type Employer } from './payslip';
 import { taxTableFor } from './taxTables';
@@ -53,6 +54,7 @@ export interface RunDoc extends Period {
   /** Goes up with every change, so that an approval belongs to what was looked at. */
   version: number;
   sdlLiable: boolean;
+  totals: Totals;
 }
 export interface LineDoc extends LineFigures {
   name: string;
@@ -258,7 +260,12 @@ export const decidePayRun = onCall(async (req) => {
     const own = member.employeeId ? (await tx.get(ref.collection('lines').doc(member.employeeId))).data() : undefined;
     // As it is today: a payslip must not change when the business moves.
     const employer: Employer = { name: t.legalName ?? t.name, address: t.address ?? null, payeRef: t.payeRef ?? null, uifRef: t.uifRef ?? null, sdlRef: t.sdlRef ?? null };
-    if (to === 'approved') await writePayslips(tx, tenantId, runId, run, employer);
+    if (to === 'approved') {
+      const { payeCents, sdlCents, uifCents } = run.totals;
+      const writeMonth = await addToMonth(tx, tenantId, run, { runId, number: run.number, payeCents, sdlCents, uifCents });
+      await writePayslips(tx, tenantId, runId, run, employer);
+      writeMonth();
+    }
     tx.update(ref, {
       status: to, note, version: run.version + 1, updatedAt: FieldValue.serverTimestamp(),
       ...(to === 'approved' ? { approvedBy: by, approvedAt: FieldValue.serverTimestamp(), employer } : {}),

@@ -33,6 +33,8 @@ const auditLabels = {
   'payrun.decide': 'Pay run approved or sent back',
   'payrun.cancel': 'Pay run cancelled',
   'payrun.bankfile': 'Bank file made',
+  'emp201.declare': 'EMP201 sent to SARS',
+  'emp201.pay': 'SARS paid',
   'bank.paying': 'Paying account changed',
   'apiKey.create': 'App connected',
   'apiKey.revoke': 'App key stopped',

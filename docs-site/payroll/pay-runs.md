@@ -36,11 +36,10 @@ An approver or administrator opens the run, checks the people and the totals, an
 
 Whoever worked on the run cannot approve it. In a business where nobody else can, you may confirm it yourself, and the activity log shows that.
 
-Approval also makes the [payslips](/payroll/payslips), and then you can download the [bank file](/payroll/bank-file).
+Approval also makes the [payslips](/payroll/payslips), and then you can download the [bank file](/payroll/bank-file). The PAYE, SDL and UIF go to the [declaration to SARS](/payroll/emp201) of that month.
 
 After approval nothing can change. Correct a mistake in the next pay run.
 
 ## Not possible yet
 
-- The EMP201 figures for SARS. The totals of each pay run show PAYE, UIF and SDL
 - IRP5 certificates and the EMP501

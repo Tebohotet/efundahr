@@ -5,7 +5,7 @@ Working memory for whoever picks this up next, human or bot. Update it with ever
 ## Now
 
 Step 1 (foundation) passes all tests on Teboho's computer (2026-12-25). Still to do there: try every page, and set up
-the Firebase projects. Step 2: calculation, pay runs, payslips, tax year and bank files are built (server, app, docs).
+the Firebase projects. Step 2: calculation, pay runs, payslips, tax year, bank files and EMP201 are built (server, app, docs).
 To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
 
 ## Next up
@@ -17,7 +17,8 @@ To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
 - [x] Step 2c: payslips (PDF), totals of the tax year, settling the year
 - [x] Step 2d: bank files for all banks
 - [ ] Test a bank file with one small payment in each bank that is used
-- [ ] Step 2e: EMP201, before the first real pay run; later IRP5 and EMP501
+- [x] Step 2e: EMP201
+- [ ] Step 2f: IRP5 and EMP501, before May 2027
 - [ ] Step 3: payment requests, starting with Ilapha refunds
 - [ ] Step 4: job applications, offers, contracts (needs a decision on `efunda_sign`)
 - [ ] Step 5: connect eFundaSA, CatholicSA and Ilapha to the API
@@ -51,6 +52,9 @@ To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
 - **D18. Bank layouts are data, with an own column order for every other bank.** Only FNB and Standard Bank publish
   theirs. Nobody can be in two files of one run.
 - **D19. The bank file has full account numbers, and payroll may download it.** That is the exception to D8. It is logged.
+- **D20. The month of the EMP201 is the month of the tax year date** (earned or paid, whichever is first), so that twelve
+  declarations equal the year. A practitioner must confirm this for businesses that pay after month end.
+- **D21. The accountant (viewer) sees the declarations**, because they have no names.
 
 ## Waiting on
 

@@ -3,7 +3,8 @@
 //
 // Demo logins (password for all: Demo-Pass-2026):
 //   staff@demo.test (eFundaHR staff), hr@demo.test and boss@demo.test (administrators), payroll@demo.test,
-//   limpho@demo.test and thandi@demo.test (employees; Thandi gets payslips), approver@demo.test (approver)
+//   limpho@demo.test and thandi@demo.test (employees; Thandi gets payslips), approver@demo.test (approver),
+//   accountant@demo.test (viewer)
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
@@ -60,6 +61,7 @@ const people = [
   ['boss@demo.test', 'Pieter Boss', ['admin', 'approver']],
   ['payroll@demo.test', 'Zanele Payroll', ['payroll']],
   ['approver@demo.test', 'Musa Approver', ['approver']],
+  ['accountant@demo.test', 'Aisha Accountant', ['viewer']],
   ['limpho@demo.test', 'Limpho Demo', ['employee'], { employeeId: 'limpho' }],
   ['thandi@demo.test', 'Thandi Demo', ['employee'], { employeeId: 'thandi' }],
 ];

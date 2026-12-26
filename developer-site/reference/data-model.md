@@ -51,6 +51,10 @@ Read by administrators, payroll and approvers.
 
 `bankFiles/{n}`: `people` (employee ids), `count`, `totalCents`, `layout`, `createdBy`. No account numbers.
 
+### `emp201/{YYYY-MM}`
+
+Read by administrators, payroll, approvers and viewers. `status` (group `emp201`), `dueDate`, `runs` (what each pay run added), `payeCents`, `sdlCents`, `uifCents`, `liabilityCents`, `eti`, `payablePayeCents`, `payableCents`, `paidCents`, `paidOn`, `reference`, `version`.
+
 ### `payslips/{runId}_{employeeId}`
 
 Read by the employee, administrators and payroll. Written once, at approval. The fields are in `functions/src/payroll/payslip.ts`.

@@ -4,9 +4,9 @@ Every part has its own tests. GitHub runs all of them before a deploy.
 
 | What | Where | Needs | Tests |
 | --- | --- | --- | --- |
-| Server functions and rules | `functions` | Node | 69 |
-| Security rules (Firestore, Storage) | `firestore-tests` | Node and Java | 14 |
-| App | `app` | Flutter | 6 |
+| Server functions and rules | `functions` | Node | 78 |
+| Security rules (Firestore, Storage) | `firestore-tests` | Node and Java | 15 |
+| App | `app` | Flutter | 8 |
 | Look of the app | `packages/efunda_style` | Flutter | 4 |
 | Documentation sites | `docs-site`, `developer-site` | Node | 1 check, then the build |
 
@@ -50,6 +50,7 @@ They call the real functions with a small database in memory (`src/testing/fakeD
 - **Payslips:** made at approval with everything the law asks for, never changed afterwards, and opened only by the person or payroll.
 - **Tax year:** only approved runs count. February and the last pay settle the tax. With missing months it is not settled, and the reason is shown. The tax never goes below R0.
 - **Bank files:** the layout per bank, a published FNB example, leading zeros, no formulas in names, nobody in two files, only checked accounts.
+- **EMP201:** pay runs of all frequencies add up per month, the due date before weekends and Easter, the incentive and its limits, a pay run after the declaration, and a month without pay.
 - **Wrong input:** explained, never guessed. A tax year without rates is refused.
 
 ### Security rules
@@ -59,6 +60,7 @@ They try to go around the app and talk to the database directly.
 - Each role reads only what it should. Nobody reads ID numbers, bank details or key hashes.
 - Salaries are for administrators and payroll, pay runs also for the approver.
 - An employee reads only their own payslips and year totals.
+- The accountant reads the declarations to SARS, but no people or pay runs.
 - Nobody changes anything directly, administrators included. The activity log cannot be changed or deleted.
 - Papers can be added, but not read, replaced or deleted.
 
@@ -68,6 +70,7 @@ They try to go around the app and talk to the database directly.
 
 - Money is shown and typed back correctly, and a pay run line shows net pay, warnings and cost.
 - A payslip fits on a narrow phone and explains the settled tax.
+- The EMP201 has the fields of SARS, and months without pay are in the list.
 - Statuses load from the generated file, and an unknown one does not crash the app.
 - A form asks for required fields before it calls the server.
 - The app name is in the middle of the header, the menu is spread evenly over the full width, and nothing overflows on a narrow phone.

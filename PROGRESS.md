@@ -8,7 +8,8 @@ Nothing counts as working until you have tried it in the running app.
 
 - ✅ Calculation: PAYE, UIF, SDL, net pay, end of the tax year (2026-12-25)
 - 🟡 Pay details and pay runs
-- 🟡 Payslips, tax year, bank files: expected are 69 server tests, 14 rules tests, 6 app tests
+- ✅ Payslips, tax year, bank files: 69 server, 14 rules and 6 app tests on Teboho's computer (2026-12-26)
+- 🟡 EMP201: expected are 78 server tests, 15 rules tests, 8 app tests
 
 ### Then try
 
@@ -26,6 +27,9 @@ Start the emulators again and run `npm run seed`: the demo data has new people.
 - 🟡 `hr@demo.test`: Company, **Account you pay from**: add one, bank file for FNB.
 - 🟡 `payroll@demo.test`: the approved run, **Bank file**. Number and total are right. Choose it again: everybody is already in a file.
 - 🟡 A pay run for February 2027: Thandi has a warning about missing days. As `hr`, fill in **Earlier pay**, then Refresh: the tax is settled.
+- 🟡 `payroll@demo.test`: Pay runs, **SARS**: the month of the approved run, with PAYE, SDL and UIF equal to its totals. **I sent it on eFiling**, then **SARS was paid**.
+- 🟡 Approve another run (every week) in the same month: the status becomes **Send again**, with only the difference to pay.
+- 🟡 `accountant@demo.test` sees the declarations and nothing else.
 - ⚠️ Load a file with one small payment into every bank that is used, before a real one.
 - 🟡 A phone-size window: six places in the bottom bar still fit.
 
@@ -33,9 +37,10 @@ Start the emulators again and run `npm run seed`: the demo data has new people.
 
 - ⚠️ A payroll practitioner has not checked it yet. Do not pay anybody with it before that.
 - ⚠️ No bank file was loaded into a real bank yet. The Absa and Capitec layouts do not come from the banks themselves.
-- ⚠️ No EMP201, IRP5 or EMP501 yet.
+- ⚠️ No IRP5 or EMP501 yet.
+- ⚠️ Nothing is sent to eFiling; people type the EMP201 there.
 - ⚠️ The rates end on 28 February 2027. Add the new ones after the Budget speech.
-- ⚠️ No Employment Tax Incentive (ETI), donations or lump sums. See `developer-site/overview/payroll.md`.
+- ⚠️ The Employment Tax Incentive (ETI) is typed, not calculated. No donations or lump sums. See `developer-site/overview/payroll.md`.
 - ⚠️ Days for someone who starts or leaves are calendar days; working days must be typed as an amount.
 
 ## Step 1: foundation (2026-12-25)

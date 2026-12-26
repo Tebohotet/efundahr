@@ -8,7 +8,7 @@
 | Payroll officer | See people, their statuses and their pay, and prepare pay runs. Cannot change a salary. No ID numbers, full account numbers or papers |
 | Employee | See their own record, add their own papers and bank details |
 | Approver | See pay runs, and approve or send back the ones they did not work on |
-| Viewer (accountant) | Nothing yet. Payslips and reports come later |
+| Viewer (accountant) | See the monthly [declarations to SARS](/payroll/emp201). No people or salaries |
 
 One person can have more than one role.
 

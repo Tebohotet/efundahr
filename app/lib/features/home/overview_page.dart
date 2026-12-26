@@ -5,6 +5,7 @@ import '../../data/repository.dart';
 import '../../models/models.dart';
 import '../../models/status_book.dart';
 import '../../widgets/common.dart';
+import '../payroll/emp201_pages.dart';
 import '../payroll/payslips.dart';
 import '../people/employee_page.dart';
 
@@ -16,15 +17,19 @@ class OverviewPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!me.isAdmin && !me.has(Roles.payroll)) {
-      if (me.has(Roles.employee) && me.employeeId != null) {
+      final employee = me.has(Roles.employee) && me.employeeId != null;
+      if (employee || me.has(Roles.viewer)) {
         return CenteredContent(
           maxWidth: 900,
-          child: ListView(padding: const EdgeInsets.all(20), children: [PayslipsSection(me: me, employeeId: me.employeeId!, numeral: 'I')]),
+          child: ListView(padding: const EdgeInsets.all(20), children: [
+            if (me.has(Roles.viewer)) Emp201Section(me: me, numeral: 'I'),
+            if (employee) PayslipsSection(me: me, employeeId: me.employeeId!, numeral: me.has(Roles.viewer) ? 'II' : 'I'),
+          ]),
         );
       }
       return Message(me.has(Roles.approver)
           ? 'Open "Pay runs" to see what waits for your approval.'
-          : 'Reports come with a later step. There is nothing for you to do here yet.');
+          : 'There is nothing for you to do here yet. Ask an administrator which role you need.');
     }
     return Loaded<List<Employee>>(
       source: 'OverviewPage',
@@ -61,6 +66,8 @@ class OverviewPage extends StatelessWidget {
                 ].join(' and '),
                 onTap: () => EmployeePage.open(context, me, e.id),
               ),
+            const SizedBox(height: 28),
+            Emp201Section(me: me, numeral: 'III', todoOnly: true),
           ]),
         );
       },

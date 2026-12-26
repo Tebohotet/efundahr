@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:efundahr/features/payroll/emp201_pages.dart';
 import 'package:efundahr/features/payroll/pay_run_page.dart';
 import 'package:efundahr/features/payroll/payslips.dart';
 import 'package:efundahr/models/models.dart';
@@ -53,6 +54,27 @@ void main() {
     expect(find.text('R 17 707.88'), findsOneWidget);
     expect(find.text('No tax number.'), findsOneWidget);
     expect(find.text('R 20 377.12'), findsOneWidget);
+  });
+
+  test('EMP201: months without pay are in the list, and the running month only when it has pay', () {
+    List<String> months(List<String> stored, String today) => [for (final d in emp201Months([for (final m in stored) Emp201(m, const {})], today)) d.month];
+    expect(months(['2026-11', '2027-01'], '2027-03-10'), ['2027-02', '2027-01', '2026-12', '2026-11']);
+    expect(months(['2026-11'], '2026-11-20'), ['2026-11']);
+    expect(months([], '2026-11-20'), isEmpty);
+    expect(Emp201('2026-12', const {'dueDate': '2027-01-07'}).late('2027-01-08'), isTrue);
+    expect(Emp201('2026-12', const {'dueDate': '2027-01-07'}).late('2027-01-07'), isFalse);
+    expect(Emp201.none('2026-12').title, 'December 2026');
+  });
+
+  testWidgets('the EMP201 on a narrow phone: the fields of SARS and what is still to pay', (tester) async {
+    tester.view.physicalSize = const Size(320, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final d = Emp201('2026-12', const {'payeCents': 500000, 'sdlCents': 40000, 'uifCents': 60000, 'liabilityCents': 600000, 'payablePayeCents': 450000, 'payableCents': 550000, 'paidCents': 520000, 'eti': {'usedCents': 50000}});
+    await tester.pumpWidget(MaterialApp(theme: efundaTheme(), home: Scaffold(body: SingleChildScrollView(child: Padding(padding: const EdgeInsets.all(20), child: Emp201View(d))))));
+    expect(find.text('R 6 000.00'), findsOneWidget);
+    expect(find.text('Still to pay'), findsOneWidget);
+    expect(find.text('R 300.00'), findsOneWidget);
   });
 
   testWidgets('a payslip on a narrow phone: rates, net pay, the year and the settled tax', (tester) async {

@@ -15,6 +15,7 @@ A payroll practitioner must check it before anybody is paid with it.
 | `tax.ts` | PAYE, age groups, medical credit, `settleYear` for the end of the tax year |
 | `year.ts` | Totals of the tax year, which pay is the last one, missing days |
 | `payslip.ts`, `payslipPdf.ts` | What is on a payslip, and the PDF (pdfkit) |
+| `emp201.ts`, `declarations.ts` | The monthly declaration to SARS: [EMP201](/overview/emp201) |
 | `payslips.ts` | The Cloud Functions `openPayslip` and `saveEarlierPay` |
 | `taxTables.ts` | The official figures per tax year, with their sources |
 | `wages.ts` | Hours to money: overtime, Sundays, public holidays |
@@ -69,9 +70,8 @@ The figures are in code and not in the database, so that a change goes through t
 
 ## Not included yet
 
-- EMP201 figures
 - Tshivenda letters such as ṱ on the PDF: they lose their mark, because the built-in fonts do not have them
-- Employment Tax Incentive (ETI), which can lower the PAYE a business pays over for young workers
+- Working out the Employment Tax Incentive (ETI). The amount can be typed on the [EMP201](/overview/emp201)
 - Donations through payroll, and lump sums such as severance pay, which need a directive
 - IRP5 source codes, needed for the yearly EMP501
 - Repayment of too much UIF when one person is paid more than once in a month

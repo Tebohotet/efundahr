@@ -43,6 +43,7 @@ export default defineConfig({
           { text: 'Pay runs', link: '/payroll/pay-runs' },
           { text: 'Payslips and the tax year', link: '/payroll/payslips' },
           { text: 'Bank file', link: '/payroll/bank-file' },
+          { text: 'Declaring to SARS (EMP201)', link: '/payroll/emp201' },
         ],
       },
       {

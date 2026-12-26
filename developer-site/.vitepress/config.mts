@@ -26,6 +26,7 @@ export default defineConfig({
           { text: 'Architecture', link: '/overview/architecture' },
           { text: 'Payroll', link: '/overview/payroll' },
           { text: 'Bank files', link: '/overview/bank-files' },
+          { text: 'EMP201', link: '/overview/emp201' },
           { text: 'Shared code', link: '/overview/shared-code' },
           { text: 'Environments', link: '/overview/environments' },
           { text: 'Security and POPIA', link: '/overview/security' },

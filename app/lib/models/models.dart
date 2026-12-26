@@ -77,6 +77,44 @@ class PayLine {
   static List<Map<String, dynamic>> linesOf(Map<String, dynamic> result, String k) => [for (final l in result[k] as List? ?? const []) _map(l)];
 }
 
+/// The declaration to SARS for one month (functions/src/payroll/declarations.ts).
+class Emp201 {
+  Emp201(this.month, this.data);
+
+  /// A month without pay runs. SARS wants a declaration of zero.
+  Emp201.none(this.month) : data = const {};
+
+  final String month;
+  final Map<String, dynamic> data;
+
+  static const _names = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  String get title => '${_names[int.parse(month.substring(5)) - 1]} ${month.substring(0, 4)}';
+  String text(String k) => data[k] as String? ?? '';
+  int cents(String k) => (data[k] as num?)?.round() ?? 0;
+  String get status => data['status'] as String? ?? 'open';
+  String get dueDate => text('dueDate');
+  int get version => (data['version'] as num?)?.round() ?? 0;
+  Map<String, dynamic> get eti => _map(data['eti']);
+  List<Map<String, dynamic>> get runs => [for (final r in data['runs'] as List? ?? const []) _map(r)];
+  int get toPay => cents('payableCents') - cents('paidCents');
+  bool late(String today) => status != 'paid' && dueDate.isNotEmpty && dueDate.compareTo(today) < 0;
+}
+
+String monthBefore(String month) {
+  final y = int.parse(month.substring(0, 4)), m = int.parse(month.substring(5));
+  return m == 1 ? '${y - 1}-12' : '$y-${'${m - 1}'.padLeft(2, '0')}';
+}
+
+/// The stored months, plus the months in between and up to last month that had no pay. The newest first.
+List<Emp201> emp201Months(List<Emp201> stored, String today) {
+  if (stored.isEmpty) return const [];
+  final by = {for (final d in stored) d.month: d};
+  final months = by.keys.toList()..sort();
+  final lastMonth = monthBefore(today.substring(0, 7));
+  final newest = months.last.compareTo(lastMonth) > 0 ? months.last : lastMonth;
+  return [for (var m = newest; m.compareTo(months.first) >= 0; m = monthBefore(m)) if (by.containsKey(m) || m.compareTo(lastMonth) <= 0) by[m] ?? Emp201.none(m)];
+}
+
 /// A payslip as it was approved (functions/src/payroll/payslip.ts). It never changes.
 class Payslip {
   Payslip(this.id, this.data);
