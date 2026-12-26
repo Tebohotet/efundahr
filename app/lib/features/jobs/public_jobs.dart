@@ -1,7 +1,5 @@
-import 'package:efunda_docs/efunda_docs.dart';
 import 'package:efunda_style/efunda_style.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -11,8 +9,12 @@ import '../../data/repository.dart';
 import '../../models/hours.dart';
 import '../../models/jobs.dart';
 import '../../services/hr_api.dart';
+import '../../services/uploads.dart';
 import '../../widgets/common.dart';
 import '../people/invite_link.dart';
+
+/// Where the web app is, for links that people share.
+String get siteAddress => kIsWeb ? Uri.base.origin : Env.isProd ? 'https://efundahr-prod.web.app' : 'https://efundahr-dev.web.app';
 
 String _today() => saDate(DateTime.now().millisecondsSinceEpoch);
 
@@ -62,7 +64,7 @@ class PublicJobPage extends StatelessWidget {
   const PublicJobPage({super.key, required this.jobId});
   final String jobId;
 
-  static String url(String jobId) => '${kIsWeb ? Uri.base.origin : Env.isProd ? 'https://efundahr-prod.web.app' : 'https://efundahr-dev.web.app'}/#/jobs/$jobId';
+  static String url(String jobId) => '$siteAddress/#/jobs/$jobId';
 
   @override
   Widget build(BuildContext context) => AdminSectionHost(
@@ -121,7 +123,12 @@ class ApplyPage extends StatelessWidget {
           builder: (context, s) {
             if (s.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
             final user = s.data;
-            if (user == null) return const _AccountFirst();
+            if (user == null) {
+              return const AccountFirst(
+                why: 'With an account you see the answer to your application, and you can use it again for other jobs. It is yours, not of a business.',
+                next: 'After signing in, choose "My applications" and open the job again.',
+              );
+            }
             return Loaded<JobData?>(
               source: 'ApplyPage',
               stream: Repository.application('${job.id}_${user.uid}'),
@@ -138,14 +145,16 @@ class ApplyPage extends StatelessWidget {
       );
 }
 
-class _AccountFirst extends StatefulWidget {
-  const _AccountFirst();
+/// Making an account, before an application or a bid.
+class AccountFirst extends StatefulWidget {
+  const AccountFirst({super.key, required this.why, required this.next});
+  final String why, next;
 
   @override
-  State<_AccountFirst> createState() => _AccountFirstState();
+  State<AccountFirst> createState() => _AccountFirstState();
 }
 
-class _AccountFirstState extends State<_AccountFirst> {
+class _AccountFirstState extends State<AccountFirst> {
   String? _email;
 
   Future<void> _make() async {
@@ -167,14 +176,14 @@ class _AccountFirstState extends State<_AccountFirst> {
             Text(_email == null ? 'First, your account' : 'Look in your mailbox', style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 8),
             Text(_email == null
-                ? 'With an account you see the answer to your application, and you can use it again for other jobs. It is yours, not of a business.'
+                ? widget.why
                 : 'We sent an email to $_email. Open it, set a password, and then sign in. Is it a Google address? Then you can sign in with Google straight away.'),
             const SizedBox(height: 16),
             if (_email == null) FilledButton(onPressed: _make, child: const Text('Make an account')),
             const SizedBox(height: 8),
             OutlinedButton(onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst), child: Text(_email == null ? 'I have an account: sign in' : 'Sign in')),
             const SizedBox(height: 12),
-            const Text('After signing in, choose "My applications" and open the job again.', style: TextStyle(fontSize: 12)),
+            Text(widget.next, style: const TextStyle(fontSize: 12)),
           ]),
         ),
       );
@@ -254,20 +263,12 @@ class _ApplyFormState extends State<ApplyForm> {
   String? _fileName(String kind) => _papers[kind]?['name'] ?? (widget.draft?.map('papers')?[kind] as Map?)?['name'] as String?;
 
   Future<void> _upload(String kind) async {
-    try {
-      final f = await pickDocument();
-      if (f == null || !mounted) return;
-      setState(() => _busy = kind);
-      final path = 'applications/${widget.job.id}/${widget.uid}/$kind-${DateTime.now().millisecondsSinceEpoch}.${f.extension}';
-      await FirebaseStorage.instance.ref(path).putData(f.bytes, SettableMetadata(contentType: f.contentType));
-      _papers[kind] = {'path': path, 'name': f.name};
-    } on DocPickError catch (e) {
-      if (mounted) say(context, e.message);
-    } on FirebaseException {
-      if (mounted) say(context, 'The upload did not go through. Try again.');
-    } finally {
-      if (mounted) setState(() => _busy = null);
-    }
+    final f = await uploadFile(context, 'applications/${widget.job.id}/${widget.uid}', kind, () => setState(() => _busy = kind));
+    if (!mounted) return;
+    setState(() {
+      _busy = null;
+      if (f != null) _papers[kind] = f;
+    });
   }
 
   Future<void> _save(bool submit) async {

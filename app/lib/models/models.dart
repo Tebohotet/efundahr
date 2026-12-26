@@ -5,16 +5,19 @@ Map<String, dynamic> _map(Object? v) => v is Map ? Map<String, dynamic>.from(v) 
 /// The roles inside a business (functions/src/lib/roles.ts).
 class Roles {
   const Roles._();
-  static const admin = 'admin', payroll = 'payroll', approver = 'approver', employee = 'employee', viewer = 'viewer';
+  static const admin = 'admin', payroll = 'payroll', approver = 'approver', buyer = 'buyer', employee = 'employee', viewer = 'viewer';
   static const labels = {
     admin: 'Administrator',
     payroll: 'Payroll officer',
     approver: 'Approver',
+    buyer: 'Procurement officer',
     employee: 'Employee',
     viewer: 'Viewer (accountant)',
   };
   static String describe(List<String> roles) => roles.map((r) => labels[r] ?? r).join(', ');
 }
+
+const moduleNames = {'hr': 'People and pay', 'procurement': 'Tenders', 'payments': 'Suppliers and refunds'};
 
 const workerTypes = {
   'employee': 'Employee',
@@ -157,6 +160,9 @@ class Tenant {
 
   /// {bank, last4, layout}. The full number stays on the server.
   Map<String, dynamic> get payingAccount => _map(data['payingAccount']);
+
+  /// The parts of the platform that this business uses (functions/src/lib/modules.ts).
+  List<String> get modules => [...(data['modules'] as List? ?? const ['hr']).whereType<String>()];
 
   /// Does the business owe the skills levy? Null = not answered yet.
   bool? get sdlLiable => data['sdlLiable'] as bool?;

@@ -4,9 +4,48 @@ Nothing counts as working until you have tried it in the running app.
 
 ✅ tested by an automated test · 🟡 built, try it by hand · ⚠️ known gap
 
+## Step 6b: suppliers, payments and refunds (2026-12-26)
+
+- ✅ 132 server tests here. 🟡 Expected on your computer: 132 server, 26 rules, 25 app, 7 look
+- 🟡 `npm test` in `firestore-tests` now stops a leftover emulator of an earlier test run by itself
+
+### Then try
+
+Stop the emulators, start them again and run `npm run seed`: an invoice and a refund wait for approval.
+
+- 🟡 `approver@demo.test`: **Overview**, **Payments**. Approve both. The invoice shows a red line.
+- 🟡 `buyer@demo.test`: account menu, **Payments**, **Suppliers and people**, Sipho Rider, **Ask with a link**, **Copy**.
+- 🟡 Open the link in a private window and fill in a bank account. Open it again: it does not work.
+- 🟡 `hr@demo.test`: Sipho Rider, **Check**, **It is right**.
+- 🟡 `payroll@demo.test`: **Make a bank file**, then **It is paid**.
+- 🟡 `buyer`: a new payment for West Coast Stationery with INV-104 again: it is refused.
+- 🟡 After the award of the demo tender: the winner is a supplier, and can add bank details under **My bids**.
+- ⚠️ Ilapha is not connected yet. No VAT report, part payments or credit notes.
+
+## Step 6a: modules, and tenders from draft to award (2026-12-26)
+
+- ✅ 122 server tests and 23 app tests on Teboho's computer (2026-12-26)
+- 🟡 The rules tests did not run: port 8180 was still taken. They are in the 26 of the next step
+
+### Then try
+
+Stop the emulators, start them again and run `npm run seed`: there is an open tender with one bid, from Ben.
+
+- 🟡 Without signing in: **Tenders** on the sign-in page. Open the demo tender.
+- 🟡 `zandi@demo.test`: **Tenders**, **Bid**, **I plan to bid**. Then **Ask a question** on the tender. Then send a bid.
+- 🟡 `buyer@demo.test` sees Tenders, and no people or pay. Answer the question. There is no name of a bidder anywhere.
+- 🟡 Run `npm run seed -- close`. `buyer`: **Open the bids**. Then `boss@demo.test` the same.
+- 🟡 `boss` and `approver@demo.test` (account menu, **Tender panels**): no prices before you scored both bids.
+- 🟡 `buyer`: **Propose**. `hr@demo.test`: **Approve**. `zandi` and `ben` get an answer in the chat and under **My bids**.
+- 🟡 `hr`: **Company**, **Parts you use**: switch People and pay off, look, and on again.
+- 🟡 Write a new tender only for `zandi@demo.test`. `ben` must not find it.
+- ⚠️ Not for government tenders. No order or contract.
+- ⚠️ A lawyer must confirm one year for bids that were not chosen.
+
 ## Step 4: jobs, from advert to employee (2026-12-26)
 
-- 🟡 Expected: 109 server tests, 21 rules tests, 20 app tests, 7 tests of the look
+- ✅ 109 server tests and 20 app tests on Teboho's computer (2026-12-26)
+- 🟡 The rules tests of this step did not run: port 8180 was taken. They are in the 24 of the next step
 
 ### Then try
 
@@ -20,7 +59,7 @@ Stop the emulators, start them again and run `npm run seed`: there is an open jo
 - 🟡 `zandi` goes to the first page: **Before you can be paid**. `hr` sees Zandi under People as Onboarding, and the job is Filled.
 - 🟡 Make a new job as `hr`, publish it and share it on WhatsApp.
 - 🟡 Make a new account from **Apply**. The link to set a password is in window 1.
-- ⚠️ No tenders, no video in the app, no signing of contracts.
+- ⚠️ No video in the app, no signing of contracts.
 - ⚠️ A lawyer must confirm that one year is right for keeping applications.
 
 ## Step 3c: hours, links for WhatsApp, workflow in the chat (2026-12-26)

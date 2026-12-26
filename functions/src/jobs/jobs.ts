@@ -4,6 +4,7 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { auditIn } from '../lib/audit';
 import { db } from '../lib/db';
 import { requireAuth, requireEditor, requireMember, type MemberDoc } from '../lib/guards';
+import { requireModule } from '../lib/modules';
 import { todaySA } from '../lib/time';
 import { id, ok, oneOf, optDate, optStr, str } from '../lib/validate';
 import { WORKER_TYPES, type WorkerType } from '../rules/employee';
@@ -50,6 +51,7 @@ export const saveJob = onCall(async (req) => {
   const p = (req.data ?? {}) as Params;
   const tenantId = id(p.tenantId, 'tenantId');
   await requireEditor(tenantId, by, ['admin']);
+  if (!p.jobId) await requireModule(tenantId, 'hr');
   const list = (v: unknown) => (Array.isArray(v) ? [...new Set(v.map(String))] : []);
   const closes = optDate(p.closes, 'The closing date');
   if (!closes || closes < todaySA()) throw new HttpsError('invalid-argument', 'Give a closing date, today or later.');

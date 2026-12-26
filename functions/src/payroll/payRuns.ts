@@ -7,6 +7,7 @@ import { approvedTime, payTime, type ApprovedTime } from '../hours/payTime';
 import { auditIn } from '../lib/audit';
 import { db } from '../lib/db';
 import { requireAuth, requireEditor, type MemberDoc } from '../lib/guards';
+import { requireModule } from '../lib/modules';
 import { assertSecondPerson } from '../lib/ownWork';
 import type { Role } from '../lib/roles';
 import { id, ok, oneOf, optDate, optStr } from '../lib/validate';
@@ -128,6 +129,7 @@ function writeLines(tx: Transaction, tenantId: string, runId: string, b: Built):
 /** A new draft for one pay period, with everybody who is paid this often. */
 export const createPayRun = onCall(async (req) => {
   const { by, p, tenantId } = await start(req, ['admin', 'payroll']);
+  await requireModule(tenantId, 'hr');
   const day = (k: string, label: string) => optDate(p[k], label) ?? (() => { throw new HttpsError('invalid-argument', `${label} is required.`); })();
   const period: Period = {
     frequency: oneOf(p.frequency, 'How often', Object.keys(PERIODS_PER_YEAR) as PayFrequency[]),

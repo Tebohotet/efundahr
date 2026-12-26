@@ -82,3 +82,32 @@ test('files of an application: only your own, only for an open job, and nobody r
   await assertFails(up('stranger', `applications/j1/stranger/${paper('id')}`));
   for (const u of ['stranger', 'hr']) await assertFails(getBytes(ref(env.authenticatedContext(u).storage(), p)));
 });
+
+test('tenders: only people who write them add a document, and a bid is added before the closing time', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'tenants/sunrise/members/buyer'), { uid: 'buyer', roles: ['buyer'], status: 'active' });
+    await setDoc(doc(ctx.firestore(), 'publicTenders/t1'), { closesAt: Date.now() + 3600_000 });
+    await setDoc(doc(ctx.firestore(), 'publicTenders/over'), { closesAt: Date.now() - 1000 });
+  });
+  const file = `tenants/sunrise/tenders/t1/${paper('file')}`;
+  await assertFails(up('pay', file));
+  await assertSucceeds(up('buyer', file));
+  const p = `bids/t1/stranger/${paper('quote')}`;
+  await assertFails(up('hr', p));
+  await assertSucceeds(up('stranger', p));
+  await assertFails(up('stranger', p));
+  await assertFails(up('stranger', `bids/over/stranger/${paper('quote')}`));
+  for (const u of ['stranger', 'hr', 'buyer']) await assertFails(getBytes(ref(env.authenticatedContext(u).storage(), p)));
+});
+
+test('bank letters and invoices: only people who prepare payments add one, and nobody reads it from the app', async () => {
+  await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'tenants/sunrise/members/buyer'), { uid: 'buyer', roles: ['buyer'], status: 'active' }));
+  for (const area of ['payees', 'payments']) {
+    const p = `tenants/sunrise/${area}/x1/${paper('file')}`;
+    for (const u of ['pay', 'limpho', 'stranger']) await assertFails(up(u, p));
+    await assertSucceeds(up('buyer', p));
+    await assertFails(up('hr', p));
+    await assertFails(getBytes(ref(env.authenticatedContext('hr').storage(), p)));
+  }
+  await assertFails(up('hr', `tenants/sunrise/secrets/x1/${paper('file')}`));
+});

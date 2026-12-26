@@ -5,17 +5,21 @@ import 'package:flutter/material.dart';
 import '../../data/repository.dart';
 import '../../models/jobs.dart';
 import '../../models/models.dart';
+import '../../models/payments.dart';
+import '../../models/tenders.dart';
 import '../../widgets/account_menu.dart';
 import '../../widgets/common.dart';
 import '../company/company_page.dart';
 import '../connections/connections_page.dart';
 import '../hours/my_hours_page.dart';
 import '../jobs/job_pages.dart';
+import '../payments/payment_pages.dart';
 import '../payroll/pay_runs_page.dart';
 import '../people/employee_page.dart';
 import '../people/employees_page.dart';
 import '../team/audit_page.dart';
 import '../team/team_page.dart';
+import '../tenders/tender_pages.dart';
 import 'overview_page.dart';
 
 /// One business in the CatholicSA frame, with the pages this person's roles allow.
@@ -31,7 +35,12 @@ class HomeShell extends StatelessWidget {
     return Loaded<Tenant?>(
       source: 'HomeShell',
       stream: Repository.tenant(me.tenantId),
-      builder: (context, tenant) => AppFrame(
+      builder: (context, tenant) {
+        final modules = tenant?.modules ?? const ['hr'];
+        final hr = modules.contains('hr'), tenders = modules.contains('procurement');
+        final runs = tenders && runsTenders(me);
+        final pays = modules.contains('payments') && seesPayments(me);
+        return AppFrame(
         subtitle: '${tenant?.name ?? 'eFundaHR'} · ${Roles.describe(me.roles)}',
         banner: tenant?.status == 'suspended'
             ? Container(
@@ -51,17 +60,22 @@ class HomeShell extends StatelessWidget {
               ProfileMenuItem(label: 'Activity log', icon: Icons.history, onTap: () => open(AuditPage(tenantId: me.tenantId))),
               ProfileMenuItem(label: 'Connected apps', icon: Icons.hub_outlined, onTap: () => open(ConnectionsPage(tenantId: me.tenantId))),
             ],
-            ProfileMenuItem(label: jobsLabel(me), icon: Icons.work_outline, onTap: () => open(JobsPage(me: me))),
+            if (hr) ProfileMenuItem(label: jobsLabel(me), icon: Icons.work_outline, onTap: () => open(JobsPage(me: me))),
+            if (tenders && !runs) ProfileMenuItem(label: 'Tender panels', icon: Icons.gavel, onTap: () => open(TendersPage(me: me))),
+            if (pays) ProfileMenuItem(label: 'Payments', icon: Icons.account_balance_outlined, onTap: () => open(PaymentsPage(me: me))),
             ProfileMenuItem(label: 'My applications', icon: Icons.assignment_ind_outlined, onTap: () => Navigator.of(context).pushNamed('/applications')),
+            ProfileMenuItem(label: 'My bids', icon: Icons.request_quote_outlined, onTap: () => Navigator.of(context).pushNamed('/bids')),
             ProfileMenuItem(label: 'Chat', icon: Icons.chat_bubble_outline, onTap: () => Navigator.of(context).pushNamed('/chat')),
             if (onSwitch != null) ProfileMenuItem(label: 'Switch business', icon: Icons.swap_horiz, onTap: onSwitch!),
           ]),
         ],
         tabs: [
-          FrameTab(label: 'Overview', help: 'overview', icon: Icons.dashboard_outlined, selectedIcon: Icons.dashboard, page: OverviewPage(me: me)),
-          if (me.isAdmin || me.has(Roles.payroll)) FrameTab(label: 'People', help: 'people', icon: Icons.badge_outlined, selectedIcon: Icons.badge, page: EmployeesPage(me: me)),
-          if (me.isAdmin || me.has(Roles.payroll) || me.has(Roles.approver))
+          // Without people and pay, tenders are the first page.
+          if (hr || !runs) FrameTab(label: 'Overview', help: 'overview', icon: Icons.dashboard_outlined, selectedIcon: Icons.dashboard, page: OverviewPage(me: me, hr: hr, payments: pays)),
+          if (hr && (me.isAdmin || me.has(Roles.payroll))) FrameTab(label: 'People', help: 'people', icon: Icons.badge_outlined, selectedIcon: Icons.badge, page: EmployeesPage(me: me)),
+          if (hr && (me.isAdmin || me.has(Roles.payroll) || me.has(Roles.approver)))
             FrameTab(label: 'Pay runs', help: 'payRuns', icon: Icons.payments_outlined, selectedIcon: Icons.payments, page: PayRunsPage(me: me)),
+          if (runs) FrameTab(label: 'Tenders', help: 'tenders', icon: Icons.gavel_outlined, selectedIcon: Icons.gavel, page: TendersView(me: me)),
           if (me.employeeId != null && me.has(Roles.employee))
             FrameTab(label: 'My record', help: 'myRecord', icon: Icons.person_outline, selectedIcon: Icons.person, page: EmployeeView(me: me, employeeId: me.employeeId!)),
           if (me.employeeId != null && me.has(Roles.employee))
@@ -71,7 +85,8 @@ class HomeShell extends StatelessWidget {
             FrameTab(label: 'Company', help: 'company', icon: Icons.business_outlined, selectedIcon: Icons.business, page: CompanyPage(tenantId: me.tenantId)),
           ],
         ],
-      ),
+      );
+      },
     );
   }
 }

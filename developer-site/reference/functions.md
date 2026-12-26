@@ -30,6 +30,25 @@ The app calls these with `HrApi.call(name, data)`. All of them check the role fi
 | `openApplicationPaper` | Applicant, admin, panel | A file. Logged for the business |
 | `decideApplications`, `planInterview`, `makeOffer` | Admin, not with a conflict | Shortlist, interview, offer |
 | `tidyJobsNightly` | Every night | Closes adverts, deletes old applications |
+| `setModules` | Admin | Which [modules](/overview/tenders#one-system-two-modules) are on |
+| `saveTender`, `setTenderStatus`, `addTenderFile`, `removeTenderFile`, `answerQuestion` | Admin, buyer | A tender until it closes. See [Tenders](/overview/tenders) |
+| `saveBid`, `withdrawBid`, `askQuestion` | The bidder | Until the closing time |
+| `listTenders`, `tenderReview` | Admin, buyer, panel | What they may see now |
+| `openBids` | Two of admin, buyer, panel | After the closing time |
+| `scoreBid` | Panel | Scores, or a conflict of interest |
+| `setBidAside`, `proposeAward` | Admin, buyer | Comparing |
+| `decideAward` | Another admin | The award |
+| `openTenderFile` | Everybody, or who was invited | A document of a tender |
+| `openBidPaper` | The bidder; admin, buyer, panel after the opening | A file of a bid. Logged for the business |
+| `tidyTendersOften` | Every 15 minutes | Closes tenders, deletes old bids |
+| `savePayee`, `savePayeeBank`, `createPayLink`, `addMoneyFile` | Admin, buyer | [Suppliers and people](/overview/payments). `savePayeeBank` also for who won a tender |
+| `openPayeeBank`, `decidePayeeBank`, `setPayeeStatus` | Admin | The full account, the check, blocking |
+| `openPayLink`, `savePayLinkBank` | Who has the link | Typing bank details, once |
+| `savePayment`, `submitPayment`, `cancelPayment` | Admin, buyer | Asking for a payment |
+| `decidePayment` | Admin, approver, not involved | Approve or send back |
+| `makePaymentFile`, `closePaymentFile` | Admin, payroll | The bank file, and whether it was paid |
+| `paymentReturned` | Admin | The bank sent it back |
+| `openMoneyFile` | Admin, buyer; invoices also approver, payroll | A document. Logged |
 | `saveTimeSettings` | Admin | Who clocks. See [Hours](/overview/hours) |
 | `clock`, `objectToTime` | Own | In, break, back, out; and not agreeing |
 | `saveTime` | Admin, own | Time that was not clocked |

@@ -221,7 +221,8 @@
       "tips": [
         "Keep at least two administrators. Otherwise nobody can check bank details properly.",
         "Give people only the roles they need.",
-        "A new person gets an email to set a password."
+        "A new person gets an email to set a password.",
+        "A Procurement officer works on tenders, and sees no salaries or ID numbers."
       ],
       "limits": [
         "You cannot change your own access.",
@@ -236,7 +237,8 @@
         "Fill in the legal name and the address. They are printed on every payslip.",
         "Fill in the PAYE, SDL and UIF references.",
         "Answer Pays the skills levy (SDL). Without an answer no pay run can start.",
-        "Add the account you pay from and choose the layout of your bank."
+        "Add the account you pay from and choose the layout of your bank.",
+        "Under Parts you use, switch People and pay, Tenders or Suppliers and refunds on or off."
       ],
       "tips": [
         "Pays the skills levy is Yes when you expect to pay more than R500 000 in wages in the next 12 months.",
@@ -534,7 +536,7 @@
       ],
       "limits": [
         "The points and the documents cannot change after publishing.",
-        "Tenders are not here yet."
+        "The panel gets no message: tell them that they can start."
       ],
       "link": "/jobs/hiring"
     },
@@ -558,6 +560,208 @@
         "eFundaHR does not check references, qualifications or criminal records."
       ],
       "link": "/jobs/hiring"
+    },
+    "publicTenders": {
+      "title": "Tenders",
+      "summary": "Work and goods that businesses ask suppliers for. You do not need an account to look.",
+      "steps": [
+        "Search for work, a business or a town.",
+        "Open the tender and read everything, also the documents.",
+        "Were you invited? Then sign in, and the tender is on top of the list."
+      ],
+      "tips": [
+        "Bidding is free. Somebody asks for money to help you win? Report it."
+      ],
+      "limits": [
+        "You see open tenders only.",
+        "You get no message when a new tender appears."
+      ],
+      "link": "/tenders/bidding"
+    },
+    "publicTender": {
+      "title": "One tender",
+      "summary": "What a business asks, and how bids are compared.",
+      "steps": [
+        "Download the documents.",
+        "Look at the points: they show what counts.",
+        "Choose Bid, or first Ask a question.",
+        "Share the tender on WhatsApp with somebody who can do the work."
+      ],
+      "tips": [
+        "Choose I plan to bid early. Then you hear about changes and answers."
+      ],
+      "limits": [
+        "You can ask a question only after you chose I plan to bid.",
+        "Everybody sees the answers, but not who asked."
+      ],
+      "link": "/tenders/bidding"
+    },
+    "bid": {
+      "title": "Your bid",
+      "summary": "Your price and documents for one tender.",
+      "steps": [
+        "No account yet? Choose Make an account, and open the email.",
+        "Fill in your business. It is remembered for the next bid.",
+        "Type the total price with VAT, and add your quotation.",
+        "Choose Send bid."
+      ],
+      "tips": [
+        "Send it a day before the closing time. Then a power cut or slow internet does no harm.",
+        "You can change your bid until the closing time.",
+        "Put the price only in the price box and the quotation."
+      ],
+      "limits": [
+        "A bid that is one second late is refused.",
+        "One file for each kind of document, up to 10 MB, only PDF, JPG or PNG.",
+        "One account bids once for each tender."
+      ],
+      "link": "/tenders/bidding"
+    },
+    "myBids": {
+      "title": "My bids",
+      "summary": "Every tender you take part in, at every business.",
+      "steps": [
+        "Open the tender to change your bid.",
+        "Take back deletes your price and files. You can bid again until the closing time.",
+        "After the bids are opened you get a message, and the business can write to you in the chat.",
+        "Chosen? Choose Add or change my bank details, so that you can be paid."
+      ],
+      "tips": [
+        "Chosen? Wait for the contract or the order before you start working."
+      ],
+      "limits": [
+        "After the closing time you cannot change or take back a bid.",
+        "You do not see the prices of others."
+      ],
+      "link": "/tenders/bidding"
+    },
+    "tenders": {
+      "title": "Tenders of your business",
+      "summary": "Ask suppliers for a price, and choose fairly.",
+      "steps": [
+        "Choose New and fill in what you need.",
+        "Add documents such as a drawing or a form.",
+        "Read it again, then choose Publish.",
+        "Panel: open the tender where you are asked to score."
+      ],
+      "tips": [
+        "Choose at least three people for the panel when you can.",
+        "Think about the points before you publish. They cannot change after it."
+      ],
+      "limits": [
+        "The rules of government tenders are not built in.",
+        "eFundaHR sends no emails to suppliers: share the link."
+      ],
+      "link": "/tenders/asking"
+    },
+    "tender": {
+      "title": "One tender",
+      "summary": "From the draft to the winner.",
+      "steps": [
+        "Answer questions while it is open. Everybody gets the answer.",
+        "After the closing time two people choose Open the bids.",
+        "Do you know a bidder? Choose I know a bidder first.",
+        "Panel: score every bid. After that you see the prices.",
+        "Administrators and procurement officers: choose Propose. Another administrator approves."
+      ],
+      "tips": [
+        "A red line under a bidder is something to ask about. It is no proof.",
+        "Set aside a bid that misses something important, with a reason you can explain."
+      ],
+      "limits": [
+        "Nobody can see who sent a bid before the bids are opened, also not an administrator.",
+        "An award cannot be undone.",
+        "There is no contract or order to sign. The supplier is ready under Payments."
+      ],
+      "link": "/tenders/asking"
+    },
+    "payments": {
+      "title": "Payments",
+      "summary": "Invoices of suppliers and refunds, from the question to the bank.",
+      "steps": [
+        "Choose New payment, or open one that waits.",
+        "Approvers: open every payment under Waiting for approval.",
+        "Choose Make a bank file, load it into your bank and release it there.",
+        "Saw that the money left? Then choose It is paid."
+      ],
+      "tips": [
+        "Make one bank file a day or a week, not one for each invoice.",
+        "A payment without checked bank details stays out of the file, and you see its name."
+      ],
+      "limits": [
+        "eFundaHR never sends money.",
+        "Say It is paid yourself: eFundaHR cannot see your bank account.",
+        "Salaries are not here. They are under Pay runs."
+      ],
+      "link": "/payments/paying"
+    },
+    "payment": {
+      "title": "One payment",
+      "summary": "One invoice or refund.",
+      "steps": [
+        "Add the invoice, then choose Send for approval.",
+        "Approver: open the invoice, read the red lines, and choose Approve or Send back.",
+        "Did the money come back from the bank? An administrator chooses The bank sent it back."
+      ],
+      "tips": [
+        "A red line is something to ask about. It is no proof."
+      ],
+      "limits": [
+        "After sending it for approval nothing can change. Ask the approver to send it back.",
+        "Nobody approves a payment that they prepared, or a supplier that they chose.",
+        "The same invoice number of one supplier is refused."
+      ],
+      "link": "/payments/paying"
+    },
+    "payees": {
+      "title": "Suppliers and people",
+      "summary": "Everybody who gets money that is not pay.",
+      "steps": [
+        "Choose Add and fill in the name and phone.",
+        "Open somebody to add bank details or a payment."
+      ],
+      "tips": [
+        "Who wins a tender is added here by itself.",
+        "A refund from Ilapha is added here by itself too."
+      ],
+      "limits": [
+        "Employees are not here. They are under People."
+      ],
+      "link": "/payments/suppliers"
+    },
+    "payee": {
+      "title": "One supplier or person",
+      "summary": "Details, bank account and documents.",
+      "steps": [
+        "Choose Ask with a link to let them type the bank details themselves, or type them.",
+        "Add the bank letter under Documents.",
+        "Another administrator chooses Check, compares or calls, and says how.",
+        "Something wrong? An administrator chooses Block."
+      ],
+      "tips": [
+        "Bank details changed? Call a number that you already had. Never use a number from the email with the change."
+      ],
+      "limits": [
+        "A link works once, for 14 days, and only while there are no accepted bank details.",
+        "eFundaHR does not ask the bank whose account it is."
+      ],
+      "link": "/payments/suppliers"
+    },
+    "bankLink": {
+      "title": "Money for you",
+      "summary": "A business wants to pay you, and needs your bank account.",
+      "steps": [
+        "Check the name of the business and the amount.",
+        "Choose Fill in my bank account, and check the number well.",
+        "Wait for the money. The business checks your details first."
+      ],
+      "tips": [
+        "Never give your PIN, password, one-time PIN or card number to anybody."
+      ],
+      "limits": [
+        "The link works once. Typed a wrong number? Tell the business."
+      ],
+      "link": "/payments/getting-money"
     }
   },
   "courses": [
@@ -593,6 +797,12 @@
         "helpdesk",
         "jobs",
         "job",
+        "tenders",
+        "tender",
+        "payments",
+        "payment",
+        "payees",
+        "payee",
         "chatReports"
       ]
     },
@@ -610,6 +820,7 @@
         "payslip",
         "sars",
         "emp201",
+        "payments",
         "chat"
       ]
     },
@@ -622,6 +833,8 @@
         "hours",
         "payRuns",
         "payRun",
+        "payments",
+        "payment",
         "chat"
       ]
     },
@@ -644,6 +857,40 @@
         "publicJobs",
         "apply",
         "myApplications"
+      ]
+    },
+    {
+      "id": "procurement",
+      "title": "eFundaHR for procurement officers",
+      "description": "Ask suppliers for a price, open the bids and choose fairly.",
+      "lessons": [
+        "signIn",
+        "tenders",
+        "tender",
+        "payments",
+        "payment",
+        "payees",
+        "payee",
+        "chat"
+      ]
+    },
+    {
+      "id": "supplier",
+      "title": "Bidding for a tender with eFundaHR",
+      "description": "Find a tender, ask questions and send a bid in time.",
+      "lessons": [
+        "publicTenders",
+        "publicTender",
+        "bid",
+        "myBids"
+      ]
+    },
+    {
+      "id": "refund",
+      "title": "Getting money back with eFundaHR",
+      "description": "What to do with the link, and what nobody may ask you.",
+      "lessons": [
+        "bankLink"
       ]
     }
   ]

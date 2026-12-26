@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/hours.dart';
@@ -76,6 +78,43 @@ class Repository {
 
   static Stream<List<JobData>> myApplications(String uid) => _db.collection('applications').where('uid', isEqualTo: uid).snapshots().map((s) => [for (final d in s.docs) JobData(d.id, d.data())]);
   static Stream<JobData?> application(String id) => myApplications(id.substring(id.indexOf('_') + 1)).map((all) => all.where((a) => a.id == id).firstOrNull);
+  /// Open tenders of every business, the first to close on top. Also for somebody who is not signed in.
+  static Stream<List<JobData>> publicTenders() => _db
+      .collection('publicTenders')
+      .where('access', isEqualTo: 'open')
+      .limit(500)
+      .snapshots()
+      .map((s) => [for (final d in s.docs) JobData(d.id, d.data())]..sort((a, b) => (a.data['closesAt'] as num).compareTo(b.data['closesAt'] as num)));
+
+  /// Null when it is closed, or only for suppliers who were invited: then the rules refuse it.
+  static Stream<JobData?> publicTender(String id) => _db
+      .doc('publicTenders/$id')
+      .snapshots()
+      .map((d) => d.exists ? JobData(d.id, d.data()!) : null)
+      .transform(StreamTransformer<JobData?, JobData?>.fromHandlers(handleError: (e, st, sink) => sink.add(null)));
+  static Stream<List<JobData>> tenderQuestions(String id) => _db
+      .collection('publicTenders/$id/questions')
+      .snapshots()
+      .map((s) => [for (final d in s.docs) JobData(d.id, d.data())]..sort((a, b) => (b.data['at'] as num).compareTo(a.data['at'] as num)));
+  static Stream<List<JobData>> tenderInvites(String email) =>
+      _db.collection('tenderInvites').where('email', isEqualTo: email.toLowerCase()).snapshots().map((s) => [for (final d in s.docs) JobData(d.data()['tenderId'] as String, d.data())]);
+  static Stream<List<JobData>> myBids(String uid) => _db
+      .collection('bids')
+      .where('uid', isEqualTo: uid)
+      .snapshots()
+      .map((s) => [for (final d in s.docs) JobData(d.id, d.data())]..sort((a, b) => (b.data['closesAt'] as num).compareTo(a.data['closesAt'] as num)));
+
+  static Stream<List<JobData>> _rows(String path, String key) =>
+      _db.collection(path).snapshots().map((s) => [for (final d in s.docs) JobData(d.id, d.data())]..sort((a, b) => b.text(key).compareTo(a.text(key))));
+  static Stream<JobData?> _row(String path) => _db.doc(path).snapshots().map((d) => d.exists ? JobData(d.id, d.data()!) : null);
+
+  /// The newest first.
+  static Stream<List<JobData>> payments(String t) => _rows('tenants/$t/payments', 'number');
+  static Stream<JobData?> payment(String t, String id) => _row('tenants/$t/payments/$id');
+  static Stream<List<JobData>> paymentFiles(String t) => _rows('tenants/$t/paymentFiles', 'number');
+  static Stream<List<JobData>> payees(String t) => _rows('tenants/$t/payees', 'number').map((all) => all..sort((a, b) => a.text('name').toLowerCase().compareTo(b.text('name').toLowerCase())));
+  static Stream<JobData?> payee(String t, String id) => _row('tenants/$t/payees/$id');
+
   static Stream<Map<String, dynamic>?> person(String uid) => _db.doc('people/$uid').snapshots().map((d) => d.data());
 
   /// The jobs of a business: all for an administrator, otherwise where this person is on the panel. The newest first.

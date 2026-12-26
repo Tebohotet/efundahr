@@ -12,7 +12,17 @@
 
 ## Account you pay from
 
-Needed for the [bank file](/payroll/bank-file). Only administrators change it. After saving, the app shows only the last 4 digits.
+Needed for the bank files of [pay runs](/payroll/bank-file) and [payments](/payments/paying). Only administrators change it. After saving, the app shows only the last 4 digits.
+
+## Parts you use
+
+| Part | What you get |
+| --- | --- |
+| People and pay | People, papers, hours, jobs and pay runs |
+| Tenders | [Asking suppliers for a price](/tenders/asking) |
+| Suppliers and refunds | [Payments](/payments/paying) that are not pay |
+
+Switch on what you need. Switching a part off hides it, and nothing new can be started. Nothing is deleted, and you can switch it on again.
 
 ## Business status
 

@@ -98,18 +98,47 @@ service cloud.firestore {
         allow write: if false;
         match /{inside=**} { allow read, write: if false; }
       }
+      // Tenders, questions, scores and proposals: only through functions, which hide what somebody may not see yet.
+      match /tenders/{d} {
+        allow read, write: if false;
+        match /{inside=**} { allow read, write: if false; }
+      }
+      // Suppliers, and people who get a refund. The account numbers are in payeeBanks: only through functions, which log it.
+      match /payees/{s} { allow read: if hasRole(t, ['admin', 'buyer', 'payroll']); allow write: if false; }
+      match /payeeBanks/{s} { allow read, write: if false; }
+      match /payments/{p} { allow read: if hasRole(t, ['admin', 'buyer', 'approver', 'payroll']); allow write: if false; }
+      match /paymentFiles/{f} { allow read: if hasRole(t, ['admin', 'buyer', 'approver', 'payroll']); allow write: if false; }
       match /externalRefs/{r} { allow read, write: if false; }
       match /system/{d} { allow read, write: if false; }
     }
 
     match /apiKeyHashes/{k} { allow read, write: if false; }
     match /inviteLinks/{h} { allow read, write: if false; }
+    match /payLinks/{h} { allow read, write: if false; }
     match /limits/{h} { allow read, write: if false; }
 
     // Open jobs: for everybody, also without an account. The server puts them here and takes them away.
     match /publicJobs/{j} { allow read: if true; allow write: if false; }
     // An application: only the applicant. The panel reads it through jobReview, which hides what they may not see yet.
     match /applications/{a} { allow read: if signedIn() && resource.data.uid == uid(); allow write: if false; }
+    // Open tenders: for everybody, or only for the suppliers who were invited. The email address must be proven.
+    function mail() { return request.auth.token.get('email', ''); }
+    function isInvited(tender) {
+      return signedIn() && request.auth.token.get('email_verified', false) == true
+        && exists(/databases/$(database)/documents/tenderInvites/$(tender + '_' + mail()));
+    }
+    match /publicTenders/{t} {
+      allow get: if resource == null || resource.data.access == 'open' || isInvited(t);
+      allow list: if resource.data.access == 'open';
+      allow write: if false;
+      match /questions/{q} {
+        allow read: if get(/databases/$(database)/documents/publicTenders/$(t)).data.access == 'open' || isInvited(t);
+        allow write: if false;
+      }
+    }
+    match /tenderInvites/{i} { allow read: if signedIn() && request.auth.token.get('email_verified', false) == true && resource.data.email == mail(); allow write: if false; }
+    // A bid: only the bidder. The business gets it through tenderReview, after two people opened the bids.
+    match /bids/{b} { allow read: if signedIn() && resource.data.uid == uid(); allow write: if false; }
     // Name, phone and town of a person, to fill in the next application. Belongs to the person, not to a business.
     match /people/{p} { allow read: if signedIn() && p == uid(); allow write: if false; }
 

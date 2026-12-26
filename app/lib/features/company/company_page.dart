@@ -47,6 +47,27 @@ class CompanyPage extends StatelessWidget {
                   Facts({for (final f in _fields) f.label: f.key != 'sdl' ? t.field(f.key) : t.sdlLiable == null ? '' : t.sdlLiable! ? 'Yes' : 'No'}),
                   const SizedBox(height: 28),
                   _PayingAccount(tenant: t),
+                  const SizedBox(height: 28),
+                  SectionLabel(
+                    numeral: 'III',
+                    title: 'Parts you use',
+                    trailing: TextButton.icon(
+                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      label: const Text('Change'),
+                      onPressed: () => FormDialog.show(
+                        context,
+                        FormDialog(
+                          title: 'Parts you use',
+                          intro: 'Switching a part off hides it, and nothing new can be started. Nothing is deleted, and you can switch it on again.',
+                          fields: const [FieldSpec('modules', 'Parts', options: moduleNames, multi: true)],
+                          function: 'setModules',
+                          data: {'tenantId': tenantId},
+                          initial: {'modules': t.modules},
+                        ),
+                      ),
+                    ),
+                  ),
+                  for (final m in moduleNames.entries) Text('${t.modules.contains(m.key) ? 'On' : 'Off'}: ${m.value}'),
                 ]),
               ),
       );

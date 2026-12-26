@@ -6,7 +6,7 @@ import { chatFunctions } from 'efunda_chat_functions';
 import './config';
 import { chatOptions } from './chat/chat';
 
-export { createTenant, setTenantStatus, updateTenant } from './tenants/tenants';
+export { createTenant, setModules, setTenantStatus, updateTenant } from './tenants/tenants';
 export { addMember, updateMember } from './people/members';
 export { inviteEmployee } from './people/invite';
 export { acceptInviteLink, createInviteLink, openInviteLink } from './people/inviteLink';
@@ -14,6 +14,12 @@ export { clock, decideTime, hoursReview, objectToTime, saveShifts, saveTime, sav
 export { answerInterview, answerOffer, makeAccount, openApplicationPaper, saveApplication, tidyJobsNightly, withdrawApplication } from './jobs/apply';
 export { saveJob, setJobStatus } from './jobs/jobs';
 export { decideApplications, jobReview, makeOffer, planInterview, saveReview } from './jobs/panel';
+export { askQuestion, openBidPaper, saveBid, tidyTendersOften, withdrawBid } from './procurement/bids';
+export { decideAward, proposeAward, scoreBid, setBidAside, tenderReview } from './procurement/evaluate';
+export { addTenderFile, answerQuestion, listTenders, openBids, openTenderFile, removeTenderFile, saveTender, setTenderStatus } from './procurement/tenders';
+export { addMoneyFile, decidePayeeBank, openMoneyFile, openPayeeBank, savePayee, savePayeeBank, setPayeeStatus } from './payments/payees';
+export { cancelPayment, closePaymentFile, decidePayment, makePaymentFile, paymentReturned, savePayment, submitPayment } from './payments/payments';
+export { createPayLink, openPayLink, savePayLinkBank } from './payments/refunds';
 export { countHelpdeskWork } from './hours/proof';
 export { openEmployeePrivate, saveEmployee, saveEmployeePrivate, setEmployeeStatus } from './people/employees';
 export { decideDocument, documentUploaded, openDocument } from './documents/documents';

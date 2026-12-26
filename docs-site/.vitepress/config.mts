@@ -14,6 +14,8 @@ export default defineConfig({
       { text: 'Getting Started', link: '/getting-started/signing-in' },
       { text: 'People', link: '/people/adding-people' },
       { text: 'Jobs', link: '/jobs/applying' },
+      { text: 'Tenders', link: '/tenders/bidding' },
+      { text: 'Payments', link: '/payments/paying' },
       { text: 'Payroll', link: '/payroll/pay-runs' },
       { text: 'Help & Chat', link: '/chat/help-panel' },
       { text: 'Administrators', link: '/admin/access-and-roles' },
@@ -44,6 +46,21 @@ export default defineConfig({
         items: [
           { text: 'Applying for a job', link: '/jobs/applying' },
           { text: 'Finding somebody', link: '/jobs/hiring' },
+        ],
+      },
+      {
+        text: 'Tenders',
+        items: [
+          { text: 'Bidding for a tender', link: '/tenders/bidding' },
+          { text: 'Asking suppliers for a price', link: '/tenders/asking' },
+        ],
+      },
+      {
+        text: 'Payments',
+        items: [
+          { text: 'Paying suppliers and refunds', link: '/payments/paying' },
+          { text: 'Suppliers and bank details', link: '/payments/suppliers' },
+          { text: 'Getting money from a business', link: '/payments/getting-money' },
         ],
       },
       {

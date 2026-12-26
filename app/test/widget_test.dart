@@ -15,8 +15,13 @@ import 'package:efundahr/features/people/invite_link.dart';
 import 'package:efundahr/features/people/next_steps.dart';
 import 'package:efundahr/models/help_book.dart';
 import 'package:efundahr/models/hours.dart';
+import 'package:efundahr/features/payments/bank_details.dart';
+import 'package:efundahr/features/payments/payment_pages.dart';
+import 'package:efundahr/features/tenders/my_bids.dart';
+import 'package:efundahr/features/tenders/tender_pages.dart';
 import 'package:efundahr/models/jobs.dart';
 import 'package:efundahr/models/models.dart';
+import 'package:efundahr/models/tenders.dart';
 import 'package:efundahr/models/open_items.dart';
 import 'package:efundahr/models/status_book.dart';
 import 'package:efundahr/widgets/common.dart';
@@ -141,7 +146,7 @@ void main() {
       expect(HrChat.route(RouteSettings(name: path)), isNotNull, reason: path);
     }
     expect(HrChat.route(const RouteSettings(name: '/')), isNull);
-    for (final path in ['/join/abc', '/jobs', '/jobs/abc', '/applications', '/chat']) {
+    for (final path in ['/join/abc', '/jobs', '/jobs/abc', '/applications', '/tenders', '/tenders/abc', '/bids', '/bank/abc', '/chat']) {
       expect(appRoute(RouteSettings(name: path)), isNotNull, reason: path);
     }
     expect(appRoute(const RouteSettings(name: '/')), isNull);
@@ -291,5 +296,100 @@ void main() {
     expect(find.text('CV'), findsOneWidget);
     await show({'conflict': true});
     expect(find.text('Score'), findsNothing);
+  });
+
+  testWidgets('a bid on a phone: before the closing time it can be taken back, after it not', (tester) async {
+    tester.view.physicalSize = const Size(340, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Future<void> show(int closesAt, String status) => tester.pumpWidget(MaterialApp(
+          theme: efundaTheme(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: BidCard(JobData('t_u', {'tenderId': 't', 'tenderTitle': 'Paint 12 classrooms', 'business': 'Sunrise', 'number': 'T0001', 'status': status, 'closesAt': closesAt, 'priceCents': 5850000})),
+            ),
+          ),
+        ));
+    await show(DateTime.now().millisecondsSinceEpoch + 3600000, 'submitted');
+    expect(find.text('Your price: R 58 500.00'), findsOneWidget);
+    expect(find.text('Take back'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await show(DateTime.now().millisecondsSinceEpoch - 1000, 'intent');
+    expect(find.text('Take back'), findsNothing);
+    expect(find.textContaining('nothing was sent'), findsOneWidget);
+  });
+
+  testWidgets('a bid for the panel on a phone: no price before scoring, then points, warnings and the winner', (tester) async {
+    tester.view.physicalSize = const Size(340, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final company = {'name': 'Ben Painters', 'contact': 'Ben', 'regNo': null, 'vatNo': null, 'phone': '+27820000001', 'address': null};
+    Future<void> show(Widget w) => tester.pumpWidget(MaterialApp(theme: efundaTheme(), home: Scaffold(body: SingleChildScrollView(child: w))));
+    await show(BidderCard(
+      b: {'company': company, 'email': 'ben@x.test', 'status': 'submitted', 'warnings': const [], 'papers': const [], 'reviews': const [], 'priceCents': null, 'points': null, 'own': null},
+      criteria: const ['Experience'],
+      onPaper: (_) {},
+      onScore: () {},
+    ));
+    expect(find.textContaining('R '), findsNothing);
+    expect(find.text('Score'), findsOneWidget);
+    await show(BidderCard(
+      b: {
+        'company': company, 'email': 'ben@x.test', 'status': 'submitted', 'warnings': const ['Another bid has the same phone number.'], 'papers': const [{'kind': 'quote', 'name': 'q.pdf'}],
+        'reviews': const [{'name': 'Boss', 'scores': [4], 'note': null}], 'priceCents': 6400000, 'points': const {'quality': 24, 'price': 60, 'total': 84}, 'own': null,
+      },
+      criteria: const ['Experience'],
+      onPaper: (_) {},
+      onPropose: () {},
+      onAside: () {},
+    ));
+    expect(find.text('R 64 000.00'), findsOneWidget);
+    expect(find.text('Boss: Experience 4'), findsOneWidget);
+    expect(find.text('Another bid has the same phone number.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await show(AwardCard(
+      award: const {'company': 'Ben Painters', 'priceCents': 6400000, 'points': {'total': 84}, 'byName': 'Lerato', 'highest': false, 'reason': 'Best plan.'},
+      mayDecide: true,
+      onApprove: () {},
+      onBack: () {},
+    ));
+    expect(find.text('This is not the bid with the most points.'), findsOneWidget);
+    expect(find.text('Approve'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('parts of the platform: a business from before has people and pay', () {
+    expect(Tenant('t', const {}).modules, ['hr']);
+    expect(Tenant('t', const {'modules': ['procurement']}).modules, ['procurement']);
+    expect(JobData('t', const {'criteria': [{'name': 'Experience', 'weight': 40}], 'priceWeight': 60}).points, ['Experience: 40', 'Price: 60']);
+  });
+
+  testWidgets('a bank file of payments on a phone: only an open one can be closed', (tester) async {
+    tester.view.physicalSize = const Size(340, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Future<void> show(String status, bool mayClose) => tester.pumpWidget(MaterialApp(
+          theme: efundaTheme(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: PaymentFileCard(f: JobData('F0001', {'status': status, 'count': 2, 'totalCents': 193500, 'paidOn': '2026-12-01'}), tenantId: 't', mayClose: mayClose, onAgain: () {}),
+            ),
+          ),
+        ));
+    await show('made', true);
+    expect(find.text('F0001 · R 1 935.00'), findsOneWidget);
+    expect(find.text('It is paid'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await show('made', false);
+    expect(find.text('It is paid'), findsNothing);
+    await show('paid', true);
+    expect(find.text('It is paid'), findsNothing);
+    expect(find.text('Paid 2026-12-01'), findsOneWidget);
+  });
+
+  test('the message with a link for bank details warns against fraud', () {
+    final text = payLinkText('Sunrise', 'https://x.test/#/bank/abc');
+    expect(text, contains('https://x.test/#/bank/abc'));
+    expect(text, contains('never ask for your PIN'));
   });
 }

@@ -109,6 +109,54 @@ Group name in code: `application`
 | `unsuccessful` | Not successful | Somebody else was chosen, or the application did not fit. | nothing (final) |
 | `withdrawn` | Withdrawn | The applicant stopped. The files are deleted. | nothing (final) |
 
+## tender
+
+Group name in code: `tender`
+
+| Status | Shown as | Meaning | Can become |
+| --- | --- | --- | --- |
+| `draft` | Draft | Only your business sees it. | `open`, `cancelled` |
+| `open` | Open | Suppliers can bid until the closing time. Nobody sees the bids. | `closed`, `evaluation`, `cancelled` |
+| `closed` | Closed | The closing time is over. Two people must open the bids. | `evaluation`, `cancelled` |
+| `evaluation` | Comparing bids | The panel scores the bids. Then somebody proposes the winner. | `proposed`, `cancelled` |
+| `proposed` | Waiting for approval | An administrator who did not propose the winner must approve it. | `awarded`, `evaluation` |
+| `awarded` | Awarded | A supplier was chosen, and all bidders know it. | nothing (final) |
+| `cancelled` | Cancelled | Nobody will be chosen. | nothing (final) |
+
+## bid
+
+Group name in code: `bid`
+
+| Status | Shown as | Meaning | Can become |
+| --- | --- | --- | --- |
+| `intent` | Planning to bid | You get messages about changes and answers. Nothing was sent yet. | `submitted`, `withdrawn`, `stopped` |
+| `submitted` | Sent | Your bid takes part. The business sees it after the closing time. | `withdrawn`, `awarded`, `unsuccessful`, `stopped` |
+| `withdrawn` | Taken back | The files are deleted. You can bid again until the closing time. | `intent`, `submitted` |
+| `awarded` | Chosen | The business chose this bid. Wait for the contract or the order. | nothing (final) |
+| `unsuccessful` | Not successful | Another bid was chosen, or this one did not meet the requirements. | nothing (final) |
+| `stopped` | Tender cancelled | The business stopped this tender. | nothing (final) |
+
+## payee
+
+Group name in code: `payee`
+
+| Status | Shown as | Meaning | Can become |
+| --- | --- | --- | --- |
+| `active` | Active | Can be paid when the bank details are checked. | `blocked` |
+| `blocked` | Blocked | Nothing is paid to this supplier or person. | `active` |
+
+## payment
+
+Group name in code: `payment`
+
+| Status | Shown as | Meaning | Can become |
+| --- | --- | --- | --- |
+| `draft` | Draft | Being prepared. Send it for approval when it is complete. | `submitted`, `cancelled` |
+| `submitted` | Waiting for approval | Somebody who did not prepare it must approve it or send it back. | `approved`, `draft`, `cancelled` |
+| `approved` | Approved, to pay | Goes into the next bank file, when the bank details are checked. | `paid`, `cancelled` |
+| `paid` | Paid | Somebody confirmed that the bank paid it. | `approved` |
+| `cancelled` | Cancelled | Will not be paid. | nothing (final) |
+
 ## emp201
 
 Group name in code: `emp201`

@@ -21,6 +21,8 @@ Everything of a business is under `tenants/{tenantId}`. A person can belong to s
 
 The single claim is `platformAdmin`, for eFundaHR staff. It opens the list of businesses and the error logs. It does **not** open any business's people.
 
+HR and procurement are [modules](/overview/tenders#one-system-two-modules) of this one system.
+
 ## Folders
 
 | Folder | What |
@@ -41,4 +43,4 @@ Firestore, Storage and functions are in `africa-south1` (Johannesburg).
 
 ## What comes next
 
-Tenders and payment requests (refunds and suppliers). Each becomes a new folder in `functions/src` and `app/lib/features`, with its statuses added to the list.
+Sign-up by the business itself, plans and our fees. Each becomes a new folder in `functions/src` and `app/lib/features`, with its statuses added to the list.

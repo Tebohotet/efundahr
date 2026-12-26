@@ -31,6 +31,32 @@ service firebase.storage {
       allow read, update, delete: if false;
     }
 
+    // Documents of a tender, added by the people who write it. Opened through openTenderFile.
+    match /tenants/{t}/tenders/{tender}/{file} {
+      allow create: if resource == null && request.auth != null && me(t).status == 'active' && me(t).roles.hasAny(['admin', 'buyer'])
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/jpeg|image/png|application/pdf')
+        && file.matches('^file-[0-9]{10,16}[.](pdf|jpg|png)$');
+      allow read, update, delete: if false;
+    }
+    // Bank letters of suppliers, and invoices. Opened through openMoneyFile.
+    match /tenants/{t}/{area}/{id}/{file} {
+      allow create: if area in ['payees', 'payments'] && resource == null && request.auth != null && me(t).status == 'active' && me(t).roles.hasAny(['admin', 'buyer'])
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/jpeg|image/png|application/pdf')
+        && file.matches('^file-[0-9]{10,16}[.](pdf|jpg|png)$');
+      allow read, update, delete: if false;
+    }
+    // Files of a bid, until the closing time. Opened through openBidPaper.
+    match /bids/{tender}/{person}/{file} {
+      allow create: if resource == null && request.auth != null && request.auth.uid == person
+        && firestore.get(/databases/(default)/documents/publicTenders/$(tender)).data.closesAt > request.time.toMillis()
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/jpeg|image/png|application/pdf')
+        && file.matches('^(quote|forms|technical|registration|tax|bbbee|coida|references|other)-[0-9]{10,16}[.](pdf|jpg|png)$');
+      allow read, update, delete: if false;
+    }
+
     // efunda_chat:begin  (copied from efunda_chat_functions/rules)
     // Chat photos, voice notes, videos and files: chats/{conversationId}/{messageId}/{file}. Members upload their own
     // file; the chatSend function removes camera, GPS and location details and marks it scan: clean.

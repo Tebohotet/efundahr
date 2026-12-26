@@ -61,6 +61,7 @@ function ref(path: string): any {
   return {
     path, id: path.split('/').pop()!, get: async () => snap(path), collection: (c: string) => collection(`${path}/${c}`),
     set: async (d: Data, o?: { merge?: boolean }) => write('set', path, d, o?.merge),
+    update: async (d: Data) => write('update', path, d),
   };
 }
 function collection(path: string, filters: ((d: Data) => boolean)[] = [], max = Infinity): any {

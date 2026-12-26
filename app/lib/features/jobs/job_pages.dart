@@ -324,8 +324,12 @@ class ApplicantCard extends StatelessWidget {
 
 /// 1 to 5 for every point, or "I know this person".
 class ScoreDialog extends StatefulWidget {
-  const ScoreDialog({super.key, required this.ids, required this.name, required this.criteria, this.own});
+  const ScoreDialog({super.key, required this.ids, required this.name, required this.criteria, this.own, this.function = 'saveReview', this.askConflict = true});
   final Map<String, dynamic> ids;
+  final String function;
+
+  /// For a tender the question is on the page, because the answer is about all bids.
+  final bool askConflict;
   final String name;
   final List<String> criteria;
   final Map? own;
@@ -346,7 +350,7 @@ class _ScoreDialogState extends State<ScoreDialog> {
   }
 
   Future<void> _save() async {
-    final r = await runChange(context, 'saveReview', {...widget.ids, 'conflict': _conflict, 'scores': _scores, 'note': _note.text}, done: 'Saved.');
+    final r = await runChange(context, widget.function, {...widget.ids, 'conflict': _conflict, 'scores': _scores, 'note': _note.text}, done: 'Saved.');
     if (r != null && mounted) Navigator.pop(context, true);
   }
 
@@ -357,7 +361,7 @@ class _ScoreDialogState extends State<ScoreDialog> {
           width: 440,
           child: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              if (widget.own == null)
+              if (widget.askConflict && widget.own == null)
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('I know this person'),

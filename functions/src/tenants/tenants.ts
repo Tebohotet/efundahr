@@ -4,7 +4,8 @@ import { accountFor } from '../lib/accounts';
 import { auditIn } from '../lib/audit';
 import { db } from '../lib/db';
 import { requireAuth, requireEditor, requirePlatformAdmin } from '../lib/guards';
-import { email, id, oneOf, optStr, str } from '../lib/validate';
+import { cleanModules } from '../lib/modules';
+import { email, id, ok, oneOf, optStr, str } from '../lib/validate';
 import { changeProblem } from '../status/statuses';
 
 /** eFundaHR staff: add a business and its first administrator. */
@@ -15,10 +16,12 @@ export const createTenant = onCall(async (req) => {
   const adminEmail = email(p.adminEmail, 'Administrator email');
   const adminName = str(p.adminName, 'Administrator name', 2, 80);
 
+  const modules = ok(cleanModules(p.modules ?? ['hr']));
+
   const { uid, created } = await accountFor(adminEmail, adminName);
   const ref = db.collection('tenants').doc();
   const batch = db.batch();
-  batch.create(ref, { name, legalName: name, status: 'trial', createdBy: by, createdAt: FieldValue.serverTimestamp() });
+  batch.create(ref, { name, legalName: name, status: 'trial', modules, createdBy: by, createdAt: FieldValue.serverTimestamp() });
   batch.create(ref.collection('members').doc(uid), {
     uid, email: adminEmail, displayName: adminName, roles: ['admin'], status: 'active', addedBy: by, addedAt: FieldValue.serverTimestamp(),
   });
@@ -52,6 +55,20 @@ export const updateTenant = onCall(async (req) => {
   const batch = db.batch();
   batch.update(db.doc(`tenants/${tenantId}`), { ...fields, updatedAt: FieldValue.serverTimestamp(), updatedBy: by });
   auditIn(batch, tenantId, { action: 'tenant.update', actorUid: by, targetId: tenantId });
+  await batch.commit();
+  return { ok: true };
+});
+
+/** Which parts of the platform the business uses. Switching one off hides it and stops new work; nothing is deleted. */
+export const setModules = onCall(async (req) => {
+  const by = requireAuth(req);
+  const p = (req.data ?? {}) as Record<string, unknown>;
+  const tenantId = id(p.tenantId, 'tenantId');
+  await requireEditor(tenantId, by, ['admin']);
+  const modules = ok(cleanModules(p.modules));
+  const batch = db.batch();
+  batch.update(db.doc(`tenants/${tenantId}`), { modules, updatedAt: FieldValue.serverTimestamp(), updatedBy: by });
+  auditIn(batch, tenantId, { action: 'tenant.modules', actorUid: by, targetId: tenantId, details: { modules } });
   await batch.commit();
   return { ok: true };
 });

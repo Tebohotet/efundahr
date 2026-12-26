@@ -17,6 +17,8 @@ Not legal advice. A privacy lawyer must review the agreements before real people
 | Reported messages | Nobody | Administrator, not about themselves |
 | Applications | The applicant | Administrator, the panel of that job |
 | Scores and reasons | Nobody | Administrator, the panel after their own score |
+| Bids and prices | The bidder | Administrator, procurement officer and panel, after two people opened the bids |
+| Bank details of suppliers and refunds | Nobody; last 4 digits for administrator, procurement, payroll | Administrator, logged |
 | API key hashes | Nobody | |
 
 ## Rules we do not break
@@ -37,7 +39,7 @@ Not legal advice. A privacy lawyer must review the agreements before real people
 
 ## Still to decide
 
-- How long to keep records of people who left. Applications are deleted after one year: a lawyer must confirm it
+- How long to keep records of people who left. Applications are deleted after one year: a lawyer must confirm it. The same for bids
 - The operator agreement between eFundaHR and each business
 - Whether checks on criminal records will be done, and by which authorised company
 - App Check (stops other programs from calling the functions): switch it on before going live

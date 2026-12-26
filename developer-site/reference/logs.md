@@ -25,6 +25,11 @@ This differs from CatholicSA on purpose. There a super admin can clear the audit
 | `employee.link.make`, `employee.link.use` | an invitation as a link |
 | `job.save`, `job.status` | title; from, to |
 | `application.view`, `application.score`, `application.decide`, `application.interview`, `application.offer`, `application.offer.answer` | kind of file, conflict, status, dates. Never a score or a reason |
+| `tenant.modules` | modules |
+| `tender.save`, `tender.status`, `tender.file`, `tender.answer` | title, status, name of a document. Never that somebody bid |
+| `tender.open`, `tender.view`, `tender.score`, `tender.setaside`, `tender.propose`, `tender.award` | who opened, kind of file, conflict, company, reason. Never a score or a price |
+| `payee.save`, `payee.status`, `payee.link`, `payee.bank.save`, `payee.bank.view`, `payee.bank.decide` | changed fields, status, how it was checked, last 4 digits |
+| `payment.save`, `payment.file`, `payment.view`, `payment.submit`, `payment.decide`, `payment.cancel`, `payment.bankfile`, `payment.paid`, `payment.returned` | who gets it, amount, number of payments, reason |
 | `time.settings`, `time.save`, `time.decide`, `time.object`, `time.shifts` | days and minutes, never the reason |
 | `employee.private.save`, `employee.private.view` | whether the ID changed, whether there is a tax number |
 | `document.upload`, `document.view`, `document.decide` | kind, result |

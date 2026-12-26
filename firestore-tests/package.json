@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "pretest": "node free-ports.mjs",
     "test": "firebase emulators:exec --config ../firebase.test.json --only firestore,storage --project demo-efundahr \"node --test --test-concurrency=1 firestore.rules.test.js storage.rules.test.js\"",
     "emulators": "node ../functions/scripts/chat-key.mjs && npm --prefix ../functions run build && cross-env FUNCTIONS_DISCOVERY_TIMEOUT=60 firebase emulators:start --config ../firebase.json --only auth,firestore,storage,functions --project demo-efundahr",
     "seed": "node seed-emulator.js",

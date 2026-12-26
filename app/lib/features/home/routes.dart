@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import '../chat/chat_setup.dart';
 import '../jobs/my_applications.dart';
 import '../jobs/public_jobs.dart';
+import '../payments/bank_details.dart';
 import '../people/invite_link.dart';
+import '../tenders/my_bids.dart';
+import '../tenders/public_tenders.dart';
 
 /// The pages with an address of their own, for MaterialApp.onGenerateRoute. They also open without signing in.
 Route<Object>? appRoute(RouteSettings settings) {
@@ -11,6 +14,10 @@ Route<Object>? appRoute(RouteSettings settings) {
     ['join', final token] => JoinPage(token: token),
     ['jobs'] => const PublicJobsPage(),
     ['jobs', final id] => PublicJobPage(jobId: id),
+    ['tenders'] => const PublicTendersPage(),
+    ['tenders', final id] => PublicTenderPage(tenderId: id),
+    ['bids'] => const MyBidsPage(),
+    ['bank', final token] => PayLinkPage(token: token),
     ['applications'] => const MyApplicationsPage(),
     _ => null,
   };

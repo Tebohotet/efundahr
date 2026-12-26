@@ -11,7 +11,9 @@ import { requireOpenTenant, type MemberDoc } from '../lib/guards';
 import { todaySA } from '../lib/time';
 import { saveWork } from '../hours/hours';
 import { optDate, str } from '../lib/validate';
+import { requireModule } from '../lib/modules';
 import { createEmployeeIn, employeeFields } from '../people/createEmployee';
+import { refundFromApp, refundView } from '../payments/refunds';
 import { invite, mayInvite } from '../people/invite';
 import { readiness } from '../rules/employee';
 import { STATUSES } from '../status/statuses';
@@ -69,6 +71,7 @@ async function createEmployee(c: Caller, body: unknown): Promise<Reply> {
   const inviting = p.invite === true;
   if (inviting && !fields.email) throw new HttpsError('invalid-argument', 'To invite somebody, send their email address.');
   await requireOpenTenant(c.tenantId);
+  await requireModule(c.tenantId, 'hr');
   const link = refDoc(c, externalRef);
   // One person with a role in two apps is one employee, and gets one salary.
   const known = inviting ? await knownRecord(c.tenantId, fields.email!) : null;
@@ -130,6 +133,16 @@ export async function route(method: string, path: string, query: Record<string, 
   if (method === 'GET' && area === 'health' && !item) return { status: 200, body: { ok: true } };
   if (method === 'GET' && area === 'statuses' && !item) return { status: 200, body: STATUSES };
   if (method === 'PUT' && area === 'work' && !item) return putWork(await callerOf(auth), body);
+  if (area === 'payments' && !extra) {
+    const c = await callerOf(auth);
+    const seenOf = (v: unknown) => refDoc(c, `payment:${str(v, 'externalRef', 1, 128)}`);
+    if (method === 'POST' && !item) return refundFromApp(c.tenantId, c.app, `api:${c.keyId}`, seenOf((body as { externalRef?: unknown } | null)?.externalRef), body);
+    if (method === 'GET') {
+      const found = item ?? ((await seenOf(query.externalRef).get()).data()?.paymentId as string | undefined);
+      if (!found || !/^[A-Za-z0-9_-]{1,128}$/.test(found)) throw new HttpsError('not-found', 'Payment not found.');
+      return { status: 200, body: await refundView(c.tenantId, c.app, found) };
+    }
+  }
   if (area === 'employees' && !extra) {
     const c = await callerOf(auth);
     if (method === 'POST' && !item) return createEmployee(c, body);

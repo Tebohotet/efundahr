@@ -17,3 +17,17 @@ export async function assertSecondPerson(tenantId: string, isOwn: boolean, overr
   if (override !== true) throw new HttpsError('failed-precondition', 'Nobody else can check this. Confirm that you checked it yourself.', { needsOverride: true });
   return { override: true };
 }
+
+/**
+ * The same rule when more than one person was involved, for example in choosing a supplier. Somebody who was, may go on only
+ * when nobody else with one of the [roles] can do it.
+ */
+export async function assertNotInvolved(tenantId: string, by: string, involved: string[], override: unknown, roles: Role[]): Promise<{ override: boolean }> {
+  if (!involved.includes(by)) return { override: false };
+  const active = (await db.collection(`tenants/${tenantId}/members`).where('status', '==', 'active').get()).docs.map((d) => d.data() as { uid: string; roles: Role[] });
+  if (active.some((m) => !involved.includes(m.uid) && m.roles.some((r) => roles.includes(r)))) {
+    throw new HttpsError('permission-denied', 'Somebody else must do this: you prepared it, or you helped to choose this supplier.');
+  }
+  if (override !== true) throw new HttpsError('failed-precondition', 'Nobody else can check this. Confirm that you checked it yourself.', { needsOverride: true });
+  return { override: true };
+}

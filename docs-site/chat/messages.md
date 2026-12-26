@@ -37,6 +37,10 @@ eFundaHR writes in the chat when somebody has to do something. Tap the card to o
 | --- | --- | --- |
 | The name of a person | The person and the administrators | Papers, bank details, hours, becoming active |
 | Name: title of a job | The applicant and the administrators | A new application, interview, offer |
+| Tender T0001 | Administrators, procurement officers and the panel. Not who knows a bidder | A question, bids to open, scores to give, an award to approve |
+| T0001 and a tender or business | One bidder. The business joins after the bids are opened | Bid received, a change, an answer, the result |
+| Supplier S0001 | Administrators and procurement officers | Bank details to check |
+| Payment P0001 | Who prepared it, administrators and approvers | A payment to approve, approved, sent back |
 | Pay run PR0001 | Who prepared it, approvers and administrators | Waiting, approved, sent back |
 
 You can answer there too, and send a document. Papers that must be checked still go on the record. Approving is always done on the page, so that you see what you approve.

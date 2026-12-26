@@ -1,5 +1,5 @@
 // The roles inside one business. A person may hold more than one.
-export const ROLES = ['admin', 'payroll', 'approver', 'employee', 'viewer'] as const;
+export const ROLES = ['admin', 'payroll', 'approver', 'buyer', 'employee', 'viewer'] as const;
 export type Role = (typeof ROLES)[number];
 
 export const isRole = (v: unknown): v is Role => (ROLES as readonly unknown[]).includes(v);

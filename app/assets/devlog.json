@@ -10,9 +10,23 @@
     "summary": "Request, papers, payee check, approval and proof of payment. Starts with refunds from Ilapha."
   },
   {
-    "title": "Tenders and suppliers",
+    "title": "Sign-up, plans and fees",
     "status": "next",
-    "summary": "A business applies instead of a person: company papers, a quote, scores on price and quality after the closing date, then payment requests."
+    "summary": "A business starts by itself, chooses its parts and pays our fee."
+  },
+  {
+    "date": "2026-12-26",
+    "title": "Suppliers, payments and refunds",
+    "status": "testing",
+    "summary": "Somebody asks for a payment, somebody else approves, and a bank file pays it. People type their own bank details with a link that works once. Other apps can send a refund.",
+    "nextSteps": "Connect Ilapha when efundahr-dev is ready."
+  },
+  {
+    "date": "2026-12-26",
+    "title": "Parts of the platform, and tenders",
+    "status": "testing",
+    "summary": "HR and procurement can be switched on for each business. Tenders with sealed bids, questions without names, two people who open them, a panel that scores before it sees prices, and an award that somebody else approves.",
+    "nextSteps": "Try it with buyer, boss, approver and zandi on the emulators. A lawyer must confirm how long bids are kept."
   },
   {
     "date": "2026-12-26",

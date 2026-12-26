@@ -4,7 +4,8 @@
 // Demo logins (password for all: Demo-Pass-2026):
 //   staff@demo.test (eFundaHR staff), hr@demo.test and boss@demo.test (administrators), payroll@demo.test,
 //   limpho@demo.test and thandi@demo.test (employees; Thandi gets payslips), johan@demo.test (per hour, clocks in and out),
-//   zandi@demo.test (no business: applies for the demo job), approver@demo.test (approver),
+//   zandi@demo.test (no business: applies for the demo job, and bids for the demo tender), ben@demo.test (another bidder),
+//   buyer@demo.test (procurement officer), approver@demo.test (approver),
 //   accountant@demo.test (viewer)
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
@@ -30,7 +31,7 @@ const staff = await ensureUser('staff@demo.test', 'eFundaHR Staff');
 await auth.setCustomUserClaims(staff, { platformAdmin: true });
 
 const t = db.doc('tenants/sunrise');
-await t.set({ name: 'Sunrise Academy', legalName: 'Sunrise Academy NPC', address: '1 Demo Street, Vredenburg', status: 'active', sdlLiable: true, createdAt: now });
+await t.set({ name: 'Sunrise Academy', legalName: 'Sunrise Academy NPC', address: '1 Demo Street, Vredenburg', status: 'active', modules: ['hr', 'procurement', 'payments'], sdlLiable: true, createdAt: now });
 await t.collection('system').doc('counters').set({ employees: 5 }, { merge: true });
 
 const employee = (id, n, data) => t.collection('employees').doc(id).set({
@@ -79,6 +80,7 @@ const people = [
   ['hr@demo.test', 'Nomsa HR', ['admin']],
   ['boss@demo.test', 'Pieter Boss', ['admin', 'approver']],
   ['payroll@demo.test', 'Zanele Payroll', ['payroll']],
+  ['buyer@demo.test', 'Lerato Buyer', ['buyer']],
   ['approver@demo.test', 'Musa Approver', ['approver']],
   ['accountant@demo.test', 'Aisha Accountant', ['viewer']],
   ['limpho@demo.test', 'Limpho Demo', ['employee'], { employeeId: 'limpho' }],
@@ -96,4 +98,48 @@ await t.collection('jobs').doc('demojob').set({
 });
 await db.doc('publicJobs/demojob').set({ ...advert, tenantId: 'sunrise', business: 'Sunrise Academy' });
 await t.collection('system').doc('counters').set({ jobs: 1 }, { merge: true });
+
+// An open tender, and two suppliers. Zandi can bid; Ben already did. For a quick try: `npm run seed -- close` ends the closing time.
+const ben = await ensureUser('ben@demo.test', 'Ben Demo');
+const company = { name: 'Ben Painters', regNo: null, vatNo: null, contact: 'Ben Demo', phone: '+27820000001', address: '2 Demo Street, Vredenburg' };
+await db.doc(`people/${ben}`).set({ firstName: 'Ben', lastName: 'Demo', company });
+const closesAt = process.argv.includes('close') ? Date.now() - 60_000 : Date.parse(`${day(7)}T09:00:00Z`);
+const tender = {
+  number: 'T0001', title: 'Paint 12 classrooms', kind: 'works', location: 'Vredenburg', description: 'Paint the inside of 12 classrooms in the school holiday.', requirements: 'Own tools, insurance and two references.',
+  briefing: null, closesAt, access: 'open', papers: [], criteria: [{ name: 'Experience', weight: 30 }, { name: 'Plan of work', weight: 10 }], priceWeight: 60, files: [],
+};
+await t.collection('tenders').doc('demotender').set({ ...tender, invited: [], panel: [await uidOf('boss@demo.test'), await uidOf('approver@demo.test')], status: 'open', openedBy: [], setAside: {}, award: null, createdAt: now });
+await db.doc('publicTenders/demotender').set({ ...tender, tenantId: 'sunrise', business: 'Sunrise Academy' });
+const bidOf = async (uid, email, c, priceCents) => db.doc(`bids/demotender_${uid}`).set({
+  uid, email, tenantId: 'sunrise', business: 'Sunrise Academy', tenderId: 'demotender', tenderTitle: tender.title, number: tender.number, closesAt, company: c, priceCents, note: 'We can start in January.', worksHere: false,
+  papers: {}, status: 'submitted', message: null, asked: 0, forgetOn: null,
+});
+await bidOf(ben, 'ben@demo.test', company, 64_000_00);
+if (process.argv.includes('close')) {
+  // Keeps what Zandi typed, when she did.
+  const own = await db.doc(`bids/demotender_${zandi}`).get();
+  if (own.exists) await own.ref.update({ closesAt });
+  else await bidOf(zandi, 'zandi@demo.test', { ...company, name: 'Zandi Colours', contact: 'Zandi Demo', phone: '+27820000000', address: '3 Demo Street, Saldanha' }, 58_500_00);
+}
+await t.collection('system').doc('counters').set({ tenders: 1 }, { merge: true });
+
+// A supplier with checked bank details, one invoice that waits for approval, and a refund that Ilapha would send.
+await t.collection('payees').doc('demosupplier').set({
+  number: 'S0001', type: 'supplier', name: 'West Coast Stationery', regNo: null, vatNo: null, contact: 'Demo', email: null, phone: '+27820000002', address: null, status: 'active',
+  bank: { status: 'verified', name: 'Capitec', last4: '0009', note: null }, files: [], chosenBy: [], awards: [], bidId: null, createdAt: now,
+});
+await t.collection('payeeBanks').doc('demosupplier').set({ holder: 'West Coast Stationery', bank: 'Capitec', branchCode: '470010', account: '0000000009', type: 'cheque', status: 'verified', savedBy: 'demo' });
+const buyer = await uidOf('buyer@demo.test');
+const payment = { files: [], warnings: [], note: null, fileId: null, paidOn: null, dueDate: null, source: null, createdAt: now };
+await t.collection('payments').doc('demoinvoice').set({ ...payment, number: 'P0001', kind: 'supplier', payeeId: 'demosupplier', payeeName: 'West Coast Stationery', amountCents: 1_850_00, reference: 'INV-104', reason: 'Exercise books for term 1', status: 'submitted', preparedBy: [buyer], warnings: ['There is no invoice with it.'] });
+await t.collection('payees').doc('demorefund').set({
+  number: 'S0002', type: 'person', name: 'Sipho Rider', regNo: null, vatNo: null, contact: null, email: null, phone: '+27820000003', address: null, status: 'active', bank: { status: 'missing' }, files: [], chosenBy: [], awards: [], bidId: null, createdAt: now,
+});
+await t.collection('payments').doc('demorefund').set({ ...payment, number: 'P0002', kind: 'refund', payeeId: 'demorefund', payeeName: 'Sipho Rider', amountCents: 85_00, reference: 'Trip 77', reason: 'Trip cancelled after paying', status: 'submitted', preparedBy: ['api:demo'], source: { app: 'ilapha', externalRef: 'refund/9' } });
+await t.collection('system').doc('payingAccount').set({
+  holder: 'Sunrise Academy NPC', bank: 'FNB', branchCode: '250655', account: '00000000001', type: 'cheque', layoutId: 'general',
+  layout: { columns: ['name', 'bank', 'branch', 'account', 'type', 'amount', 'theirRef', 'ownRef', 'date'], headings: true, file: 'csv', separator: ',', date: 'YYYY-MM-DD' },
+});
+await t.update({ payingAccount: { bank: 'FNB', last4: '0001', layout: 'general' } });
+await t.collection('system').doc('counters').set({ payees: 2, payments: 2 }, { merge: true });
 console.log('Ready. Sign in as hr@demo.test with Demo-Pass-2026.');

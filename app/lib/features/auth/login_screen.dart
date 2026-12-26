@@ -161,6 +161,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Text(_useEmail ? 'Use Google Sign-In instead' : 'Use email and password instead'),
                     ),
                   TextButton(onPressed: () => Navigator.of(context).pushNamed('/jobs'), child: const Text('Look for a job')),
+                  TextButton(onPressed: () => Navigator.of(context).pushNamed('/tenders'), child: const Text('Tenders')),
                   TextButton(onPressed: () => launchUrl(Uri.parse(Env.docsUrl)), child: const Text('Help')),
                   const PoweredByBadge(),
                 ]),

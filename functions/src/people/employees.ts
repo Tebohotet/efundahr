@@ -4,6 +4,7 @@ import { tellRecord } from '../chat/notices';
 import { audit, auditIn } from '../lib/audit';
 import { db } from '../lib/db';
 import { requireAuth, requireEditor, requireMember } from '../lib/guards';
+import { requireModule } from '../lib/modules';
 import { todaySA } from '../lib/time';
 import { id, ok, oneOf, optDate, optStr } from '../lib/validate';
 import { readiness } from '../rules/employee';
@@ -19,6 +20,7 @@ export const saveEmployee = onCall(async (req) => {
   await requireEditor(tenantId, by, ['admin']);
   const fields = employeeFields(p);
   if (!p.employeeId) {
+    await requireModule(tenantId, 'hr');
     return db.runTransaction(async (tx) => {
       const { ref, employeeNumber } = await createEmployeeIn(tx, tenantId, fields, { app: 'manual', externalRef: null }, by);
       return { employeeId: ref.id, employeeNumber };

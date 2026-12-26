@@ -43,7 +43,6 @@ When the person accepts:
 
 ## Not possible
 
-- Tenders, quotes and suppliers
 - Video in the app itself, or a calendar of the panel
 - Signing the contract in the app
 - Checks of references, qualifications or criminal records

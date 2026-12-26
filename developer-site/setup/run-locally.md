@@ -38,8 +38,12 @@ cd ../app && flutter run -d chrome --dart-define=USE_EMULATORS=true
 | `accountant@demo.test` | Accountant (viewer) |
 | `limpho@demo.test`, `thandi@demo.test` | Employees |
 | `johan@demo.test` | Employee, paid per hour, clocks in and out |
-| `zandi@demo.test` | No business. Applies for the demo job |
+| `buyer@demo.test` | Procurement officer |
+| `zandi@demo.test` | No business. Applies for the demo job, and can bid |
+| `ben@demo.test` | A supplier who already bid |
 | `staff@demo.test` | eFundaHR staff |
+
+`npm run seed -- close` ends the closing time of the demo tender, so that you can open the bids at once.
 
 The password for all of them is `Demo-Pass-2026`. They exist only in the emulator. Stopping it deletes everything.
 

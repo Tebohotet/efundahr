@@ -28,7 +28,10 @@ To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
 - [x] Step 4: jobs: public advert, application, panel, interview, offer, employee record
 - [ ] Step 4b: leave. Step 4c: sign the contract in the app (needs a decision on `efunda_sign`)
 - [ ] Step 5: totals of Ilapha drivers for the record; Ilapha keeps calculating and paying the commission
-- [ ] Step 6: tenders, suppliers and payment requests
+- [x] Step 6a: modules (HR, procurement), the role Procurement officer, tenders from draft to award
+- [x] Step 6b: suppliers, payment requests, refunds with a link, bank file, `POST /v1/payments`
+- [ ] Step 6c: Ilapha sends its hand-paid refunds (needs `efundahr-dev`)
+- [ ] Step 7: a business signs up by itself, plans, and our fees through Paystack or PayGate
 
 ## Decisions
 
@@ -89,10 +92,17 @@ To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
 - **D37. The panel scores alone first, and a conflict of interest is final** for that applicant.
 - **D38. Applications are deleted after one year**, and at once when the applicant stops. A lawyer must confirm the year.
 - **D39. Interviews by video use a link** (Meet, Teams), because the shared chat has no calls yet.
+- **D40. HR and procurement are modules of one platform**, not two systems. A business switches each on or off. Access is what is separate.
+- **D41. Bids are sealed** until two people open them after the closing time. Nobody in the business sees who bids before that.
+- **D42. The panel scores quality before it sees prices.** The price counts as lowest price ÷ price.
+- **D43. Private businesses first.** The rules of government tenders are not built in.
+- **D44. Payments are a third module**, "Suppliers and refunds". An HR-only business can use it without tenders.
+- **D45. Bank details never pass through another app, a chat or an email.** The person types them on a page that opens once.
+- **D46. Who chose a supplier approves neither the account nor a payment**, as long as somebody else can.
 
 ## Waiting on
 
-- Lawyer: how long to keep applications, worker status of e-hailing drivers under the proposed labour law changes, the notice of the chat, how long to keep records, the operator agreement, worker types for drivers and clergy
+- Lawyer: how long to keep applications, bids and paid refunds, worker status of e-hailing drivers under the proposed labour law changes, the notice of the chat, how long to keep records, the operator agreement, worker types for drivers and clergy
 - A payroll practitioner to check the step 2 calculations and the overtime rules of step 3c
 - Which bank CatholicSA, eFundaSA and Ilapha pay from (each sets it under Company), and a test there
 - Whether each business pays more than R500 000 in wages a year (SDL)

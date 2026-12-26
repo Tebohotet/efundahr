@@ -10,15 +10,20 @@ Read this before you decide to use it, and tell your accountant.
 - It does not calculate the incentive for young workers (ETI), donations or lump sums such as severance pay.
 - It has tax rates until 28 February 2027. A pay run after that date is refused until the new rates are added.
 - A payroll practitioner has not checked the calculation yet. Do not pay anybody with it before that.
-- There are no payment requests for refunds or suppliers yet.
+- [Payments](/payments/paying) to suppliers have no VAT report, part payments or link with an accounting program.
 
 ## People
 
 - There is no leave yet. [Hours](/payroll/hours) has a list of what it does not do.
-- [Jobs](/jobs/hiring) has no tenders, no video and no contracts to sign in the app.
+- [Jobs](/jobs/hiring) has no video and no contracts to sign in the app.
 - An ID number is checked for typing mistakes, not with Home Affairs. A bank account is compared with the letter by a person, not with the bank.
 - There is no import of many people from a file.
 - There are no reminders outside the app: there is a message in the chat, but no email or notification when the app is closed.
+
+## Tenders
+
+- [Tenders](/tenders/asking) have no contract or order to sign.
+- The rules for government tenders are not built in.
 
 ## The app
 

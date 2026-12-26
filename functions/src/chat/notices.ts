@@ -3,6 +3,10 @@
 // and the activity log is written.
 //   record: one chat for every person, with the person and the administrators
 //   application: one chat for every application, with the applicant and the administrators
+//   bid: one chat for every bid. Before the opening only the bidder is in it, because nobody may know who bids
+//   tender: one chat for every tender, with the people of the business who work on it. Never a name of a bidder before the opening
+//   payee: one chat for every supplier or person who gets money, about the bank details. The supplier is not in it
+//   payment: one chat for every payment, with who prepared it and who may approve it
 //   payrun: one chat for every pay run, with the people who prepared it and the people who may approve it
 import { chatAppApi } from 'efunda_chat_functions';
 import { FieldValue } from 'firebase-admin/firestore';
@@ -11,7 +15,7 @@ import { db } from '../lib/db';
 import { adminsOf, chatOptions } from './chat';
 
 export interface Notice {
-  kind: 'record' | 'payrun' | 'application';
+  kind: 'record' | 'payrun' | 'application' | 'tender' | 'bid' | 'payee' | 'payment';
   tenantId: string;
   id: string;
   title: string;
@@ -67,6 +71,52 @@ export async function tellApplication(tenantId: string, applicationId: string, b
   const a = (await db.doc(`applications/${applicationId}`).get()).data();
   if (!a) return;
   await send({ kind: 'application', tenantId, id: applicationId, title: `${a.firstName} ${a.lastName}: ${a.jobTitle}`.slice(0, 80), by, text, status, members: [a.uid as string, ...(await adminsOf(tenantId))] });
+}
+
+/** Administrators and procurement officers, without those who know a bidder or are one. */
+async function tenderTeam(tenantId: string, tenderId: string, extra: string[]): Promise<string[]> {
+  const buyers = (await db.collection(`tenants/${tenantId}/members`).where('roles', 'array-contains', 'buyer').where('status', '==', 'active').get()).docs.map((d) => d.id);
+  const out: string[] = [];
+  for (const u of new Set([...(await adminsOf(tenantId)), ...buyers, ...extra])) {
+    const review = (await db.doc(`tenants/${tenantId}/tenders/${tenderId}/reviews/${u}`).get()).data();
+    if (!review?.conflict && !(await db.doc(`bids/${tenderId}_${u}`).get()).exists) out.push(u);
+  }
+  return out;
+}
+/** In the chat about one tender, inside the business. */
+export async function tellTender(tenantId: string, tenderId: string, by: string, text: string, status: string): Promise<void> {
+  const t = (await db.doc(`tenants/${tenantId}/tenders/${tenderId}`).get()).data();
+  if (!t) return;
+  const panel: string[] = [];
+  for (const u of t.panel as string[]) if ((await db.doc(`tenants/${tenantId}/members/${u}`).get()).data()?.status === 'active') panel.push(u);
+  await send({ kind: 'tender', tenantId, id: tenderId, title: `Tender ${t.number}: ${t.title}`.slice(0, 80), by, text, status, members: await tenderTeam(tenantId, tenderId, panel) });
+}
+/** To one bidder. The business is in this chat only after the bids are opened. */
+export async function tellBidder(tenantId: string, bidId: string, by: string, text: string, status: string): Promise<void> {
+  const b = (await db.doc(`bids/${bidId}`).get()).data();
+  if (!b) return;
+  const opened = !!(await db.doc(`tenants/${tenantId}/tenders/${b.tenderId}`).get()).data()?.openedAt;
+  await send({
+    kind: 'bid', tenantId, id: bidId, title: `${b.number} ${opened ? b.company.name : b.tenderTitle}`.slice(0, 80), by, text, status,
+    members: [b.uid as string, ...(opened && b.status !== 'intent' ? await tenderTeam(tenantId, b.tenderId, []) : [])],
+  });
+}
+
+/** Active people with one of the roles. */
+async function withRole(tenantId: string, roles: string[]): Promise<string[]> {
+  const active = await db.collection(`tenants/${tenantId}/members`).where('status', '==', 'active').get();
+  return active.docs.filter((d) => (d.data().roles as string[]).some((r) => roles.includes(r))).map((d) => d.id);
+}
+export async function tellPayee(tenantId: string, payeeId: string, by: string, text: string, status: string): Promise<void> {
+  const s = (await db.doc(`tenants/${tenantId}/payees/${payeeId}`).get()).data();
+  if (s) await send({ kind: 'payee', tenantId, id: payeeId, title: `${s.number} ${s.name}`.slice(0, 80), by, text, status, members: await withRole(tenantId, ['admin', 'buyer']) });
+}
+export async function tellPayment(tenantId: string, paymentId: string, by: string, text: string, status: string): Promise<void> {
+  const x = (await db.doc(`tenants/${tenantId}/payments/${paymentId}`).get()).data();
+  if (!x) return;
+  const may = await withRole(tenantId, ['admin', 'approver']);
+  const prepared = (await withRole(tenantId, ['admin', 'buyer'])).filter((u) => (x.preparedBy as string[]).includes(u));
+  await send({ kind: 'payment', tenantId, id: paymentId, title: `Payment ${x.number}: ${x.payeeName}`.slice(0, 80), by, text, status, members: [...may, ...prepared] });
 }
 
 /** In the chat about one pay run. */

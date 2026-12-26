@@ -99,6 +99,14 @@ Server only. `tenantId`, `employeeId`, `by`, `expiresAt`. The id is the hash of 
 
 And `tenants/{t}/jobs`. See [Jobs](/overview/jobs).
 
+## `payees`, `payeeBanks`, `payments`, `paymentFiles`, `payLinks`
+
+The first four are under `tenants/{t}`. See [Payments](/overview/payments).
+
+## `publicTenders`, `tenderInvites`, `bids`
+
+And `tenants/{t}/tenders`, and the field `modules` of a business. See [Tenders](/overview/tenders).
+
 ## `appLogs/{id}`
 
 Errors from the app. See [Logs and audit](/reference/logs).

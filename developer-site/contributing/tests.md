@@ -4,9 +4,9 @@ Every part has its own tests. GitHub runs all of them before a deploy.
 
 | What | Where | Needs | Tests |
 | --- | --- | --- | --- |
-| Server functions and rules | `functions` | Node | 109 |
-| Security rules (Firestore, Storage) | `firestore-tests` | Node and Java | 21 |
-| App | `app` | Flutter | 20 |
+| Server functions and rules | `functions` | Node | 132 |
+| Security rules (Firestore, Storage) | `firestore-tests` | Node and Java | 26 |
+| App | `app` | Flutter | 25 |
 | Look of the app | `packages/efunda_style` | Flutter | 7 |
 | Documentation sites | `docs-site`, `developer-site` | Node | 1 check, then the build |
 
@@ -23,7 +23,7 @@ cd ../developer-site && npm run build
 
 Run `npm install` once in each Node folder first.
 
-The security rules tests start their own emulators on their own ports (`firebase.test.json`), so they also run while the app and its emulators are open.
+The security rules tests start their own emulators on their own ports (`firebase.test.json`), so they also run while the app and its emulators are open. `free-ports.mjs` runs first: it stops emulators that an earlier test run left behind on those ports, and nothing else.
 
 ## What they prove
 
@@ -53,6 +53,21 @@ They call the real functions with a small database in memory (`src/testing/fakeD
 - **Bank files:** the layout per bank, a published FNB example, leading zeros, no formulas in names, nobody in two files, only checked accounts.
 - **EMP201:** pay runs of all frequencies add up per month, the due date before weekends and Easter, the incentive and its limits, a pay run after the declaration, and a month without pay.
 - **Wrong input:** explained, never guessed. A tax year without rates is refused.
+
+### Payments
+
+- Who prepared a payment or chose the supplier approves neither the payment nor the account.
+- The same invoice is refused; a known account, amount or a total above the award is shown.
+- A payment is in one bank file. Not used and sent back by the bank both make it free again.
+- A link works once, and only without accepted bank details. The API takes and gives no account numbers, and never makes a second refund.
+
+### Tenders
+
+- A module that is off starts nothing new, and what exists can be finished.
+- Before the opening the name of a bidder is nowhere: not in the review, the list, the log, the questions or a message.
+- Late, incomplete and not declared bids are refused; a bid can change until the closing time.
+- Two people open. The panel sees no price before it scored everything. A conflict is for the whole tender.
+- Everybody must score, somebody else approves, and every bidder gets an answer.
 
 ### Jobs
 
@@ -87,6 +102,8 @@ They try to go around the app and talk to the database directly.
 - The accountant reads the declarations to SARS, but no people or pay runs.
 - Nobody changes anything directly, administrators included. The activity log cannot be changed or deleted.
 - Adverts are for everybody; an application only for the applicant; scores for nobody. Files only for an open job.
+- Open tenders are for everybody, others only for a proven address that was invited. A bid only for the bidder, and files only before the closing time.
+- Suppliers and payments only for the roles that work with them; account numbers and links for nobody.
 - An employee reads only their own time, shifts and work, and changes nothing. Invitation links are for the server.
 - Only the people in a chat read it or add a file to it. Nobody writes a message or replaces a file. A chat record never gives access to a business.
 - Papers can be added, but not read, replaced or deleted.

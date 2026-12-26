@@ -50,6 +50,18 @@ beforeEach(async () => {
     await setDoc(doc(db, `tenants/${T}/jobs/j1`), { title: 'Teacher', panel: ['pay'] });
     await setDoc(doc(db, `tenants/${T}/jobs/j1/reviews/limpho_pay`), { scores: [5] });
     for (const u of ['limpho', 'outsider']) await setDoc(doc(db, `applications/j1_${u}`), { uid: u, tenantId: T, jobId: 'j1' });
+    for (const [t, access] of [['t1', 'open'], ['t2', 'invited']]) {
+      await setDoc(doc(db, `publicTenders/${t}`), { title: 'Paint', access, closesAt: 1 });
+      await setDoc(doc(db, `publicTenders/${t}/questions/q1`), { question: 'Q', answer: 'A' });
+      await setDoc(doc(db, `tenants/${T}/tenders/${t}`), { title: 'Paint', panel: ['pay'] });
+      await setDoc(doc(db, `tenants/${T}/tenders/${t}/reviews/pay`), { bids: {} });
+      await setDoc(doc(db, `bids/${t}_limpho`), { uid: 'limpho', tenantId: T, priceCents: 1 });
+    }
+    await setDoc(doc(db, 'tenderInvites/t2_limpho@x.test'), { email: 'limpho@x.test', tenderId: 't2' });
+    await setDoc(doc(db, `tenants/${T}/payees/s1`), { name: 'Ben' });
+    await setDoc(doc(db, `tenants/${T}/payeeBanks/s1`), { account: 'secret' });
+    for (const c of ['payments', 'paymentFiles']) await setDoc(doc(db, `tenants/${T}/${c}/p1`), { amountCents: 1 });
+    await setDoc(doc(db, 'payLinks/h1'), { tenantId: T, payeeId: 's1' });
     await setDoc(doc(db, 'people/limpho'), { firstName: 'Limpho' });
     await setDoc(doc(db, 'inviteLinks/h1'), { tenantId: T, employeeId: 'e1' });
     await setDoc(doc(db, 'chats/c1'), { members: ['limpho', 'hr'], context: { kind: 'business', id: T } });
@@ -180,6 +192,38 @@ test('jobs: adverts for everybody, an application only for the applicant, scores
   for (const u of ['hr', 'pay', 'limpho']) await assertFails(getDoc(doc(as(u), `tenants/${T}/jobs/j1/reviews/limpho_pay`)));
   await assertSucceeds(getDoc(doc(as('limpho'), 'people/limpho')));
   await assertFails(getDoc(doc(as('hr'), 'people/limpho')));
+});
+
+test('tenders: open ones for everybody, the others only for a proven email address that was invited', async () => {
+  const visitor = env.unauthenticatedContext().firestore();
+  await assertSucceeds(getDocs(query(collection(visitor, 'publicTenders'), where('access', '==', 'open'))));
+  await assertFails(getDocs(collection(visitor, 'publicTenders')));
+  await assertSucceeds(getDoc(doc(visitor, 'publicTenders/t1/questions/q1')));
+  const invited = as('limpho', { email: 'limpho@x.test', email_verified: true });
+  for (const p of ['publicTenders/t2', 'publicTenders/t2/questions/q1', 'tenderInvites/t2_limpho@x.test']) {
+    await assertSucceeds(getDoc(doc(invited, p)));
+    for (const db of [visitor, as('limpho', { email: 'limpho@x.test', email_verified: false }), as('pay', { email: 'pay@x.test', email_verified: true })]) await assertFails(getDoc(doc(db, p)));
+  }
+  await assertSucceeds(getDocs(query(collection(invited, 'tenderInvites'), where('email', '==', 'limpho@x.test'))));
+});
+
+test('bids: only the bidder; tenders and scores only through the server', async () => {
+  await assertSucceeds(getDocs(query(collection(as('limpho'), 'bids'), where('uid', '==', 'limpho'))));
+  for (const u of ['hr', 'pay', 'outsider']) await assertFails(getDoc(doc(as(u), 'bids/t1_limpho')));
+  await assertFails(getDocs(query(collection(as('hr'), 'bids'), where('tenantId', '==', T))));
+  await assertFails(updateDoc(doc(as('limpho'), 'bids/t1_limpho'), { priceCents: 2 }));
+  for (const u of ['hr', 'pay']) for (const p of ['', '/reviews/pay']) await assertFails(getDoc(doc(as(u), `tenants/${T}/tenders/t1${p}`)));
+});
+
+test('suppliers and payments: only the roles that work with them, account numbers for nobody, and nobody writes', async () => {
+  for (const u of ['hr', 'pay']) await assertSucceeds(getDocs(collection(as(u), `tenants/${T}/payees`)));
+  for (const u of ['approver', 'viewer', 'limpho', 'outsider']) await assertFails(getDoc(doc(as(u), `tenants/${T}/payees/s1`)));
+  for (const c of ['payments', 'paymentFiles']) {
+    for (const u of ['hr', 'pay', 'approver']) await assertSucceeds(getDocs(collection(as(u), `tenants/${T}/${c}`)));
+    for (const u of ['viewer', 'limpho', 'outsider']) await assertFails(getDoc(doc(as(u), `tenants/${T}/${c}/p1`)));
+    await assertFails(updateDoc(doc(as('hr'), `tenants/${T}/${c}/p1`), { amountCents: 2 }));
+  }
+  for (const p of [`tenants/${T}/payeeBanks/s1`, 'payLinks/h1']) await assertFails(getDoc(doc(as('hr'), p)));
 });
 
 test('chats: only the people in one read it, not other administrators or staff, and nobody writes a message', async () => {

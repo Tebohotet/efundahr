@@ -53,6 +53,27 @@ paths:
         "200": { $ref: "#/components/responses/Employee" }
         "401": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
+  /payments:
+    post:
+      summary: Send a refund. The same externalRef again returns the same payment
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/NewPayment" } } } }
+      responses:
+        "200": { $ref: "#/components/responses/Payment" }
+        "201": { $ref: "#/components/responses/Payment" }
+        default: { $ref: "#/components/responses/Error" }
+    get:
+      summary: Find a refund by your own id
+      parameters: [{ name: externalRef, in: query, required: true, schema: { type: string } }]
+      responses:
+        "200": { $ref: "#/components/responses/Payment" }
+        default: { $ref: "#/components/responses/Error" }
+  /payments/{id}:
+    get:
+      summary: How far a refund is
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { $ref: "#/components/responses/Payment" }
+        default: { $ref: "#/components/responses/Error" }
   /work:
     put:
       summary: What somebody did on a day in your app
@@ -82,6 +103,7 @@ components:
     key: { type: http, scheme: bearer, description: "efhr_<key id>_<secret>, from Connected apps" }
   responses:
     Employee: { description: The person, content: { application/json: { schema: { $ref: "#/components/schemas/Employee" } } } }
+    Payment: { description: The refund, content: { application/json: { schema: { $ref: "#/components/schemas/Payment" } } } }
     Error: { description: What went wrong, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
   schemas:
     WorkerType: { type: string, enum: [employee, contractor, commission_driver, clergy_volunteer] }
@@ -114,6 +136,30 @@ components:
         forBusiness: { type: integer, description: Open items that the administrators do }
         invited: { type: boolean, description: The person has a login in eFundaHR }
         link: { type: string, nullable: true, description: Where the person goes }
+    NewPayment:
+      type: object
+      additionalProperties: false
+      required: [externalRef, name, amountCents, reference, reason]
+      properties:
+        externalRef: { type: string, maxLength: 128, example: refund/9 }
+        name: { type: string, maxLength: 150 }
+        amountCents: { type: integer, minimum: 100 }
+        reference: { type: string, maxLength: 40 }
+        reason: { type: string, maxLength: 500 }
+        email: { type: string, format: email }
+        phone: { type: string }
+    Payment:
+      type: object
+      properties:
+        id: { type: string }
+        externalRef: { type: string }
+        number: { type: string, example: P0002 }
+        status: { type: string, enum: [draft, submitted, approved, paid, cancelled] }
+        amountCents: { type: integer }
+        paidOn: { type: string, format: date, nullable: true }
+        bankDetails: { type: string, enum: [missing, pending, verified, rejected] }
+        link: { type: string, description: Only in the answer to POST, while there are no bank details }
+        linkDays: { type: integer }
     Error:
       type: object
       properties:

@@ -11,8 +11,8 @@ import { runs, type LineDoc, type RunDoc } from '../payroll/payRuns';
 import { bankFrom, maskAccount, type BankDetails } from '../rules/bank';
 import { bankFile, LAYOUTS, ownLayoutFrom, type Layout, type LayoutId, type Payment } from './layouts';
 
-type PayingAccount = BankDetails & { layoutId: LayoutId; layout: Layout };
-const accountRef = (tenantId: string) => db.doc(`tenants/${tenantId}/system/payingAccount`);
+export type PayingAccount = BankDetails & { layoutId: LayoutId; layout: Layout };
+export const payingAccountRef = (tenantId: string) => db.doc(`tenants/${tenantId}/system/payingAccount`);
 
 export const savePayingAccount = onCall(async (req) => {
   const by = requireAuth(req);
@@ -23,7 +23,7 @@ export const savePayingAccount = onCall(async (req) => {
   const layoutId = oneOf(p.layout, 'Bank file', [...Object.keys(LAYOUTS), 'own'] as LayoutId[]);
   const layout: Layout = layoutId === 'own' ? ok(ownLayoutFrom(p)) : LAYOUTS[layoutId];
   const batch = db.batch();
-  batch.set(accountRef(tenantId), { ...account, layoutId, layout, savedBy: by, savedAt: FieldValue.serverTimestamp() });
+  batch.set(payingAccountRef(tenantId), { ...account, layoutId, layout, savedBy: by, savedAt: FieldValue.serverTimestamp() });
   batch.update(db.doc(`tenants/${tenantId}`), { payingAccount: { bank: account.bank, last4: account.account.slice(-4), layout: layoutId }, updatedAt: FieldValue.serverTimestamp() });
   auditIn(batch, tenantId, { action: 'bank.paying', actorUid: by, targetId: tenantId, details: { account: `${account.bank} ${maskAccount(account.account)}`, layout: layoutId } });
   await batch.commit();
@@ -44,7 +44,7 @@ export const makeBankFile = onCall(async (req) => {
   return db.runTransaction(async (tx) => {
     const ref = runs(tenantId).doc(runId);
     const run = (await tx.get(ref)).data() as RunDoc | undefined;
-    const from = (await tx.get(accountRef(tenantId))).data() as PayingAccount | undefined;
+    const from = (await tx.get(payingAccountRef(tenantId))).data() as PayingAccount | undefined;
     const lines = (await tx.get(ref.collection('lines'))).docs.map((d) => ({ employeeId: d.id, line: d.data() as LineDoc }));
     const files = (await tx.get(ref.collection('bankFiles'))).docs.map((d) => ({ id: d.id, people: d.data().people as string[] }));
     const banks = new Map((await tx.get(db.collection(`tenants/${tenantId}/bankAccounts`))).docs.map((d) => [d.id, d.data() as BankDetails & { status: string }]));
