@@ -4,7 +4,7 @@ import 'package:efunda_core/efunda_core.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:share_plus/share_plus.dart' show Share;
+import 'package:share_plus/share_plus.dart' show ShareParams, SharePlus;
 
 import '../widgets/common.dart';
 
@@ -15,9 +15,7 @@ Future<void> saveFile(BuildContext context, Map<String, dynamic> file) async {
   final x = XFile.fromData(base64Decode(file['data'] as String), mimeType: type, name: name);
   try {
     if (!kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS)) {
-      // Works on share_plus 10 to 13; its newer name only exists from 11.
-      // ignore: deprecated_member_use
-      await Share.shareXFiles([x]);
+      await SharePlus.instance.share(ShareParams(files: [x]));
       return;
     }
     final place = await getSaveLocation(suggestedName: name);
