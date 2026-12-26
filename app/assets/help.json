@@ -1,0 +1,470 @@
+{
+  "topics": {
+    "signIn": {
+      "title": "Signing in",
+      "summary": "Your administrator adds your email address first. After that you sign in here.",
+      "steps": [
+        "Choose Sign in with Google and pick the account with the email address that was added.",
+        "No Google account? Choose Use email and password instead.",
+        "The first time, or if you forgot your password: type your email address and choose Set or forgot password?. Open the link in the email."
+      ],
+      "tips": [
+        "A red TEST label in the corner means that you are on the test system. Do not enter real people there."
+      ],
+      "limits": [
+        "You cannot create your own account.",
+        "Google does not work in the Windows app. Use your email and password there."
+      ],
+      "link": "/getting-started/signing-in"
+    },
+    "businesses": {
+      "title": "Choosing a business",
+      "summary": "You see every business that gave you access. Your role can be different in each one.",
+      "steps": [
+        "Choose the business where you want to work.",
+        "To come back here, choose Switch business in the account menu, the person at the top right."
+      ],
+      "tips": [
+        "The list is empty? You may have signed in with another email address. Ask your administrator which one was added."
+      ],
+      "limits": [
+        "People, pay and chats of one business can never be seen from another."
+      ],
+      "link": "/getting-started/signing-in"
+    },
+    "overview": {
+      "title": "Overview",
+      "summary": "Your first page. It shows what needs attention. What you see depends on your role.",
+      "steps": [
+        "Administrators and payroll: open the people under Waiting for a check.",
+        "Administrators and payroll: open the months under SARS: still to do.",
+        "Employees: open your latest payslip.",
+        "Accountants: open a month to see the declaration to SARS."
+      ],
+      "tips": [
+        "A month disappears from the list when SARS was paid."
+      ],
+      "limits": [
+        "You get no email or message when something waits. Look here regularly."
+      ],
+      "link": "/people/statuses"
+    },
+    "people": {
+      "title": "People",
+      "summary": "Everybody who works for the business. Administrators add and change people. Payroll officers can look.",
+      "steps": [
+        "Choose Add and fill in the name and the worker type. The rest can wait.",
+        "Search by name, number, occupation or department, or choose a status above the list.",
+        "Choose a person to open the record."
+      ],
+      "tips": [
+        "Not sure whether somebody is an employee or a contractor? Ask your accountant or labour lawyer.",
+        "People sent by another app arrive as Draft."
+      ],
+      "limits": [
+        "You cannot delete a person. Change the status to Left, and later to Archived.",
+        "You cannot add many people at once from a file."
+      ],
+      "link": "/people/adding-people"
+    },
+    "employee": {
+      "title": "The record of a person",
+      "summary": "Details, papers, bank details, ID and tax numbers, pay and payslips of one person.",
+      "steps": [
+        "Fill in the details, the ID or passport number and the pay.",
+        "Upload the papers. Open each one with the eye, then accept it or say why not.",
+        "Type the bank details. Another administrator compares them with the bank letter.",
+        "When everything is in order, choose Change to Active."
+      ],
+      "tips": [
+        "The app tells you what is missing before somebody can become Active.",
+        "Looking at an ID number, a full account number or a paper is written in the activity log.",
+        "Somebody leaves: choose Change to Left and give the last day. Then suspend the login under Access."
+      ],
+      "limits": [
+        "You cannot check your own papers or bank details, unless you are the only administrator.",
+        "Papers can be viewed in the app, not downloaded or printed.",
+        "eFundaHR does not check an ID with Home Affairs or an account with the bank. It checks for typing mistakes only.",
+        "There is no reminder when a work permit is about to end."
+      ],
+      "link": "/people/statuses"
+    },
+    "myRecord": {
+      "title": "My record",
+      "summary": "What your employer keeps about you.",
+      "steps": [
+        "Open a payslip and choose Download PDF to save it.",
+        "Add a paper with the upload button: PDF, JPG or PNG, up to 10 MB.",
+        "Add or change your bank details. An administrator checks them before you are paid on the new account."
+      ],
+      "tips": [
+        "Waiting for a check means that an administrator must still look at it.",
+        "Something was not accepted? The reason is next to it. Fix it and upload again.",
+        "Something is wrong in your details? Ask your administrator in the chat."
+      ],
+      "limits": [
+        "You cannot change your own name, occupation, start date or salary.",
+        "You cannot ask for leave here yet."
+      ],
+      "link": "/getting-started/my-record"
+    },
+    "payRuns": {
+      "title": "Pay runs",
+      "summary": "A pay run is the list of everybody who is paid for one period. One person prepares it, another approves it.",
+      "steps": [
+        "Choose New and give the period and the pay date.",
+        "Open the run and fill in what is different this time.",
+        "Send it for approval.",
+        "Choose SARS to see what must be declared each month."
+      ],
+      "tips": [
+        "Before the first run, fill in Company: legal name, address and the skills levy (SDL).",
+        "Only people who are Active and have pay details can be in a run.",
+        "Let a payroll practitioner check your first pay run before you pay anybody with it."
+      ],
+      "limits": [
+        "eFundaHR never sends money.",
+        "There are no IRP5 certificates or EMP501 yet."
+      ],
+      "link": "/payroll/pay-runs"
+    },
+    "payRun": {
+      "title": "One pay run",
+      "summary": "Prepare, approve and pay one period.",
+      "steps": [
+        "Payroll: read Not in this run. It says who was left out and why.",
+        "Payroll: choose a person to fill in hours, overtime, a bonus or a deduction. Somebody paid per hour always needs hours.",
+        "Payroll: choose Send for approval.",
+        "Approver: check the people and the totals, then choose Approve, or Send back with a reason.",
+        "Payroll: choose Bank file, load it into your bank, and compare the number of payments and the total before you release it."
+      ],
+      "tips": [
+        "A salary changed or somebody new became Active? Choose Refresh.",
+        "A red text next to a name must be solved first. Other texts only ask you to look.",
+        "Payslips are made when the run is approved."
+      ],
+      "limits": [
+        "Whoever worked on a run cannot approve it, unless there is nobody else.",
+        "After approval nothing can change. Correct a mistake in the next run.",
+        "Days for somebody who starts or leaves are calendar days. Type another amount if you count working days.",
+        "The incentive for young workers (ETI), donations and lump sums are not calculated."
+      ],
+      "link": "/payroll/pay-runs"
+    },
+    "payslip": {
+      "title": "Payslip",
+      "summary": "What was earned, what was taken off and what was paid. It is made when the pay run is approved.",
+      "steps": [
+        "Choose Download PDF to save, print or send it.",
+        "Look at the bottom for the totals since 1 March."
+      ],
+      "tips": [
+        "The last pay of the tax year, or of somebody who leaves, settles the tax. The payslip explains it.",
+        "A question about the amount? Ask payroll in the chat and give the pay date."
+      ],
+      "limits": [
+        "A payslip never changes. A mistake is corrected on the next one.",
+        "The tax of the last pay can go down to R0, not lower. The rest comes from SARS after the tax return."
+      ],
+      "link": "/payroll/payslips"
+    },
+    "sars": {
+      "title": "SARS",
+      "summary": "One line for every month: how much PAYE, SDL and UIF the business owes, and whether it was sent and paid.",
+      "steps": [
+        "Open the month that says To send.",
+        "Follow the steps on that page."
+      ],
+      "tips": [
+        "It is due on the 7th of the next month. When that is in a weekend or on a public holiday, it is due on the last business day before.",
+        "No pay in a month? Declare zero.",
+        "Send again means that a pay run was approved after you declared."
+      ],
+      "limits": [
+        "You get no reminder outside the app."
+      ],
+      "link": "/payroll/emp201"
+    },
+    "emp201": {
+      "title": "EMP201 of one month",
+      "summary": "The figures for the monthly declaration, in the same order as on eFiling.",
+      "steps": [
+        "Type the figures on eFiling.",
+        "Choose I sent it on eFiling. Fill in the incentive (ETI) only if you claim it.",
+        "Pay SARS with the payment reference number (PRN) of the form.",
+        "Choose SARS was paid and give the date."
+      ],
+      "tips": [
+        "Sent the wrong figure? Choose Correct it.",
+        "Ask your accountant or a payroll practitioner to check the first one."
+      ],
+      "limits": [
+        "eFundaHR does not send anything to SARS and does not pay SARS.",
+        "ETI is not calculated. You type the amount.",
+        "Penalties, interest and pay from before eFundaHR are not included."
+      ],
+      "link": "/payroll/emp201"
+    },
+    "access": {
+      "title": "Access and roles",
+      "summary": "Who can sign in to your business, and what they may do.",
+      "steps": [
+        "Choose Add, type the name and email and tick the roles.",
+        "For the Employee role, also choose the employee record.",
+        "To change or stop access, choose the person, then Change roles or Suspend access. It works at once."
+      ],
+      "tips": [
+        "Keep at least two administrators. Otherwise nobody can check bank details properly.",
+        "Give people only the roles they need.",
+        "A new person gets an email to set a password."
+      ],
+      "limits": [
+        "You cannot change your own access.",
+        "Roles are fixed. You cannot make a role of your own."
+      ],
+      "link": "/admin/access-and-roles"
+    },
+    "company": {
+      "title": "Company",
+      "summary": "The legal details of the business, and the account it pays from.",
+      "steps": [
+        "Fill in the legal name and the address. They are printed on every payslip.",
+        "Fill in the PAYE, SDL and UIF references.",
+        "Answer Pays the skills levy (SDL). Without an answer no pay run can start.",
+        "Add the account you pay from and choose the layout of your bank."
+      ],
+      "tips": [
+        "Pays the skills levy is Yes when you expect to pay more than R500 000 in wages in the next 12 months.",
+        "Test a new bank layout with one small payment to an account of your own."
+      ],
+      "limits": [
+        "A business has one account to pay from.",
+        "You cannot add your own logo."
+      ],
+      "link": "/admin/company-details"
+    },
+    "activityLog": {
+      "title": "Activity log",
+      "summary": "Who did what in your business: changes, checks, and every look at private numbers and papers.",
+      "steps": [
+        "Read from the top. The newest is first.",
+        "You see something you do not understand? Ask the person, and suspend the login under Access if needed."
+      ],
+      "tips": [
+        "ID numbers, account numbers and salaries are never in the log.",
+        "Chat messages are not in the log."
+      ],
+      "limits": [
+        "Nobody can change or delete a line.",
+        "It shows the last 200 lines. There is no filter or export yet."
+      ],
+      "link": "/security/activity-log"
+    },
+    "connectedApps": {
+      "title": "Connected apps",
+      "summary": "Another app, such as Ilapha, can send people to eFundaHR and ask how far their onboarding is.",
+      "steps": [
+        "Choose Connect an app, give it a name and choose the app.",
+        "Copy the key. It is shown only once.",
+        "Give it to the person who runs the server of the other app, through a password manager.",
+        "A key may have leaked? Choose it, then Stop the key, and make a new one."
+      ],
+      "tips": [
+        "The other app sees only the people it sent itself."
+      ],
+      "limits": [
+        "Another app never sees ID, tax or bank numbers or papers.",
+        "It gets no message when a status changes. It has to ask."
+      ],
+      "link": "/admin/connected-apps"
+    },
+    "chat": {
+      "title": "Chat",
+      "summary": "Write to people in your business, for questions about work.",
+      "steps": [
+        "Choose New message and pick a person.",
+        "Type your message. You can also send a photo or a document: PDF, Word, Excel or PowerPoint.",
+        "A message is not right? Hold it (right-click on a computer) to report it."
+      ],
+      "tips": [
+        "Employees can write to administrators and payroll. Everybody else can write to each other.",
+        "Do not send ID numbers, bank details or papers here. Add them to the record of the person.",
+        "You do not know whom to ask? Choose Get help."
+      ],
+      "limits": [
+        "Messages are deleted after 90 days.",
+        "A message cannot be changed or taken back.",
+        "There are no groups, voice notes, videos or calls.",
+        "You get no notification when the app is closed.",
+        "A photo can be 10 MB, a document 20 MB, and a message 4 000 characters."
+      ],
+      "link": "/chat/messages"
+    },
+    "getHelp": {
+      "title": "Get help",
+      "summary": "Send a question without knowing who can answer it.",
+      "steps": [
+        "The first time, open Chat and accept the notice.",
+        "Choose what it is about, give a short subject and describe the problem.",
+        "The administrators of your business get it. They answer in your chat list.",
+        "Solved? Answer Did this help? with Yes or No."
+      ],
+      "tips": [
+        "The only administrator of a business gets an answer from eFundaHR support."
+      ],
+      "limits": [
+        "You can have 5 open requests at the same time.",
+        "When the administrator waits for your answer for 7 days, the request is marked as solved. Write again to open it.",
+        "There is no telephone number, and no promised time for an answer."
+      ],
+      "link": "/chat/getting-help"
+    },
+    "helpdesk": {
+      "title": "Helpdesk",
+      "summary": "The questions of people in your business. Every administrator sees them.",
+      "steps": [
+        "Open a request and choose Pick up (assign to me), so that nobody does it twice.",
+        "Answer in the chat. Use a saved reply for a question that comes often.",
+        "A problem with the app itself? Choose Pass to app support.",
+        "Choose Mark solved when it is done."
+      ],
+      "tips": [
+        "When you pass a request on, eFundaHR staff can read that conversation. Look first whether private details are in it."
+      ],
+      "limits": [
+        "Somebody with access to more than one business: the request goes to the first of them.",
+        "You get no notification when the app is closed."
+      ],
+      "link": "/chat/for-administrators"
+    },
+    "chatReports": {
+      "title": "Reported messages",
+      "summary": "Messages that somebody in your business reported. You see the message and a few around it.",
+      "steps": [
+        "Read the report.",
+        "Choose Hide message, Mute in chat (the person cannot write there any more), Close chat, or Dismiss when nothing is wrong."
+      ],
+      "tips": [
+        "A report may be about discipline. Treat it the way your disciplinary rules say.",
+        "The person who was reported does not see the report, not even as an administrator."
+      ],
+      "limits": [
+        "You can read reported messages only, not the other chats of people.",
+        "If the only administrator is reported, nobody sees the report. Keep at least two administrators.",
+        "eFundaHR staff do not see your reports."
+      ],
+      "link": "/chat/for-administrators"
+    },
+    "staffBusinesses": {
+      "title": "Businesses (eFundaHR staff)",
+      "summary": "Every business that uses eFundaHR.",
+      "steps": [
+        "Choose Add, and give the name of the business and its first administrator.",
+        "Choose a business to change its status. Give a reason when you suspend it."
+      ],
+      "tips": [
+        "The first administrator gets an email to set a password."
+      ],
+      "limits": [
+        "Staff cannot see the people, pay or chats of a business.",
+        "A business cannot be deleted here."
+      ],
+      "link": null
+    },
+    "errorLogs": {
+      "title": "Error logs (eFundaHR staff)",
+      "summary": "Every crash and error that the app caught.",
+      "steps": [
+        "Filter, open an entry and copy it for the developer."
+      ],
+      "tips": [
+        "The same error is sent at most once a minute."
+      ],
+      "limits": [
+        "Errors of the server are in Google Cloud, not here."
+      ],
+      "link": null
+    },
+    "developerHub": {
+      "title": "Developer Hub (eFundaHR staff)",
+      "summary": "What is built, what must still be tested and what comes next.",
+      "steps": [
+        "Read Needs testing first, and follow the steps in PROGRESS.md."
+      ],
+      "limits": [
+        "It is a list to read. It is changed in the code, in devlog.json."
+      ],
+      "link": null
+    }
+  },
+  "courses": [
+    {
+      "id": "employee",
+      "title": "eFundaHR for employees",
+      "description": "Sign in, open your payslip, add papers and ask for help.",
+      "lessons": [
+        "signIn",
+        "myRecord",
+        "payslip",
+        "chat",
+        "getHelp"
+      ]
+    },
+    {
+      "id": "administrator",
+      "title": "eFundaHR for administrators",
+      "description": "People, papers, bank details, access, company details and helping your people.",
+      "lessons": [
+        "signIn",
+        "overview",
+        "people",
+        "employee",
+        "access",
+        "company",
+        "activityLog",
+        "connectedApps",
+        "chat",
+        "helpdesk",
+        "chatReports"
+      ]
+    },
+    {
+      "id": "payroll",
+      "title": "eFundaHR for payroll officers",
+      "description": "From pay details to pay run, bank file, payslip and the declaration to SARS.",
+      "lessons": [
+        "signIn",
+        "overview",
+        "people",
+        "payRuns",
+        "payRun",
+        "payslip",
+        "sars",
+        "emp201",
+        "chat"
+      ]
+    },
+    {
+      "id": "approver",
+      "title": "eFundaHR for approvers",
+      "description": "Check a pay run, and approve it or send it back.",
+      "lessons": [
+        "signIn",
+        "payRuns",
+        "payRun",
+        "chat"
+      ]
+    },
+    {
+      "id": "accountant",
+      "title": "eFundaHR for accountants",
+      "description": "The monthly declarations to SARS.",
+      "lessons": [
+        "signIn",
+        "overview",
+        "emp201",
+        "chat"
+      ]
+    }
+  ]
+}

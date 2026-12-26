@@ -28,6 +28,9 @@ The app calls these with `HrApi.call(name, data)`. All of them check the role fi
 | `openPayslip` | Admin, payroll, own | The PDF. Logged when it is not your own |
 | `saveEarlierPay` | Admin | Pay of this tax year from before eFundaHR |
 | `createApiKey`, `revokeApiKey` | Admin | Keys for other apps |
+| `chatPeople` | Every member | The people this person may start a chat with |
+| `chatReportToBusiness` | Trigger | Gives a reported message to the administrators of the right business |
+| `chatSend`, `chatStart` and the other `chat…` functions | See [Chat](/overview/chat) | From `efunda_chat_functions`. Not in the audit log |
 | `api` | API key | The [HTTP API](/api/overview) |
 
 "Own" is the employee the login belongs to. "Staff" is eFundaHR staff.

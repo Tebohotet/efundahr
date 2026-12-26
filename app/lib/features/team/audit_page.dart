@@ -53,6 +53,7 @@ class AuditPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AdminSectionHost(
         title: 'Activity log',
+        help: 'activityLog',
         child: Loaded<List<Member>>(
           source: 'AuditPage',
           stream: Repository.members(tenantId),

@@ -14,6 +14,7 @@ service-account*.json
 # Node
 node_modules/
 functions/lib/
+training/out/
 **/.vitepress/cache/
 **/.vitepress/dist/
 npm-debug.log*
@@ -44,3 +45,6 @@ Thumbs.db
 
 # Local package overrides (see app/pubspec_overrides.yaml.example)
 pubspec_overrides.yaml
+
+# The chat key for the emulators, made on each computer (developer-site/setup/run-locally.md)
+.secret.local

@@ -35,6 +35,12 @@ Use `StatusPill('employee', status)` for a status: the text, colour and explanat
 
 `AppPageHeader` is that header by itself, for pages opened on top. It shows a back arrow when there is somewhere to go back to.
 
+## Help and chat at the sides
+
+`SidePanels` puts Help on the left and Chat on the right of every page. `AppFrame` and `AdminSectionHost` have it inside. See [Help and chat in another app](/plug-and-play/help-and-chat).
+
+Two things differ from CatholicSA on purpose. An open panel lies over the page, so nothing moves. On a phone there is a thin bar at the bottom instead of two round buttons, because those cover what is under them.
+
 ## These sites
 
 `custom.css` is CatholicSA's file with one extra block, "Top bar": the links are centered, the bar runs to the right edge and its text is light enough to read. CatholicSA's own sites do not have that block yet.

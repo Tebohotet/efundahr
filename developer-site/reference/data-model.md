@@ -81,6 +81,10 @@ Administrators read them, only the server writes them. `apiKeys` has the name, a
 
 Server only. Which business and app a key belongs to, and the hash of its secret.
 
+## `chats/{id}` and the other `chat…` collections
+
+Of the chat package: see [Chat](/overview/chat#what-is-stored). `chats/{id}/members` has the same name as the members of a business, so check the path.
+
 ## `appLogs/{id}`
 
 Errors from the app. See [Logs and audit](/reference/logs).

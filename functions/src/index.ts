@@ -2,7 +2,9 @@
  * eFundaHR Cloud Functions. One folder per feature; export each function here.
  * Next steps (EMP501, payment requests, applications) follow the same pattern.
  */
+import { chatFunctions } from 'efunda_chat_functions';
 import './config';
+import { chatOptions } from './chat/chat';
 
 export { createTenant, setTenantStatus, updateTenant } from './tenants/tenants';
 export { addMember, updateMember } from './people/members';
@@ -17,3 +19,11 @@ export { declareEmp201, payEmp201 } from './payroll/declarations';
 export { openPayslip, saveEarlierPay } from './payroll/payslips';
 export { createApiKey, revokeApiKey } from './api/keys';
 export { api } from './api/api';
+
+// The shared chat. Its server code is the package efunda_chat_functions, pinned to a version in package.json.
+export { chatPeople, chatReportToBusiness } from './chat/chat';
+export const {
+  chatStart, chatCreateGroup, chatManageMembers, chatSend, chatReport, chatListReports, chatModerate, chatResolveReport, chatRetention,
+  chatLegalMe, chatLegalRequest, chatLegalHold, chatLegalDecide, chatLegalDownload, chatLegalVerify, chatLegalList, chatAuditList, chatExportMyData,
+  chatSupportMe, chatSupportOpen, chatSupportList, chatSupportAgents, chatSupportAction, chatSupportRate, chatSupportReplies,
+} = chatFunctions(chatOptions);

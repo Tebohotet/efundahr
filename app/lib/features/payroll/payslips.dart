@@ -120,6 +120,7 @@ class _PayslipPageState extends State<PayslipPage> {
   @override
   Widget build(BuildContext context) => AdminSectionHost(
         title: 'Payslip',
+        help: 'payslip',
         child: CenteredContent(
           maxWidth: 640,
           child: ListView(padding: const EdgeInsets.all(20), children: [

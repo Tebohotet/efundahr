@@ -4,6 +4,26 @@ Nothing counts as working until you have tried it in the running app.
 
 ✅ tested by an automated test · 🟡 built, try it by hand · ⚠️ known gap
 
+## Help and chat on every page (2026-12-26)
+
+- 🟡 Expected: 84 server tests, 18 rules tests, 11 app tests, 7 tests of the look
+
+### Then try
+
+Stop the emulators, start them again and run `npm run seed`.
+
+- 🟡 A wide window: **Help** on the left and **Chat** on the right of every page. Open Help and walk through the pages: it stays open and the text changes.
+- 🟡 A phone-size window: both are in a bar above the menu. While you type, the bar is gone.
+- 🟡 The sign-in page has only Help.
+- 🟡 `limpho@demo.test`: **New message** shows only administrators and payroll. Write to `hr`, with a photo and a PDF.
+- 🟡 `hr@demo.test` in another browser: a number on the Chat tab, and the panel opens. Answer.
+- 🟡 Limpho: **Get help**. It is in the Helpdesk of `hr` and `boss`. Pick it up, answer, **Pass to app support**: `staff@demo.test` sees it.
+- 🟡 Limpho reports a message of `hr`: `boss` sees it under **Chat reports**, `hr` and `staff` do not.
+- 🟡 Suspend Limpho under Access: Limpho cannot send any more.
+- 🟡 `cd training && npm install && npm run build`, then read one lesson.
+- 🟡 Import into the dev project of the LMS with `--dry-run` first.
+- ⚠️ No notifications when the app is closed. English only. All limits: `developer-site/plug-and-play/limits.md`.
+
 ## Step 2: payroll (started 2026-12-25)
 
 - ✅ Calculation: PAYE, UIF, SDL, net pay, end of the tax year (2026-12-25)
@@ -82,4 +102,3 @@ All commands are in `developer-site/contributing/tests.md`.
 - ⚠️ All people of a business are loaded at once. Fine for hundreds, not for many thousands.
 - ⚠️ The API has no limit per key on the number of requests.
 - ⚠️ No designed logo.
-- ⚠️ CatholicSA's Help and Chat side panels are not in eFundaHR yet.

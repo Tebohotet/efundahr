@@ -48,19 +48,20 @@ class HomeShell extends StatelessWidget {
               ProfileMenuItem(label: 'Activity log', icon: Icons.history, onTap: () => open(AuditPage(tenantId: me.tenantId))),
               ProfileMenuItem(label: 'Connected apps', icon: Icons.hub_outlined, onTap: () => open(ConnectionsPage(tenantId: me.tenantId))),
             ],
+            ProfileMenuItem(label: 'Chat', icon: Icons.chat_bubble_outline, onTap: () => Navigator.of(context).pushNamed('/chat')),
             if (onSwitch != null) ProfileMenuItem(label: 'Switch business', icon: Icons.swap_horiz, onTap: onSwitch!),
           ]),
         ],
         tabs: [
-          FrameTab(label: 'Overview', icon: Icons.dashboard_outlined, selectedIcon: Icons.dashboard, page: OverviewPage(me: me)),
-          if (me.isAdmin || me.has(Roles.payroll)) FrameTab(label: 'People', icon: Icons.badge_outlined, selectedIcon: Icons.badge, page: EmployeesPage(me: me)),
+          FrameTab(label: 'Overview', help: 'overview', icon: Icons.dashboard_outlined, selectedIcon: Icons.dashboard, page: OverviewPage(me: me)),
+          if (me.isAdmin || me.has(Roles.payroll)) FrameTab(label: 'People', help: 'people', icon: Icons.badge_outlined, selectedIcon: Icons.badge, page: EmployeesPage(me: me)),
           if (me.isAdmin || me.has(Roles.payroll) || me.has(Roles.approver))
-            FrameTab(label: 'Pay runs', icon: Icons.payments_outlined, selectedIcon: Icons.payments, page: PayRunsPage(me: me)),
+            FrameTab(label: 'Pay runs', help: 'payRuns', icon: Icons.payments_outlined, selectedIcon: Icons.payments, page: PayRunsPage(me: me)),
           if (me.employeeId != null && me.has(Roles.employee))
-            FrameTab(label: 'My record', icon: Icons.person_outline, selectedIcon: Icons.person, page: EmployeeView(me: me, employeeId: me.employeeId!)),
+            FrameTab(label: 'My record', help: 'myRecord', icon: Icons.person_outline, selectedIcon: Icons.person, page: EmployeeView(me: me, employeeId: me.employeeId!)),
           if (me.isAdmin) ...[
-            FrameTab(label: 'Access', icon: Icons.key_outlined, selectedIcon: Icons.key, page: TeamPage(me: me)),
-            FrameTab(label: 'Company', icon: Icons.business_outlined, selectedIcon: Icons.business, page: CompanyPage(tenantId: me.tenantId)),
+            FrameTab(label: 'Access', help: 'access', icon: Icons.key_outlined, selectedIcon: Icons.key, page: TeamPage(me: me)),
+            FrameTab(label: 'Company', help: 'company', icon: Icons.business_outlined, selectedIcon: Icons.business, page: CompanyPage(tenantId: me.tenantId)),
           ],
         ],
       ),

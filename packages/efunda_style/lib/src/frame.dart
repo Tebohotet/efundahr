@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'side_panels.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -78,7 +79,7 @@ class AppPageHeader extends StatelessWidget {
 
 /// One place in the bottom bar.
 class FrameTab {
-  const FrameTab({required this.label, required this.icon, required this.selectedIcon, required this.page, this.title});
+  const FrameTab({required this.label, required this.icon, required this.selectedIcon, required this.page, this.title, this.help});
 
   final String label;
   final IconData icon;
@@ -87,6 +88,9 @@ class FrameTab {
 
   /// Header title; the [label] when left out.
   final String? title;
+
+  /// Which help the panel on the left shows, see [SidePanels].
+  final String? help;
 }
 
 /// The frame of the app, like CatholicSA's HomeShell: header and bottom bar over the full width, the page between them.
@@ -125,10 +129,13 @@ class _AppFrameState extends State<AppFrame> {
         ),
         if (widget.banner != null) widget.banner!,
         Expanded(
-          child: IndexedStack(index: now, sizing: StackFit.expand, children: [
-            // A page is built the first time it is opened, and then kept.
-            for (var i = 0; i < tabs.length; i++) _opened.contains(i) ? tabs[i].page : const SizedBox.shrink(),
-          ]),
+          child: SidePanels(
+            help: tabs[now].help,
+            child: IndexedStack(index: now, sizing: StackFit.expand, children: [
+              // A page is built the first time it is opened, and then kept.
+              for (var i = 0; i < tabs.length; i++) _opened.contains(i) ? tabs[i].page : const SizedBox.shrink(),
+            ]),
+          ),
         ),
       ]),
       bottomNavigationBar: tabs.length < 2

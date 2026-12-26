@@ -2,6 +2,7 @@
 //  - every link in the menus opens a page, and every page can be reached from the side menu
 //  - logos, icon and the setup checklist are the same everywhere they are copied
 //  - the colours are the same as in the app
+//  - every page of the app has help, all help is used, and its links open a page
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,6 +46,23 @@ for (const [name, token] of [['ink', 'ink'], ['paper', 'paper'], ['paperDark', '
   const inCss = new RegExp(`--csa-${token}: #([0-9a-f]{6})`, 'i').exec(css)?.[1].toLowerCase();
   if (!inApp || inApp !== inCss) problems.push(`Colour ${name}: app #${inApp}, sites #${inCss}.`);
 }
+
+// The help of the app (app/assets/help.json).
+const { topics, courses } = JSON.parse(read('app/assets/help.json'));
+const dartFiles = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? dartFiles(`${dir}/${f.name}`) : f.name.endsWith('.dart') ? [`${dir}/${f.name}`] : []));
+const used = new Set();
+for (const file of dartFiles('app/lib')) {
+  const code = read(file);
+  for (const m of code.matchAll(/\b(AdminSectionHost|FrameTab|SidePanels)\(\s*([^;]{0,160})/g)) if (!/\bhelp:/.test(m[2])) problems.push(`${file}: ${m[1]} has no help.`);
+  for (const m of code.matchAll(/\bhelp: '(\w+)'/g)) used.add(m[1]);
+  if (file.endsWith('chat_setup.dart')) for (const m of code.matchAll(/=> '(\w+)',/g)) used.add(m[1]);
+}
+for (const k of used) if (!topics[k]) problems.push(`The app asks for help "${k}", but it is not in help.json.`);
+for (const [k, t] of Object.entries(topics)) {
+  if (!used.has(k)) problems.push(`help.json: no page uses "${k}".`);
+  if (t.link && !existsSync(join(root, 'docs-site', `${t.link}.md`))) problems.push(`help.json: "${k}" links to ${t.link}, but there is no such page.`);
+}
+for (const c of courses) for (const k of c.lessons) if (!topics[k]) problems.push(`help.json: course "${c.id}" has a lesson "${k}" that does not exist.`);
 
 if (problems.length) {
   console.error(`Documentation check failed:\n${problems.map((p) => `  - ${p}`).join('\n')}`);

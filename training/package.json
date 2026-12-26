@@ -1,0 +1,12 @@
+{
+  "name": "efundahr-training",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "import": "node import-lms.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}

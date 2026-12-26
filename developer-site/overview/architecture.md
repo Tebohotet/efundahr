@@ -31,6 +31,7 @@ The single claim is `platformAdmin`, for eFundaHR staff. It opens the list of bu
 | `functions/src/payroll/` | [Payroll](/overview/payroll): the calculation (pure) and the pay runs |
 | `functions/src/status/` | The one list of statuses |
 | `functions/src/<feature>/` | The functions themselves |
+| `training/` | Makes [courses](/plug-and-play/help-and-training) from the help of the app |
 | `firestore-tests/` | Security rules tests, demo data, the staff-role script |
 | `docs-site/`, `developer-site/`, `docs-shared/` | These two sites and their shared design |
 
@@ -40,4 +41,4 @@ Firestore, Storage and functions are in `africa-south1` (Johannesburg).
 
 ## What comes next
 
-Payslips and the bank file, then payment requests (refunds and suppliers), then job applications. Each becomes a new folder in `functions/src` and `app/lib/features`, with its statuses added to the list.
+Payment requests (refunds and suppliers), then job applications. Each becomes a new folder in `functions/src` and `app/lib/features`, with its statuses added to the list.

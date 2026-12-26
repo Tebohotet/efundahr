@@ -16,6 +16,13 @@
   },
   {
     "date": "2026-12-26",
+    "title": "Help and chat on every page",
+    "status": "testing",
+    "summary": "Help on the left and chat on the right of every page, like CatholicSA. Questions go to the administrators of the business, reported messages too. The help texts are also training courses for the LMS, and there is a guide for other companies and apps with all limits.",
+    "nextSteps": "Try the chat with two people on the emulators. Notifications come later."
+  },
+  {
+    "date": "2026-12-26",
     "title": "Monthly declaration to SARS (EMP201)",
     "status": "testing",
     "summary": "PAYE, SDL and UIF per month in the order of the eFiling form, the due date, the incentive (ETI) as a typed amount, and what was sent and paid. The accountant can see it too.",

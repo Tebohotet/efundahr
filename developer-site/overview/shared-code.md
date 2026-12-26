@@ -8,7 +8,8 @@ Look here before writing something new.
 | --- | --- |
 | `efunda_core` | `AppLog`, `LogsView`, `ShellDestination`, `ProfileMenuItem` |
 | `efunda_docs` | `pickDocument`, `openSecureDoc`, `DocChecklist`, `DocRecord` |
-| `efunda_style` (in this repo) | `AppFrame`, `AppPageHeader`, `AppLogo`, `efundaTheme`, `SectionLabel`, `Pill`, `AdminMenuCard`, `AdminSectionHost` |
+| `efunda_chat`, `efunda_chat_functions` | The whole [chat](/overview/chat), with rules of our own |
+| `efunda_style` (in this repo) | `SidePanels`, `HelpView`, `AppFrame`, `AppPageHeader`, `AppLogo`, `efundaTheme`, `SectionLabel`, `Pill`, `AdminMenuCard`, `AdminSectionHost` |
 
 `efunda_style` keeps CatholicSA's own names, so CatholicSA can switch to it by changing imports. `EfundaShell` from `efunda_core` is not used: it has a side menu on wide screens, and CatholicSA has a bar at the bottom.
 
@@ -29,6 +30,7 @@ Server code cannot be shared as a package yet, so these were copied. The file he
 | Piece | Use it for |
 | --- | --- |
 | `Loaded<T>` | Any page that shows a stream: spinner, error text and error log included |
+| `HelpBook` + `help.json` | [Help](/plug-and-play/help-and-training) of a page, and the lesson about it |
 | `FormDialog` + `FieldSpec` | Any form that ends in a Cloud Function. It stays open when the server refuses |
 | `runChange` | A button that calls a function and shows the result |
 | `StatusPill(group, status)` | Any status |

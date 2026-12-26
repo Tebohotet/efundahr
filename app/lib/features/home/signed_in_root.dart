@@ -8,6 +8,7 @@ import '../../models/models.dart';
 import '../../models/status_book.dart';
 import '../../widgets/account_menu.dart';
 import '../../widgets/common.dart';
+import '../chat/chat_setup.dart';
 import '../staff/staff_page.dart';
 import 'home_shell.dart';
 
@@ -42,6 +43,7 @@ class _SignedInRootState extends State<SignedInRoot> {
                   builder: (context, mine) {
                     if (mine.length == 1 && !staff.data!) _chosen = mine.first.tenantId;
                     final open = mine.where((m) => m.tenantId == _chosen).firstOrNull;
+                    HrChat.me = open;
                     if (open == null) return _choose(mine, staff.data!);
                     return HomeShell(
                       key: ValueKey('${open.tenantId} ${open.roles} ${open.employeeId}'),
@@ -55,9 +57,14 @@ class _SignedInRootState extends State<SignedInRoot> {
 
   Widget _choose(List<Member> mine, bool staff) => AdminSectionHost(
         title: 'Businesses',
+        help: 'businesses',
         subtitle: 'Choose where you want to work.',
         scroll: true,
-        actions: [AccountMenu(name: widget.user.displayName ?? widget.user.email ?? 'Signed in')],
+        actions: [
+          AccountMenu(name: widget.user.displayName ?? widget.user.email ?? 'Signed in', items: [
+            ProfileMenuItem(label: 'Chat', icon: Icons.chat_bubble_outline, onTap: () => Navigator.of(context).pushNamed('/chat')),
+          ]),
+        ],
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (mine.isEmpty && !staff)
             Message('You are signed in as ${widget.user.email}, but no business has given you access yet. Ask your administrator to add this email address.'),

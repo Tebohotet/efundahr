@@ -61,4 +61,55 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Activity log'), findsNothing);
   });
+
+  group('help on the left, chat on the right', () {
+    setUp(() => SidePanels.setup = SidePanelsSetup(
+          help: (_, topic) => topic == 'people' ? HelpView(const HelpTopic(title: 'People', summary: 'Everybody who works here.', steps: ['Choose Add'], limits: ['No import'])) : null,
+          chat: (_, {required inSheet}) => Text(inSheet ? 'chat in a sheet' : 'chat at the side'),
+          unread: () => Stream.value(0),
+        ));
+    tearDown(() => SidePanels.setup = null);
+    const page = AdminSectionHost(title: 'People', help: 'people', child: Text('the page'));
+
+    testWidgets('a wide window: tabs at the sides, and the page does not move when a panel opens', (tester) async {
+      await _show(tester, 1300, page);
+      final before = tester.getCenter(find.text('the page'));
+      expect(find.text('Everybody who works here.'), findsNothing);
+      await tester.tap(find.byTooltip('Show Help'));
+      await tester.tap(find.byTooltip('Show Chat'));
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(find.text('Everybody who works here.')).dx, lessThan(350));
+      expect(tester.getCenter(find.text('chat at the side')).dx, greaterThan(900));
+      expect(tester.getCenter(find.text('the page')), before);
+      await tester.tap(find.byTooltip('Hide Help'));
+      await tester.pumpAndSettle();
+      expect(find.text('Everybody who works here.'), findsNothing);
+    });
+
+    testWidgets('a phone: a bar at the bottom opens the same panels', (tester) async {
+      await _show(tester, 320, page);
+      expect(tester.getCenter(find.text('Help')).dx, lessThan(tester.getCenter(find.text('Chat')).dx));
+      await tester.tap(find.text('Chat'));
+      await tester.pumpAndSettle();
+      expect(find.text('chat in a sheet'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Help'));
+      await tester.pumpAndSettle();
+      expect(find.text('No import'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('unread messages open the chat, a page without help has no tab, and without a setup nothing changes', (tester) async {
+      SidePanels.setup = SidePanelsSetup(help: (context, topic) => null, chat: (_, {required inSheet}) => const Text('chat'), unread: () => Stream.value(3));
+      await _show(tester, 1300, page);
+      await tester.pumpAndSettle();
+      expect(find.text('chat'), findsOneWidget);
+      expect(find.byTooltip('Show Help'), findsNothing);
+      SidePanels.setup = null;
+      await _show(tester, 1300, const AdminSectionHost(title: 'Again', child: Text('the page')));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Show Chat'), findsNothing);
+    });
+  });
 }

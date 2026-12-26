@@ -12,6 +12,7 @@
     "statuses": "tsc && node lib/status/write-statuses.js"
   },
   "dependencies": {
+    "efunda_chat_functions": "github:TebohoTet/efunda_chat_functions#v1.0.0",
     "firebase-admin": "^14.5.1",
     "firebase-functions": "^7.4.0",
     "pdfkit": "^0.21.0"

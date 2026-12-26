@@ -4,10 +4,10 @@ Every part has its own tests. GitHub runs all of them before a deploy.
 
 | What | Where | Needs | Tests |
 | --- | --- | --- | --- |
-| Server functions and rules | `functions` | Node | 78 |
-| Security rules (Firestore, Storage) | `firestore-tests` | Node and Java | 15 |
-| App | `app` | Flutter | 8 |
-| Look of the app | `packages/efunda_style` | Flutter | 4 |
+| Server functions and rules | `functions` | Node | 84 |
+| Security rules (Firestore, Storage) | `firestore-tests` | Node and Java | 18 |
+| App | `app` | Flutter | 11 |
+| Look of the app | `packages/efunda_style` | Flutter | 7 |
 | Documentation sites | `docs-site`, `developer-site` | Node | 1 check, then the build |
 
 ## Run them
@@ -53,6 +53,13 @@ They call the real functions with a small database in memory (`src/testing/fakeD
 - **EMP201:** pay runs of all frequencies add up per month, the due date before weekends and Easter, the incentive and its limits, a pay run after the declaration, and a month without pay.
 - **Wrong input:** explained, never guessed. A tax year without rates is refused.
 
+### Chat
+
+- Nobody writes to somebody of another business. Employees reach administrators and payroll.
+- A chat stops when one of the two loses access, or the business is suspended.
+- A request goes to the administrators, and from the only administrator to eFundaHR.
+- A reported message goes to the administrators of that business, never to the person it is about or to eFundaHR staff.
+
 ### Security rules
 
 They try to go around the app and talk to the database directly.
@@ -62,6 +69,7 @@ They try to go around the app and talk to the database directly.
 - An employee reads only their own payslips and year totals.
 - The accountant reads the declarations to SARS, but no people or pay runs.
 - Nobody changes anything directly, administrators included. The activity log cannot be changed or deleted.
+- Only the people in a chat read it or add a file to it. Nobody writes a message or replaces a file. A chat record never gives access to a business.
 - Papers can be added, but not read, replaced or deleted.
 
 `PERMISSION_DENIED` lines in the output are normal: those are the attempts that must fail. So is one `Null value error` for a stranger without access. Only a line with ✖ is a failure.
@@ -71,13 +79,15 @@ They try to go around the app and talk to the database directly.
 - Money is shown and typed back correctly, and a pay run line shows net pay, warnings and cost.
 - A payslip fits on a narrow phone and explains the settled tax.
 - The EMP201 has the fields of SARS, and months without pay are in the list.
+- Every help text fits in the panel, and every address of the chat has help.
+- Help and chat open at the sides and in the bar of a phone, and the page does not move.
 - Statuses load from the generated file, and an unknown one does not crash the app.
 - A form asks for required fields before it calls the server.
 - The app name is in the middle of the header, the menu is spread evenly over the full width, and nothing overflows on a narrow phone.
 
 ### Documentation sites
 
-`docs-shared/check-sites.mjs` runs before each build. Every menu link must open a page, every page must be in the side menu, and logos and colors must match the app. The build itself stops on a dead link inside a page.
+`docs-shared/check-sites.mjs` runs before each build. Every menu link must open a page, every page must be in the side menu, and logos and colors must match the app. Every page of the app must have help, and every link in the help must open a page. The build itself stops on a dead link inside a page.
 
 ## A bug these tests found
 
@@ -86,5 +96,6 @@ On 25 December 2026 the test "nobody reads, replaces or deletes a paper from the
 ## Not tested automatically
 
 - Loading a bank file into a real bank: see [Bank files](/overview/bank-files)
+- The chat between two real people, and putting the courses into the LMS
 - Real emails, Google sign-in and the deployed project
 - How pages look; try them with the checklist in `PROGRESS.md`

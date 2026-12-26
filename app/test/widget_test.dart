@@ -1,8 +1,12 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:efundahr/features/chat/chat_panel.dart';
+import 'package:efundahr/features/chat/chat_setup.dart';
 import 'package:efundahr/features/payroll/emp201_pages.dart';
 import 'package:efundahr/features/payroll/pay_run_page.dart';
 import 'package:efundahr/features/payroll/payslips.dart';
+import 'package:efundahr/models/help_book.dart';
 import 'package:efundahr/models/models.dart';
 import 'package:efundahr/models/status_book.dart';
 import 'package:efundahr/widgets/common.dart';
@@ -107,5 +111,45 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pump();
     expect(find.text('Fill this in.'), findsOneWidget);
+  });
+
+  testWidgets('every help text fits in the panel', (tester) async {
+    final json = File('assets/help.json').readAsStringSync();
+    HelpBook.read(json);
+    for (final key in ((jsonDecode(json) as Map<String, dynamic>)['topics'] as Map<String, dynamic>).keys) {
+      final topic = HelpBook.of(key)!;
+      await tester.pumpWidget(MaterialApp(theme: efundaTheme(), home: Scaffold(body: Center(child: SizedBox(width: 300, child: HelpView(topic, key: ValueKey(key)))))));
+      expect(find.text(topic.title), findsWidgets, reason: key);
+      expect(tester.takeException(), isNull, reason: key);
+    }
+  });
+
+  test('every address of the chat has help, and other addresses are not of the chat', () {
+    HelpBook.read(File('assets/help.json').readAsStringSync());
+    for (final path in ['/chat', '/chat/abc', '/chat/help', '/chat/settings', '/chat/helpdesk/replies', '/chat/reports']) {
+      expect(HelpBook.of(HrChat.helpKey(Uri.parse(path))), isNotNull, reason: path);
+      expect(HrChat.route(RouteSettings(name: path)), isNotNull, reason: path);
+    }
+    expect(HrChat.route(const RouteSettings(name: '/')), isNull);
+  });
+
+  testWidgets('new message: search a person and choose', (tester) async {
+    String? chosen;
+    final people = Future.value(const [ChatPerson('u1', 'Hanna HR', ['admin']), ChatPerson('u2', 'Peter Pay', ['payroll'])]);
+    await tester.pumpWidget(MaterialApp(
+      theme: efundaTheme(),
+      home: Builder(
+        builder: (context) => TextButton(onPressed: () async => chosen = await showDialog<String>(context: context, builder: (_) => PeopleDialog(people: people)), child: const Text('open')),
+      ),
+    ));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Payroll officer'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'hanna');
+    await tester.pumpAndSettle();
+    expect(find.text('Peter Pay'), findsNothing);
+    await tester.tap(find.text('Hanna HR'));
+    await tester.pumpAndSettle();
+    expect(chosen, 'u1');
   });
 }

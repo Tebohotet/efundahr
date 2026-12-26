@@ -58,6 +58,7 @@ class ConnectionsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AdminSectionHost(
         title: 'Connected apps',
+        help: 'connectedApps',
         child: Loaded<List<Map<String, dynamic>>>(
           source: 'ConnectionsPage',
           stream: Repository.apiKeys(tenantId),

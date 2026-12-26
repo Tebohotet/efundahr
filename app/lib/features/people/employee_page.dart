@@ -22,7 +22,7 @@ class EmployeePage extends StatelessWidget {
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EmployeePage(me: me, employeeId: employeeId)));
 
   @override
-  Widget build(BuildContext context) => AdminSectionHost(title: 'Employee', child: EmployeeView(me: me, employeeId: employeeId));
+  Widget build(BuildContext context) => AdminSectionHost(title: 'Employee', help: 'employee', child: EmployeeView(me: me, employeeId: employeeId));
 }
 
 /// The record itself. Administrators may change it; the employee sees their own and adds papers and bank details;

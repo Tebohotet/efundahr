@@ -45,6 +45,11 @@ beforeEach(async () => {
     await setDoc(doc(db, `tenants/${T}/system/payingAccount`), { account: 'secret' });
     await setDoc(doc(db, `tenants/${T}/auditLog/a1`), { action: 'x', actorUid: 'hr' });
     await setDoc(doc(db, `tenants/${T}/apiKeys/k1`), { name: 'Ilapha' });
+    await setDoc(doc(db, 'chats/c1'), { members: ['limpho', 'hr'], context: { kind: 'business', id: T } });
+    await setDoc(doc(db, 'chats/c1/messages/m1'), { from: 'hr', text: 'Hello', removed: false });
+    for (const u of ['limpho', 'hr']) await setDoc(doc(db, `chats/c1/members/${u}`), { uid: u, chat: true, muted: false, unread: 1 });
+    await setDoc(doc(db, 'chatReports/x1'), { note: 'secret' });
+    await setDoc(doc(db, 'chatEvidence/c1_m1'), { sealed: 'secret' });
     await setDoc(doc(db, 'apiKeyHashes/k1'), { hash: 'secret' });
     await setDoc(doc(db, 'appLogs/l1'), { level: 'error', message: 'x' });
   });
@@ -139,6 +144,24 @@ test('a person finds their own businesses and nobody else\'s', async () => {
   const mine = (db, uid) => getDocs(query(collectionGroup(db, 'members'), where('uid', '==', uid)));
   await assertSucceeds(mine(as('pay'), 'pay'));
   await assertFails(mine(as('pay'), 'hr'));
+});
+
+test('chats: only the people in one read it, not other administrators or staff, and nobody writes a message', async () => {
+  const messages = (db) => getDocs(query(collection(db, 'chats/c1/messages'), where('removed', '==', false)));
+  for (const u of ['limpho', 'hr']) await assertSucceeds(messages(as(u)));
+  for (const u of ['pay', 'approver', 'outsider']) await assertFails(messages(as(u)));
+  await assertFails(messages(as('staff', { platformAdmin: true })));
+  await assertFails(setDoc(doc(as('limpho'), 'chats/c1/messages/m2'), { from: 'hr', text: 'fake', removed: false }));
+  await assertFails(updateDoc(doc(as('limpho'), 'chats/c1'), { members: ['limpho', 'pay'] }));
+  await assertSucceeds(updateDoc(doc(as('limpho'), 'chats/c1/members/limpho'), { unread: 0 }));
+  await assertFails(updateDoc(doc(as('limpho'), 'chats/c1/members/hr'), { unread: 0 }));
+  for (const p of ['chatReports/x1', 'chatEvidence/c1_m1']) await assertFails(getDoc(doc(as('hr'), p)));
+});
+
+test('a chat record is never access to a business', async () => {
+  await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'chats/c1/members/stranger'), { uid: 'stranger', chat: true, status: 'active', roles: ['admin'] }));
+  await assertFails(getDoc(doc(as('stranger'), `tenants/${T}`)));
+  await assertFails(getDocs(employees(as('stranger'))));
 });
 
 test('error logs: signed-in people add with fixed fields, only staff read and clear', async () => {

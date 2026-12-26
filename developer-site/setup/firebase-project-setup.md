@@ -36,7 +36,16 @@ firebase hosting:sites:create efundahr-dev-developer --project efundahr-dev
 
 For live the names are `efundahr-docs` and `efundahr-developer`.
 
-## 4. First deploy, from your own computer
+## 4. The key of the chat
+
+Once for each project, before the first deploy. It goes straight from a random generator into Secret Manager, so nobody
+sees it. Never do it again for the same project: what was sealed with the old key can then not be read any more.
+
+```bash
+node -e "process.stdout.write(require('crypto').randomBytes(32).toString('base64'))" | firebase functions:secrets:set CHAT_LOCATION_KEY --data-file=- --project efundahr-dev
+```
+
+## 5. First deploy, from your own computer
 
 ```bash
 (cd functions && npm install)
@@ -50,7 +59,7 @@ Say **yes** when it asks to let Storage rules read Firestore. Without that every
 
 If it says a function's service agent is still being created, wait a few minutes and run the last line again.
 
-## 5. Make yourself eFundaHR staff
+## 6. Make yourself eFundaHR staff
 
 1. Sign in once in the app, so that your account exists (add yourself first under Authentication → Users).
 2. Console → Project settings → Service accounts → **Generate new private key**. Save it outside the repo, for example
@@ -65,10 +74,10 @@ npm run set-platform-admin -- --project efundahr-dev --email you@example.com
 
 Sign out and in again. **eFundaHR staff** appears, where you add the first business.
 
-## 6. Automatic deploys (when you want them)
+## 7. Automatic deploys (when you want them)
 
 1. Make a service account for GitHub with the roles **Editor**, **Cloud Functions Admin**, **Cloud Run Admin**,
-   **Service Account User** and **Firebase Rules Admin**.
+   **Service Account User**, **Secret Manager Admin** and **Firebase Rules Admin**.
 2. `gh secret set FIREBASE_SERVICE_ACCOUNT_DEV < key.json`, then delete the key file.
 3. While `efunda_core` is a private repo: `gh secret set PACKAGES_TOKEN`, with a token that can only read that repo.
 4. Push to `develop`. The first runs often fail on one missing permission; the error names it. Add it and run again.
@@ -77,5 +86,5 @@ Sign out and in again. **eFundaHR staff** appears, where you add the first busin
 
 - App Check on, for Firestore, Storage and Functions
 - Daily Firestore backups on
-- Operator agreement and privacy notice checked by a lawyer
+- Operator agreement, privacy notice and the notice of the chat checked by a lawyer
 - At least two administrators in every business

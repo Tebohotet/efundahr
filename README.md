@@ -11,3 +11,6 @@ Flutter and Firebase, with the CatholicSA look.
 | Create the Firebase projects | [FIREBASE_SETUP_CHECKLIST.md](FIREBASE_SETUP_CHECKLIST.md) |
 | Architecture and API | `developer-site/` |
 | User guide | `docs-site/` |
+| Use it in another company or app | [developer-site/plug-and-play/new-company.md](developer-site/plug-and-play/new-company.md) |
+| What it cannot do | [docs-site/admin/limits.md](docs-site/admin/limits.md), [developer-site/plug-and-play/limits.md](developer-site/plug-and-play/limits.md) |
+| Training courses | `training/` |

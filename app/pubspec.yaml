@@ -28,10 +28,16 @@ dependencies:
       url: https://github.com/TebohoTet/efunda_core.git
       ref: main
   # Secure papers: checked file picker, in-app viewer with watermark, checklist.
+  # The tag must be the one efunda_chat asks for, otherwise `flutter pub get` stops.
   efunda_docs:
     git:
       url: https://github.com/TebohoTet/efunda_docs.git
-      ref: main
+      ref: v1.0.0
+  # The chat. The server half is efunda_chat_functions in functions/package.json.
+  efunda_chat:
+    git:
+      url: https://github.com/TebohoTet/efunda_chat.git
+      ref: v1.3.0
 
 dev_dependencies:
   flutter_test:
@@ -43,3 +49,4 @@ flutter:
   assets:
     - assets/statuses.json
     - assets/devlog.json
+    - assets/help.json

@@ -14,6 +14,7 @@ export default defineConfig({
       { text: 'Getting Started', link: '/getting-started/signing-in' },
       { text: 'People', link: '/people/adding-people' },
       { text: 'Payroll', link: '/payroll/pay-runs' },
+      { text: 'Help & Chat', link: '/chat/help-panel' },
       { text: 'Administrators', link: '/admin/access-and-roles' },
       { text: 'Security & Activity Log', link: '/security/activity-log' },
       { text: 'Developer Docs', link: 'https://efundahr-developer.web.app' },
@@ -47,11 +48,22 @@ export default defineConfig({
         ],
       },
       {
+        text: 'Help & Chat',
+        items: [
+          { text: 'Help on every page', link: '/chat/help-panel' },
+          { text: 'Chat', link: '/chat/messages' },
+          { text: 'Getting help', link: '/chat/getting-help' },
+          { text: 'For administrators', link: '/chat/for-administrators' },
+        ],
+      },
+      {
         text: 'For Administrators',
         items: [
           { text: 'Access and roles', link: '/admin/access-and-roles' },
           { text: 'Company details', link: '/admin/company-details' },
           { text: 'Connected apps', link: '/admin/connected-apps' },
+          { text: 'Training your people', link: '/admin/training' },
+          { text: 'What eFundaHR does not do', link: '/admin/limits' },
         ],
       },
       {

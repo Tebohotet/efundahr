@@ -98,68 +98,72 @@ class _LoginScreenState extends State<LoginScreen> {
           child: SafeArea(bottom: false, child: AppPageHeader(title: 'Account', subtitle: 'Sign in to see your business or your own record.')),
         ),
         Expanded(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(32),
-              child: Column(children: [
-                Icon(AppBrand.icon, size: 48, color: AppColors.stone),
-                const SizedBox(height: 16),
-                Text('Sign in to ${AppBrand.name}', style: const TextStyle(fontFamily: appSerif, fontSize: 20)),
-                const SizedBox(height: 8),
-                const Text(
-                  'Use the email address your administrator added.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13, color: Colors.black54),
-                ),
-                const SizedBox(height: 24),
-                if (_useEmail)
-                  SizedBox(
-                    width: 280,
-                    child: AutofillGroup(
-                      child: Column(children: [
-                        TextField(
-                          controller: _email,
-                          keyboardType: TextInputType.emailAddress,
-                          autofillHints: const [AutofillHints.username],
-                          textInputAction: TextInputAction.next,
-                          decoration: const InputDecoration(labelText: 'Email'),
-                        ),
-                        const SizedBox(height: 10),
-                        TextField(
-                          controller: _password,
-                          obscureText: true,
-                          autofillHints: const [AutofillHints.password],
-                          onSubmitted: _busy ? null : (_) => _signIn(),
-                          decoration: const InputDecoration(labelText: 'Password'),
-                        ),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: TextButton(onPressed: _busy ? null : _reset, child: const Text('Set or forgot password?', style: TextStyle(fontSize: 12))),
-                        ),
-                        const SizedBox(height: 4),
-                        FilledButton.icon(style: style, onPressed: _busy ? null : _signIn, icon: icon, label: const Text('Sign In')),
-                      ]),
-                    ),
-                  )
-                else
-                  FilledButton.icon(style: style, onPressed: _busy ? null : _google, icon: icon, label: const Text('Sign in with Google')),
-                if (_message != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 360),
-                      child: Text(_message!, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    ),
+          child: SidePanels(
+            help: 'signIn',
+            chat: false,
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(32),
+                child: Column(children: [
+                  Icon(AppBrand.icon, size: 48, color: AppColors.stone),
+                  const SizedBox(height: 16),
+                  Text('Sign in to ${AppBrand.name}', style: const TextStyle(fontFamily: appSerif, fontSize: 20)),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Use the email address your administrator added.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 13, color: Colors.black54),
                   ),
-                const SizedBox(height: 12),
-                if (_googleWorks)
-                  TextButton(
-                    onPressed: _busy ? null : () => setState(() => _useEmail = !_useEmail),
-                    child: Text(_useEmail ? 'Use Google Sign-In instead' : 'Use email and password instead'),
-                  ),
-                TextButton(onPressed: () => launchUrl(Uri.parse(Env.docsUrl)), child: const Text('Help')),
-                const PoweredByBadge(),
-              ]),
+                  const SizedBox(height: 24),
+                  if (_useEmail)
+                    SizedBox(
+                      width: 280,
+                      child: AutofillGroup(
+                        child: Column(children: [
+                          TextField(
+                            controller: _email,
+                            keyboardType: TextInputType.emailAddress,
+                            autofillHints: const [AutofillHints.username],
+                            textInputAction: TextInputAction.next,
+                            decoration: const InputDecoration(labelText: 'Email'),
+                          ),
+                          const SizedBox(height: 10),
+                          TextField(
+                            controller: _password,
+                            obscureText: true,
+                            autofillHints: const [AutofillHints.password],
+                            onSubmitted: _busy ? null : (_) => _signIn(),
+                            decoration: const InputDecoration(labelText: 'Password'),
+                          ),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(onPressed: _busy ? null : _reset, child: const Text('Set or forgot password?', style: TextStyle(fontSize: 12))),
+                          ),
+                          const SizedBox(height: 4),
+                          FilledButton.icon(style: style, onPressed: _busy ? null : _signIn, icon: icon, label: const Text('Sign In')),
+                        ]),
+                      ),
+                    )
+                  else
+                    FilledButton.icon(style: style, onPressed: _busy ? null : _google, icon: icon, label: const Text('Sign in with Google')),
+                  if (_message != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 360),
+                        child: Text(_message!, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      ),
+                    ),
+                  const SizedBox(height: 12),
+                  if (_googleWorks)
+                    TextButton(
+                      onPressed: _busy ? null : () => setState(() => _useEmail = !_useEmail),
+                      child: Text(_useEmail ? 'Use Google Sign-In instead' : 'Use email and password instead'),
+                    ),
+                  TextButton(onPressed: () => launchUrl(Uri.parse(Env.docsUrl)), child: const Text('Help')),
+                  const PoweredByBadge(),
+                ]),
+              ),
             ),
           ),
         ),

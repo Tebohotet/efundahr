@@ -20,5 +20,32 @@ service firebase.storage {
         && file.matches('^(id|workPermit|contract|bankLetter|taxLetter|address|qualification)-[0-9]{10,16}[.](pdf|jpg|png)$');
       allow read, update, delete: if false;
     }
+
+    // efunda_chat:begin  (copied from efunda_chat_functions/rules)
+    // Chat photos, voice notes, videos and files: chats/{conversationId}/{messageId}/{file}. Members upload their own
+    // file; the chatSend function removes camera, GPS and location details and marks it scan: clean.
+    // Others can only download clean files; the uploader can see their own while it is being checked.
+    match /chats/{conversationId}/{messageId}/{fileName} {
+      allow read: if request.auth != null &&
+        request.auth.uid in firestore.get(/databases/(default)/documents/chats/$(conversationId)).data.members &&
+        (resource.metadata.scan == 'clean' || resource.metadata.uploader == request.auth.uid);
+      // resource == null: nothing is there yet, so nobody can overwrite a file that somebody else sent.
+      allow create: if resource == null && request.auth != null &&
+        request.auth.uid in firestore.get(/databases/(default)/documents/chats/$(conversationId)).data.members &&
+        ((request.resource.contentType.matches('image/(jpeg|png)') && request.resource.size < 10 * 1024 * 1024) ||
+         (request.resource.contentType.matches('audio/(mp4|webm|ogg)') && request.resource.size < 6 * 1024 * 1024) ||
+         (request.resource.contentType.matches('video/(mp4|quicktime|webm)') && request.resource.size < 50 * 1024 * 1024) ||
+         (request.resource.contentType.matches('application/(pdf|vnd[.]openxmlformats-officedocument[.](wordprocessingml[.]document|spreadsheetml[.]sheet|presentationml[.]presentation))') &&
+          request.resource.size < 20 * 1024 * 1024)) &&
+        request.resource.metadata.uploader == request.auth.uid &&
+        !('scan' in request.resource.metadata);
+      allow update, delete: if false;
+    }
+    // Signed location releases (phase 3b): never through the rules. Only the two people who signed one
+    // get it, through the chatLegalDownload function.
+    match /chatReleases/{file=**} {
+      allow read, write: if false;
+    }
+    // efunda_chat:end
   }
 }

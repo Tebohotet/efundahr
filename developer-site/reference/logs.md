@@ -37,6 +37,10 @@ This differs from CatholicSA on purpose. There a super admin can clear the audit
 
 Never put an ID number, tax number, full account number or file contents in `details`.
 
+## Chat
+
+Messages, reports and what a moderator does are not in the audit log of the business. The package writes what a moderator did in the chat itself, and keeps `chatReports` with the outcome.
+
 ## Error log
 
 `AppLog.install` in `main.dart` catches crashes. Pages that use `Loaded` and calls through `HrApi` add their own entries. The same message is sent at most once a minute.

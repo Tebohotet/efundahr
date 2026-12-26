@@ -95,6 +95,13 @@ export function useFakes(): void {
   Object.assign(db, {
     doc: ref,
     collection,
+    collectionGroup: (name: string) => {
+      const group = (filters: ((d: Data) => boolean)[]): any => ({
+        where: (f: string, _op: string, v: any) => group([...filters, (d) => d[f] === v]),
+        get: async () => ({ docs: [...store.keys()].filter((k) => k.split('/').at(-2) === name).map(snap).filter((d) => filters.every((x) => x(d.data()!))) }),
+      });
+      return group([]);
+    },
     batch: () => {
       const q: (() => void)[] = [];
       return Object.assign(writer(q), { commit: async () => commit(q) });
@@ -112,6 +119,7 @@ export function useFakes(): void {
     },
   });
   Object.assign(adminAuth, {
+    getUser: async (uid: string) => ({ uid, customClaims: { platformAdmin: uid.startsWith('staff') } }),
     getUserByEmail: async (email: string) => users.get(email) ?? Promise.reject(Object.assign(new Error('no user'), { code: 'auth/user-not-found' })),
     createUser: async ({ email }: { email: string }) => {
       const u = { uid: `u_${email.split('@')[0]}`, email };

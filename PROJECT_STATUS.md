@@ -18,6 +18,8 @@ To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
 - [x] Step 2d: bank files for all banks
 - [ ] Test a bank file with one small payment in each bank that is used
 - [x] Step 2e: EMP201
+- [x] Help and chat on every page, training courses, plug-and-play guide
+- [ ] Notifications of the chat (Firebase Messaging)
 - [ ] Step 2f: IRP5 and EMP501, before May 2027
 - [ ] Step 3: payment requests, starting with Ilapha refunds
 - [ ] Step 4: job applications, offers, contracts (needs a decision on `efunda_sign`)
@@ -55,10 +57,17 @@ To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
 - **D20. The month of the EMP201 is the month of the tax year date** (earned or paid, whichever is first), so that twelve
   declarations equal the year. A practitioner must confirm this for businesses that pay after month end.
 - **D21. The accountant (viewer) sees the declarations**, because they have no names.
+- **D22. Help is one file** (`app/assets/help.json`) for the app and the LMS courses. The site check fails when a page has none.
+- **D23. Employees chat with administrators and payroll only.** Teboho did not say who may write to whom; change `mayTalk`
+  if employees should also write to each other.
+- **D24. Reports of the chat go to the administrators of the business**, not to eFundaHR staff, as the package would do.
+- **D25. No voice notes, videos or groups, and messages are kept for 90 days.** Less private data to look after. All are
+  one line in `chat.ts` and `chat_setup.dart`.
+- **D26. On a phone, Help and Chat are a bar at the bottom**, not round buttons as in CatholicSA, which cover the page.
 
 ## Waiting on
 
-- Lawyer: how long to keep records, the operator agreement, worker types for drivers and clergy
+- Lawyer: the notice of the chat, how long to keep records, the operator agreement, worker types for drivers and clergy
 - A payroll practitioner to check the step 2 calculations
 - Which bank CatholicSA, eFundaSA and Ilapha pay from (each sets it under Company), and a test there
 - Whether each business pays more than R500 000 in wages a year (SDL)

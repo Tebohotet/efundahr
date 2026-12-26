@@ -84,6 +84,7 @@ class PayRunPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AdminSectionHost(
         title: 'Pay run',
+        help: 'payRun',
         child: Loaded<PayRun?>(
           source: 'PayRunPage',
           stream: Repository.payRun(me.tenantId, runId),

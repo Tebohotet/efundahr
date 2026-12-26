@@ -11,7 +11,8 @@ class Repository {
       .collectionGroup('members')
       .where('uid', isEqualTo: uid)
       .snapshots()
-      .map((s) => [for (final d in s.docs) Member.fromDoc(d)].where((m) => m.status == 'active').toList());
+      // The chat keeps its own "members" records (chats/{id}/members). Those are not businesses.
+      .map((s) => [for (final d in s.docs) if (d.reference.path.startsWith('tenants/')) Member.fromDoc(d)].where((m) => m.status == 'active').toList());
 
   static Stream<Tenant?> tenant(String t) => _db.doc('tenants/$t').snapshots().map((d) => d.exists ? Tenant(d.id, d.data()!) : null);
 

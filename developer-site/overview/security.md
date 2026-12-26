@@ -13,6 +13,8 @@ Not legal advice. A privacy lawyer must review the agreements before real people
 | Full bank details | Nobody | Administrator |
 | Papers | Nobody | Administrator, the employee (own) |
 | Audit log | Administrator | |
+| Chats | The people in the chat | |
+| Reported messages | Nobody | Administrator, not about themselves |
 | API key hashes | Nobody | |
 
 ## Rules we do not break
@@ -22,6 +24,8 @@ Not legal advice. A privacy lawyer must review the agreements before real people
 3. **Private numbers never go into logs**, error messages, the API or the employee record. Tests check this.
 4. **No download links for papers.** A link works for anyone who has it.
 5. **No device cache.** Firestore persistence is off, because the computer may be shared.
+
+6. **A chat stays inside its business.** See [Chat](/overview/chat). Whoever manages the Firebase project can read messages in the console, so keep that group small.
 
 ## Still to decide
 

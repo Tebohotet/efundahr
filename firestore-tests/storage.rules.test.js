@@ -58,3 +58,16 @@ test('nobody reads, replaces or deletes a paper from the app', async () => {
   await assertFails(updateMetadata(r, { contentType: 'image/png' }));
   await assertFails(deleteObject(r));
 });
+
+test('chat files: only the people in the chat add one, and it is read after the server checked it', async () => {
+  await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'chats/c1'), { members: ['limpho', 'hr'] }));
+  const p = `chats/c1/m${stamp++}/file.pdf`;
+  const add = (uid, uploader = uid, extra = {}) => uploadBytes(ref(env.authenticatedContext(uid).storage(), p), PDF, { contentType: 'application/pdf', customMetadata: { uploader, ...extra } });
+  await assertFails(add('pay'));
+  await assertFails(add('limpho', 'hr'));
+  await assertFails(add('limpho', 'limpho', { scan: 'clean' }));
+  await assertSucceeds(add('limpho'));
+  await assertFails(add('hr')); // somebody else's file cannot be replaced
+  await assertFails(getBytes(ref(env.authenticatedContext('hr').storage(), p)));
+  await assertFails(getBytes(ref(env.authenticatedContext('pay').storage(), p)));
+});

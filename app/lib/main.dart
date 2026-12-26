@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 
 import 'config/env.dart';
 import 'features/auth/login_screen.dart';
+import 'features/chat/chat_setup.dart';
 import 'features/home/signed_in_root.dart';
+import 'models/help_book.dart';
 import 'models/status_book.dart';
 import 'services/app_log_sink.dart';
 import 'services/firebase_bootstrap.dart';
@@ -18,9 +20,11 @@ Future<void> main() async {
   AppBrand.name = 'eFundaHR';
   AppBrand.icon = Icons.person;
   await StatusBook.load();
+  await HelpBook.load();
   await initFirebase();
   AppLog.currentUserId = () => FirebaseAuth.instance.currentUser?.uid;
   AppLog.install(FirestoreLogSink(), version: appVersion);
+  HrChat.start();
   runApp(const EFundaHrApp());
 }
 
@@ -32,6 +36,7 @@ class EFundaHrApp extends StatelessWidget {
         title: 'eFundaHR',
         debugShowCheckedModeBanner: false,
         theme: efundaTheme(),
+        onGenerateRoute: HrChat.route,
         home: StreamBuilder<User?>(
           stream: FirebaseAuth.instance.authStateChanges(),
           builder: (context, snap) {

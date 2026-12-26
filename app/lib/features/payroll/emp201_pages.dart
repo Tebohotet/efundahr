@@ -55,6 +55,7 @@ class Emp201ListPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AdminSectionHost(
         title: 'SARS',
+        help: 'sars',
         child: ListView(padding: const EdgeInsets.all(20), children: [Emp201Section(me: me, numeral: 'I')]),
       );
 }
@@ -103,6 +104,7 @@ class Emp201Page extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AdminSectionHost(
         title: 'EMP201',
+        help: 'emp201',
         child: Loaded<Tenant?>(
           source: 'Emp201Page',
           stream: Repository.tenant(me.tenantId),

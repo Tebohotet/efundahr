@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'frame.dart';
+import 'side_panels.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -46,13 +47,17 @@ class AdminMenuCard extends StatelessWidget {
 
 /// A page of its own with the CatholicSA header and a back arrow. [child] scrolls by itself (a list) unless [scroll].
 class AdminSectionHost extends StatelessWidget {
-  const AdminSectionHost({super.key, required this.title, required this.child, this.subtitle, this.actions, this.scroll = false});
+  const AdminSectionHost({super.key, required this.title, required this.child, this.subtitle, this.actions, this.scroll = false, this.help, this.chat = true});
 
   final String title;
   final String? subtitle;
   final Widget child;
   final List<Widget>? actions;
   final bool scroll;
+
+  /// Which help the panel on the left shows, and whether the chat is on the right. See [SidePanels].
+  final String? help;
+  final bool chat;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -61,7 +66,11 @@ class AdminSectionHost extends StatelessWidget {
           child: Column(children: [
             AppPageHeader(title: title, subtitle: subtitle, actions: actions),
             Expanded(
-              child: CenteredContent(child: scroll ? SingleChildScrollView(padding: const EdgeInsets.all(20), child: child) : child),
+              child: SidePanels(
+                help: help,
+                chat: chat,
+                child: CenteredContent(child: scroll ? SingleChildScrollView(padding: const EdgeInsets.all(20), child: child) : child),
+              ),
             ),
           ]),
         ),
