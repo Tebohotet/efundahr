@@ -77,6 +77,38 @@ class PayLine {
   static List<Map<String, dynamic>> linesOf(Map<String, dynamic> result, String k) => [for (final l in result[k] as List? ?? const []) _map(l)];
 }
 
+/// A payslip as it was approved (functions/src/payroll/payslip.ts). It never changes.
+class Payslip {
+  Payslip(this.id, this.data);
+  final String id;
+  final Map<String, dynamic> data;
+  String text(String k) => data[k] as String? ?? '';
+  int cents(String k) => (data[k] as num?)?.round() ?? 0;
+  String get period => '${text('periodStart')} to ${text('periodEnd')}';
+  String get employer => _map(data['employer'])['name'] as String? ?? '';
+  List<Map<String, dynamic>> lines(String k) => [for (final l in data[k] as List? ?? const []) _map(l)];
+  Map<String, dynamic>? get settlement => data['settlement'] == null ? null : _map(data['settlement']);
+}
+
+/// The totals of one person in one tax year (functions/src/payroll/year.ts).
+class YearTotals {
+  YearTotals(this.data);
+  final Map<String, dynamic> data;
+  String get taxYear => data['taxYear'] as String? ?? '';
+  String? get settledIn => data['settledIn'] as String?;
+  Map<String, dynamic> get total => _map(data['total']);
+  Map<String, dynamic>? get opening => data['opening'] == null ? null : _map(data['opening']);
+  static int taxable(Map<String, dynamic> sums) => ((sums['regularBalanceCents'] as num? ?? 0) + (sums['onceBalanceCents'] as num? ?? 0)).round();
+}
+
+/// A file with payments that was made from a pay run. It has no account numbers.
+class BankFile {
+  BankFile(this.id, this.data);
+  final String id;
+  final Map<String, dynamic> data;
+  int get count => (data['count'] as num?)?.round() ?? 0;
+}
+
 class Tenant {
   Tenant(this.id, this.data);
   final String id;
@@ -84,6 +116,9 @@ class Tenant {
   String get name => data['name'] as String? ?? id;
   String get status => data['status'] as String? ?? 'trial';
   String field(String k) => data[k] as String? ?? '';
+
+  /// {bank, last4, layout}. The full number stays on the server.
+  Map<String, dynamic> get payingAccount => _map(data['payingAccount']);
 
   /// Does the business owe the skills levy? Null = not answered yet.
   bool? get sdlLiable => data['sdlLiable'] as bool?;

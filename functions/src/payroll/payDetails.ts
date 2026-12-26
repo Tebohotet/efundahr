@@ -1,7 +1,9 @@
 // What someone earns and how it is taxed. Pure, like calculate.ts: a returned text means "this is what is wrong".
-import { moneyFrom, mulDiv } from './money';
+import { moneyFrom, mulDiv, sum } from './money';
 import { EARNINGS, PERIODS_PER_YEAR, type EarningKind, type PayFrequency } from './calculate';
+import { unitsOf } from './tax';
 import { hourlyRate, type HourKind } from './wages';
+import { NOTHING, type YearSums } from './year';
 
 export interface PayDetails {
   payType: 'salary' | 'hourly';
@@ -116,4 +118,21 @@ export function periodInputFrom(p: Record<string, unknown>): PeriodInput | strin
   const otherLabel = blank(p.otherLabel) ? null : String(p.otherLabel).trim().slice(0, 60);
   if (money.otherCents > 0 && !otherLabel) return 'Say what the other deduction is for. The payslip must show it.';
   return { basicCents, hours, extras, ...money, otherLabel: money.otherCents > 0 ? otherLabel : null };
+}
+
+/** Pay of this tax year from before eFundaHR, as on the last payslip. Null when everything is empty: remove it. */
+export function openingFrom(p: Record<string, unknown>): YearSums | null | string {
+  const money = amounts(p, {
+    gross: 'Gross pay', taxable: 'Taxable pay', once: 'Bonus', paye: 'PAYE', uif: 'UIF', medicalCredit: 'The medical credit',
+  });
+  if (typeof money === 'string') return money;
+  if (blank(p.months) && sum(Object.values(money)) === 0) return null;
+  const months = numberFrom(p.months);
+  if (!(months > 0 && months <= 12)) return 'Give the number of months, like 9 or 4.5. For weeks, divide by 4.33.';
+  if (money.onceCents > money.taxableCents) return 'The bonus is part of the taxable pay, so it cannot be more.';
+  return {
+    ...NOTHING, units: unitsOf({ part: Math.round(months * 100), whole: 1200 }), grossCents: money.grossCents,
+    regularBalanceCents: money.taxableCents - money.onceCents, onceBalanceCents: money.onceCents,
+    medicalCreditCents: money.medicalCreditCents, payeCents: money.payeCents, uifCents: money.uifCents,
+  };
 }

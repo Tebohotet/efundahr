@@ -13,6 +13,9 @@ A payroll practitioner must check it before anybody is paid with it.
 | `payDetails.ts` | Checks what was typed: salary, hours, extra pay, deductions |
 | `calculate.ts` | `calculatePay(input)`: the whole calculation. Returns a result, or a text that says what is wrong |
 | `tax.ts` | PAYE, age groups, medical credit, `settleYear` for the end of the tax year |
+| `year.ts` | Totals of the tax year, which pay is the last one, missing days |
+| `payslip.ts`, `payslipPdf.ts` | What is on a payslip, and the PDF (pdfkit) |
+| `payslips.ts` | The Cloud Functions `openPayslip` and `saveEarlierPay` |
 | `taxTables.ts` | The official figures per tax year, with their sources |
 | `wages.ts` | Hours to money: overtime, Sundays, public holidays |
 | `money.ts` | Whole cents, rounded once |
@@ -41,12 +44,22 @@ A payroll practitioner must check it before anybody is paid with it.
 
 Someone who starts or leaves inside a period gives `brokenPeriod` (calendar days). Without it, half a month of pay would be taxed as a low salary.
 
+## Payslips and the tax year
+
+- **Approval does three things in one transaction:** it freezes the run, writes `payslips/{runId}_{employeeId}`, and adds the run to `yearTotals/{taxYear}_{employeeId}`.
+- **A payslip is a copy**, not a link. It has what section 33 of the Basic Conditions of Employment Act asks for. The PDF is made from it each time and not stored.
+- **Time is counted in `YEAR_UNITS`**, a number that 12, 26, 27, 52 and 53 all divide, so that months and weeks add up exactly.
+- **`settleYear` runs by itself** in the last pay of the tax year (`isLastPay`) and in the last pay of someone with status `left`.
+- **It refuses to guess.** When more than 5 days between the start of the tax year (or of the job) and now have no pay (`gapDays`), or a part had a fixed percentage, the tax is worked out normally and the line has a warning.
+- **`yearBefore`** on a line is what the settlement was based on. If the totals changed since, approval stops.
+- **Tax is never paid back.** SARS lets an employer lower the tax of a later month in the same year, to R0 at the lowest. What is left is `tooMuchCents`, and SARS returns it.
+
 ## Rules that are easy to get wrong
 
 - The tax year follows the pay date or the end of the period, **whichever is earlier**.
 - Someone who turns 65 or 75 before the end of February gets the larger rebate from March.
 - A tax directive is a percentage of the pay **before** deductions. The 25% for people who work less than 22 hours a week is on the balance.
-- A month with much overtime is taxed as if every month were like that. `settleYear` corrects it in the last pay of the tax year, or when someone leaves.
+- A month with much overtime is taxed as if every month were like that. `settleYear` corrects it in the last pay.
 
 ## Every year
 
@@ -56,8 +69,8 @@ The figures are in code and not in the database, so that a change goes through t
 
 ## Not included yet
 
-- `settleYear` is tested but no pay run uses it yet. Needed for February 2027 and for people who leave
-- Totals of the tax year so far, and opening amounts for a business that starts in the middle of a year
+- EMP201 figures
+- Tshivenda letters such as ṱ on the PDF: they lose their mark, because the built-in fonts do not have them
 - Employment Tax Incentive (ETI), which can lower the PAYE a business pays over for young workers
 - Donations through payroll, and lump sums such as severance pay, which need a directive
 - IRP5 source codes, needed for the yearly EMP501
@@ -67,5 +80,6 @@ The figures are in code and not in the database, so that a change goes through t
 
 - [SARS: rates of tax for individuals](https://www.sars.gov.za/tax-rates/income-tax/rates-of-tax-for-individuals/)
 - [SARS: guide for employers, employees' tax 2027](https://www.sars.gov.za/guide-for-employers-in-respect-of-employees-tax-2027/)
+- [SARS: employer reconciliation guide](https://www.sars.gov.za/guide-to-the-employer-reconciliation-process/): no refunds by employers
 - [SARS: UIF](https://www.sars.gov.za/types-of-tax/unemployment-insurance-fund/) and [SDL](https://www.sars.gov.za/types-of-tax/skills-development-levy/)
 - [Unemployment Insurance Contributions Act, definition of remuneration](https://www.acts.co.za/unemployment-insurance-contributions-act-2002/1_definitions_1.php)

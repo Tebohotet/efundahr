@@ -3,8 +3,9 @@ import { birthDateFromSaId } from '../rules/identity';
 import { calculatePay, type PayFrequency, type PayInput, type PayResult } from './calculate';
 import { mulDiv, sum } from './money';
 import { HOUR_LABELS, hourRate, type PayDetails, type PeriodInput } from './payDetails';
-import { taxTableFor } from './taxTables';
+import { taxTableFor, type TaxTable } from './taxTables';
 import { hoursPay, type HourKind } from './wages';
+import { daysIn, gapDays, isLastPay, taxDateOf, unitsBetween, type YearDoc } from './year';
 
 export interface Period {
   frequency: PayFrequency;
@@ -13,9 +14,6 @@ export interface Period {
   payDate: string;
 }
 
-const DAY = 86_400_000;
-/** Calendar days from a to b, both included. */
-export const daysIn = (a: string, b: string): number => Math.round((Date.parse(b) - Date.parse(a)) / DAY) + 1;
 export const overlaps = (a: Period, b: Period): boolean => a.periodStart <= b.periodEnd && b.periodStart <= a.periodEnd;
 
 /** What is wrong with the dates of a pay run, or null. */
@@ -25,7 +23,7 @@ export function periodProblem(p: Period): string | null {
   if (days < min || days > max) return `The pay period must be ${words}. From ${p.periodStart} to ${p.periodEnd} is ${days} days.`;
   if (p.payDate < p.periodStart) return 'The pay date is before the pay period.';
   if (daysIn(p.periodEnd, p.payDate) > 32) return 'The pay date is more than a month after the pay period.';
-  const taxDate = p.payDate < p.periodEnd ? p.payDate : p.periodEnd;
+  const taxDate = taxDateOf(p);
   return taxTableFor(taxDate) ? null : `There are no tax rates for ${taxDate} in the system yet.`;
 }
 
@@ -68,7 +66,27 @@ export interface LineFigures {
   warnings: string[];
 }
 
-export function lineFigures(e: Person, pay: PayDetails, priv: PrivateFacts | undefined, input: PeriodInput, p: Period, sdlLiable: boolean): LineFigures {
+/** The tax of the year is settled in the last pay of the tax year, and in the last pay of someone who leaves. */
+const settles = (e: Person, pay: PayDetails, p: Period, t: TaxTable): boolean =>
+  pay.taxMethod === 'tables' && (isLastPay(p, t) || (e.status === 'left' && !!e.endDate && e.endDate <= p.periodEnd));
+
+/** What was paid before in this tax year. Undefined, with a warning, when it is not complete: a guess gives wrong tax. */
+function beforeSettling(e: Person, p: Period, t: TaxTable, year: YearDoc | undefined, broken: LineFigures['brokenPeriod'], warnings: string[]) {
+  const y = year?.total;
+  const units = y?.units ?? 0;
+  if (year?.otherTax) {
+    warnings.push('The tax of the year was not settled: part of the year had a fixed percentage.');
+    return undefined;
+  }
+  const days = gapDays(e, p, t, units + unitsBetween(p, broken));
+  if (days > 0) {
+    warnings.push(`The tax of the year was not settled: about ${days} days of this tax year are not in eFundaHR. Fill in "Earlier pay" for this person, then choose Refresh.`);
+    return undefined;
+  }
+  return { units, regularCents: y?.regularBalanceCents ?? 0, onceCents: y?.onceBalanceCents ?? 0, medicalCreditCents: y?.medicalCreditCents ?? 0, payeCents: y?.payeCents ?? 0 };
+}
+
+export function lineFigures(e: Person, pay: PayDetails, priv: PrivateFacts | undefined, input: PeriodInput, p: Period, sdlLiable: boolean, year?: YearDoc): LineFigures {
   const from = e.startDate && e.startDate > p.periodStart ? e.startDate : p.periodStart;
   const to = e.endDate && e.endDate < p.periodEnd ? e.endDate : p.periodEnd;
   const [days, ofDays] = [daysIn(from, to), daysIn(p.periodStart, p.periodEnd)];
@@ -91,6 +109,10 @@ export function lineFigures(e: Person, pay: PayDetails, priv: PrivateFacts | und
     ...Object.entries(input.extras).map(([kind, cents]) => ({ kind: kind as PayInput['earnings'][number]['kind'], cents: cents! })),
   ].filter((x, i) => i === 0 || x.cents > 0);
 
+  const warnings: string[] = [];
+  const table = taxTableFor(taxDateOf(p));
+  const yearSoFar = table && settles(e, pay, p, table) ? beforeSettling(e, p, table, year, brokenPeriod, warnings) : undefined;
+
   const birthDate = priv?.birthDate ?? (priv?.idType === 'sa_id' && priv.idNumber ? birthDateFromSaId(priv.idNumber, p.payDate) : null);
   const r = birthDate === null
     ? 'The ID number, or the date of birth of someone with a passport, is missing. The tax depends on the age.'
@@ -99,6 +121,7 @@ export function lineFigures(e: Person, pay: PayDetails, priv: PrivateFacts | und
       uifExempt: pay.uifExempt,
       tax: pay.taxMethod === 'directive' ? { method: 'directive', bps: pay.directiveBps ?? 0 } : { method: pay.taxMethod },
       ...(brokenPeriod ? { brokenPeriod } : {}),
+      ...(yearSoFar ? { yearSoFar } : {}),
       ...(pay.retirementEmployeeCents + pay.retirementEmployerCents ? { retirement: { employeeCents: pay.retirementEmployeeCents, employerCents: pay.retirementEmployerCents } } : {}),
       ...(pay.medicalPeople ? { medical: { people: pay.medicalPeople, employeeCents: pay.medicalEmployeeCents, employerCents: pay.medicalEmployerCents } } : {}),
       deductions: [
@@ -108,7 +131,6 @@ export function lineFigures(e: Person, pay: PayDetails, priv: PrivateFacts | und
     });
   const result = typeof r === 'string' ? null : r;
 
-  const warnings: string[] = [];
   if (pay.payType === 'hourly' && !hours.length) warnings.push('No hours filled in.');
   else if (result && result.grossCents === 0) warnings.push('No pay this period.');
   if (e.status === 'left') warnings.push('Last pay: add leave that must be paid out.');
@@ -116,6 +138,7 @@ export function lineFigures(e: Person, pay: PayDetails, priv: PrivateFacts | und
   if (brokenPeriod) warnings.push(`Worked ${days} of ${ofDays} days.`);
   if (e.bank?.status !== 'verified') warnings.push('Bank details are not checked.');
   if (!e.hasTaxNumber) warnings.push('No tax number.');
+  if (result?.settlement?.tooMuchCents) warnings.push('More tax was deducted this year than needed. SARS pays it back after the tax return.');
   return { rateCents, brokenPeriod, hours, result, problem: typeof r === 'string' ? r : null, warnings };
 }
 

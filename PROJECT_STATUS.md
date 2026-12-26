@@ -5,7 +5,7 @@ Working memory for whoever picks this up next, human or bot. Update it with ever
 ## Now
 
 Step 1 (foundation) passes all tests on Teboho's computer (2026-12-25). Still to do there: try every page, and set up
-the Firebase projects. Step 2: calculation, pay details, pay runs and approval are built (server, app, docs).
+the Firebase projects. Step 2: calculation, pay runs, payslips, tax year and bank files are built (server, app, docs).
 To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
 
 ## Next up
@@ -14,7 +14,10 @@ To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
 - [ ] Create `efundahr-dev` (`FIREBASE_SETUP_CHECKLIST.md`)
 - [x] Step 2a: payroll calculation
 - [x] Step 2b: pay details per person, pay runs, approval
-- [ ] Step 2c: payslips (PDF), totals of the tax year, settling the year, bank CSV, EMP201
+- [x] Step 2c: payslips (PDF), totals of the tax year, settling the year
+- [x] Step 2d: bank files for all banks
+- [ ] Test a bank file with one small payment in each bank that is used
+- [ ] Step 2e: EMP201, before the first real pay run; later IRP5 and EMP501
 - [ ] Step 3: payment requests, starting with Ilapha refunds
 - [ ] Step 4: job applications, offers, contracts (needs a decision on `efunda_sign`)
 - [ ] Step 5: connect eFundaSA, CatholicSA and Ilapha to the API
@@ -42,9 +45,16 @@ To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
 - **D15. An approver may approve a run with their own pay in it**, because in a small business everybody is in it. The
   log says `ownPayIncluded`.
 
+- **D16. Tax is never paid back by the business.** SARS forbids it. The last pay can go down to R0 tax, the rest comes
+  from SARS. The specification of `settleYear` in step 2a was wrong about this.
+- **D17. A payslip is a copy made at approval**; the PDF is made from it when someone opens it.
+- **D18. Bank layouts are data, with an own column order for every other bank.** Only FNB and Standard Bank publish
+  theirs. Nobody can be in two files of one run.
+- **D19. The bank file has full account numbers, and payroll may download it.** That is the exception to D8. It is logged.
+
 ## Waiting on
 
 - Lawyer: how long to keep records, the operator agreement, worker types for drivers and clergy
 - A payroll practitioner to check the step 2 calculations
-- Which bank each business pays from, for the bank file
+- Which bank CatholicSA, eFundaSA and Ilapha pay from (each sets it under Company), and a test there
 - Whether each business pays more than R500 000 in wages a year (SDL)

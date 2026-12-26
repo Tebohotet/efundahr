@@ -17,11 +17,15 @@ The app calls these with `HrApi.call(name, data)`. All of them check the role fi
 | `saveBank` | Admin, own | Status goes back to waiting |
 | `openBank` | Admin | Full details and a `version` |
 | `decideBank` | Admin, not the one who saved | Needs the `version` that was looked at |
+| `savePayingAccount` | Admin | The account the business pays from, and the [bank file layout](/overview/bank-files) |
 | `savePayDetails` | Admin | Salary or rate, tax, fixed deductions |
 | `createPayRun`, `refreshPayRun`, `cancelPayRun` | Admin, payroll | Draft only, except for making a new one |
 | `savePayRunLine` | Admin, payroll | Hours, extra pay, deductions, or leave someone out |
 | `submitPayRun` | Admin, payroll | To the approver. Answers `{status, changed}` |
-| `decidePayRun` | Admin, approver, not who prepared it | Approved, or back to draft with a reason |
+| `decidePayRun` | Admin, approver, not who prepared it | Approved (makes the payslips), or back to draft with a reason |
+| `makeBankFile` | Admin, payroll | The file with payments. Answers `{name, type, data, count, totalCents, date, waiting, sameAccount}` |
+| `openPayslip` | Admin, payroll, own | The PDF. Logged when it is not your own |
+| `saveEarlierPay` | Admin | Pay of this tax year from before eFundaHR |
 | `createApiKey`, `revokeApiKey` | Admin | Keys for other apps |
 | `api` | API key | The [HTTP API](/api/overview) |
 

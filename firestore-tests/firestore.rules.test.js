@@ -36,8 +36,12 @@ beforeEach(async () => {
       await setDoc(doc(db, `tenants/${T}/bankAccounts/${e}`), { account: 'secret' });
       await setDoc(doc(db, `tenants/${T}/payDetails/${e}`), { amountCents: 1 });
       await setDoc(doc(db, `tenants/${T}/payRuns/r1/lines/${e}`), { name: e });
+      await setDoc(doc(db, `tenants/${T}/payslips/r1_${e}`), { employeeId: e, netCents: 1 });
+      await setDoc(doc(db, `tenants/${T}/yearTotals/2026-2027_${e}`), { employeeId: e });
     }
     await setDoc(doc(db, `tenants/${T}/payRuns/r1`), { status: 'draft' });
+    await setDoc(doc(db, `tenants/${T}/payRuns/r1/bankFiles/1`), { count: 1 });
+    await setDoc(doc(db, `tenants/${T}/system/payingAccount`), { account: 'secret' });
     await setDoc(doc(db, `tenants/${T}/auditLog/a1`), { action: 'x', actorUid: 'hr' });
     await setDoc(doc(db, `tenants/${T}/apiKeys/k1`), { name: 'Ilapha' });
     await setDoc(doc(db, 'apiKeyHashes/k1'), { hash: 'secret' });
@@ -69,6 +73,26 @@ test('salaries and pay runs: only for the roles that work with them, and nobody 
   }
   for (const u of ['viewer', 'limpho', 'gone', 'outsider']) for (const p of [run, line]) await assertFails(getDoc(doc(as(u), p)));
   for (const p of [salary, run, line]) await assertFails(updateDoc(doc(as('hr'), p), { status: 'approved' }));
+});
+
+test('payslips and year totals: your own, or as payroll; nobody writes', async () => {
+  for (const c of ['payslips', 'yearTotals']) {
+    const of = (u, e) => getDocs(query(collection(as(u), `tenants/${T}/${c}`), where('employeeId', '==', e)));
+    for (const u of ['hr', 'pay', 'limpho']) await assertSucceeds(of(u, 'e1'));
+    await assertFails(of('limpho', 'e2'));
+    await assertFails(getDocs(collection(as('limpho'), `tenants/${T}/${c}`)));
+    for (const u of ['approver', 'viewer', 'gone', 'outsider']) await assertFails(of(u, 'e1'));
+  }
+  await assertFails(updateDoc(doc(as('hr'), `tenants/${T}/payslips/r1_e1`), { netCents: 2 }));
+  await assertFails(updateDoc(doc(as('hr'), `tenants/${T}/yearTotals/2026-2027_e1`), { settledIn: null }));
+});
+
+test('bank files show no account, and the paying account is for the server only', async () => {
+  const files = (u) => getDocs(collection(as(u), `tenants/${T}/payRuns/r1/bankFiles`));
+  for (const u of ['hr', 'pay', 'approver']) await assertSucceeds(files(u));
+  for (const u of ['viewer', 'limpho', 'outsider']) await assertFails(files(u));
+  for (const u of ['hr', 'pay']) await assertFails(getDoc(doc(as(u), `tenants/${T}/system/payingAccount`)));
+  await assertFails(setDoc(doc(as('pay'), `tenants/${T}/payRuns/r1/bankFiles/2`), { count: 0 }));
 });
 
 test('nobody reads ID numbers, bank details or key hashes directly', async () => {

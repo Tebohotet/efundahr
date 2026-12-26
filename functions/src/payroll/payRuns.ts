@@ -12,6 +12,9 @@ import { changeProblem, type StatusOf } from '../status/statuses';
 import { PERIODS_PER_YEAR, type PayFrequency } from './calculate';
 import { belongs, lineFigures, overlaps, periodProblem, totalsOf, type LineFigures, type Period, type Person } from './line';
 import { NO_INPUT, payDetailsFrom, periodInputFrom, type PayDetails, type PeriodInput } from './payDetails';
+import { payslipFrom, payslipId, type Employer } from './payslip';
+import { taxTableFor } from './taxTables';
+import { addSums, NOTHING, sumsOf, taxDateOf, withTotal, yearId, type YearDoc } from './year';
 
 type Params = Record<string, unknown>;
 
@@ -42,7 +45,7 @@ export const savePayDetails = onCall(async (req) => {
   return { ok: true };
 });
 
-interface RunDoc extends Period {
+export interface RunDoc extends Period {
   number: string;
   status: StatusOf<'payRun'>;
   /** Everybody who worked on the figures. None of them may approve. */
@@ -51,23 +54,30 @@ interface RunDoc extends Period {
   version: number;
   sdlLiable: boolean;
 }
-interface LineDoc extends LineFigures {
+export interface LineDoc extends LineFigures {
   name: string;
   employeeNumber: string;
   occupation: string | null;
   included: boolean;
   input: PeriodInput;
   payType: PayDetails['payType'];
+  /** The tax that was deducted before, as it was when the figures were made. Approval checks that it is still so. */
+  yearBefore: { units: number; payeCents: number };
 }
 
-const runs = (tenantId: string) => db.collection(`tenants/${tenantId}/payRuns`);
+export const runs = (tenantId: string) => db.collection(`tenants/${tenantId}/payRuns`);
 
-function lineDoc(e: Person, pay: PayDetails, priv: FirebaseFirestore.DocumentData | undefined, old: Pick<LineDoc, 'input' | 'included'> | undefined, run: Period, sdlLiable: boolean): LineDoc {
+const before = (y: YearDoc | undefined) => ({ units: y?.total.units ?? 0, payeCents: y?.total.payeCents ?? 0 });
+/** periodProblem checked that there is a table for this date. */
+const taxYearOf = (run: Period): string => taxTableFor(taxDateOf(run))!.version;
+
+function lineDoc(e: Person, pay: PayDetails, priv: FirebaseFirestore.DocumentData | undefined, old: Pick<LineDoc, 'input' | 'included'> | undefined, run: Period, sdlLiable: boolean, year: YearDoc | undefined): LineDoc {
   const input = old?.input ?? NO_INPUT;
   return {
     name: `${e.firstName} ${e.lastName}`, employeeNumber: e.employeeNumber, occupation: e.occupation ?? null,
     included: old?.included ?? true, input, payType: pay.payType,
-    ...lineFigures(e, pay, priv, input, run, sdlLiable),
+    yearBefore: before(year),
+    ...lineFigures(e, pay, priv, input, run, sdlLiable, year),
   };
 }
 
@@ -79,6 +89,7 @@ async function buildLines(tx: Transaction, tenantId: string, run: Period, runId:
   const people = await all('employees');
   const pay = await all('payDetails');
   const priv = await all('employeePrivate');
+  const years = new Map((await tx.get(db.collection(`tenants/${tenantId}/yearTotals`).where('taxYear', '==', taxYearOf(run)))).docs.map((d) => [d.data().employeeId as string, d.data() as YearDoc]));
   const old = runId ? await all(`payRuns/${runId}/lines`) : new Map<string, FirebaseFirestore.DocumentData>();
   const lines = new Map<string, LineDoc>();
   const missing: { employeeId: string; name: string; reason: string }[] = [];
@@ -86,7 +97,7 @@ async function buildLines(tx: Transaction, tenantId: string, run: Period, runId:
     const e = data as Person;
     const details = pay.get(employeeId) as PayDetails | undefined;
     const answer = belongs(e, details, run);
-    if (answer === 'yes') lines.set(employeeId, lineDoc(e, details!, priv.get(employeeId), old.get(employeeId) as LineDoc | undefined, run, tenant.sdlLiable));
+    if (answer === 'yes') lines.set(employeeId, lineDoc(e, details!, priv.get(employeeId), old.get(employeeId) as LineDoc | undefined, run, tenant.sdlLiable, years.get(employeeId)));
     else if (answer !== 'no') missing.push({ employeeId, name: `${e.firstName} ${e.lastName}`, reason: answer.missing });
   }
   return { lines, missing, old, sdlLiable: tenant.sdlLiable as boolean };
@@ -158,9 +169,10 @@ export const savePayRunLine = onCall(async (req) => {
     const old = lines.find((d) => d.id === employeeId)?.data() as LineDoc | undefined;
     const doc = async (path: string) => (await tx.get(db.doc(`tenants/${tenantId}/${path}/${employeeId}`))).data();
     const [e, pay, priv] = [await doc('employees'), await doc('payDetails'), await doc('employeePrivate')];
+    const year = (await tx.get(db.doc(`tenants/${tenantId}/yearTotals/${yearId(taxYearOf(run), employeeId)}`))).data() as YearDoc | undefined;
     if (!old || !e || !pay) throw new HttpsError('not-found', 'This person is not in the pay run.');
     if (belongs(e as Person, pay as PayDetails, run) !== 'yes') throw new HttpsError('failed-precondition', 'The record of this person changed. Choose Refresh first.');
-    const line = lineDoc(e as Person, pay as PayDetails, priv, { input: input ?? old.input, included: input ? old.included : included }, run, run.sdlLiable);
+    const line = lineDoc(e as Person, pay as PayDetails, priv, { input: input ?? old.input, included: input ? old.included : included }, run, run.sdlLiable, year);
     tx.set(ref.collection('lines').doc(employeeId), line);
     tx.update(ref, { ...touched(run, by), totals: totalsOf(lines.map((d) => (d.id === employeeId ? line : (d.data() as LineDoc)))) });
     auditIn(tx, tenantId, { action: 'payrun.line', actorUid: by, targetId: employeeId, details: { number: run.number, included: line.included } });
@@ -203,6 +215,30 @@ export const submitPayRun = onCall(async (req) => {
   });
 });
 
+/** Part of the approval: adds the run to everybody's totals of the tax year and makes the payslips. */
+async function writePayslips(tx: Transaction, tenantId: string, runId: string, run: RunDoc, employer: Employer): Promise<void> {
+  if (!employer.address) throw new HttpsError('failed-precondition', 'First fill in the address under Company. A payslip must show it.');
+  const taxYear = taxYearOf(run);
+  const lines = (await tx.get(runs(tenantId).doc(runId).collection('lines'))).docs.map((d) => ({ employeeId: d.id, line: d.data() as LineDoc }));
+  const years = new Map((await tx.get(db.collection(`tenants/${tenantId}/yearTotals`).where('taxYear', '==', taxYear))).docs.map((d) => [d.data().employeeId as string, d.data() as YearDoc]));
+  for (const { employeeId, line } of lines) {
+    const r = line.result;
+    if (!line.included || !r) continue;
+    const y = years.get(employeeId);
+    const now = before(y);
+    if (r.settlement && (now.units !== line.yearBefore.units || now.payeCents !== line.yearBefore.payeCents)) {
+      throw new HttpsError('aborted', `The totals of the year changed for ${line.name}. Send the run back, so that it can be refreshed.`);
+    }
+    const year = withTotal({
+      taxYear, employeeId, name: line.name, employeeNumber: line.employeeNumber,
+      runs: addSums(y?.runs ?? NOTHING, sumsOf(r)), opening: y?.opening ?? null,
+      otherTax: (y?.otherTax ?? false) || r.taxMethod !== 'tables', settledIn: r.settlement ? run.number : y?.settledIn ?? null,
+    });
+    tx.set(db.doc(`tenants/${tenantId}/yearTotals/${yearId(taxYear, employeeId)}`), { ...year, updatedAt: FieldValue.serverTimestamp() });
+    tx.create(db.doc(`tenants/${tenantId}/payslips/${payslipId(runId, employeeId)}`), { ...payslipFrom(employeeId, runId, run, line, employer, year), createdAt: FieldValue.serverTimestamp() });
+  }
+}
+
 /** Approves, or sends back with a reason. Never by someone who worked on the figures. */
 export const decidePayRun = onCall(async (req) => {
   const { by, p, tenantId, member } = await start(req, ['admin', 'approver']);
@@ -220,13 +256,12 @@ export const decidePayRun = onCall(async (req) => {
     if (run.version !== p.version || run.version !== seen?.version) throw new HttpsError('aborted', 'The pay run changed meanwhile. Look at it again.');
     const t = (await tx.get(db.doc(`tenants/${tenantId}`))).data()!;
     const own = member.employeeId ? (await tx.get(ref.collection('lines').doc(member.employeeId))).data() : undefined;
+    // As it is today: a payslip must not change when the business moves.
+    const employer: Employer = { name: t.legalName ?? t.name, address: t.address ?? null, payeRef: t.payeRef ?? null, uifRef: t.uifRef ?? null, sdlRef: t.sdlRef ?? null };
+    if (to === 'approved') await writePayslips(tx, tenantId, runId, run, employer);
     tx.update(ref, {
       status: to, note, version: run.version + 1, updatedAt: FieldValue.serverTimestamp(),
-      ...(to === 'approved' ? {
-        approvedBy: by, approvedAt: FieldValue.serverTimestamp(),
-        // As it is today: a payslip must not change when the business moves.
-        employer: { name: t.legalName ?? t.name, address: t.address ?? null, payeRef: t.payeRef ?? null, uifRef: t.uifRef ?? null, sdlRef: t.sdlRef ?? null },
-      } : {}),
+      ...(to === 'approved' ? { approvedBy: by, approvedAt: FieldValue.serverTimestamp(), employer } : {}),
     });
     auditIn(tx, tenantId, {
       action: 'payrun.decide', actorUid: by, targetId: runId,

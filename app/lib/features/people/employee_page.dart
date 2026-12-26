@@ -5,6 +5,7 @@ import '../../data/repository.dart';
 import '../../models/models.dart';
 import '../../models/status_book.dart';
 import '../../widgets/common.dart';
+import '../payroll/payslips.dart';
 import 'bank_section.dart';
 import 'employees_page.dart';
 import 'papers_section.dart';
@@ -105,6 +106,10 @@ class EmployeeView extends StatelessWidget {
               BankSection(me: me, employee: e),
               if (!own || me.isAdmin) ...[const SizedBox(height: 28), PrivateSection(me: me, employee: e)],
               if (me.isAdmin || me.has(Roles.payroll)) ...[const SizedBox(height: 28), PaySection(me: me, employeeId: employeeId)],
+              if (own || me.isAdmin || me.has(Roles.payroll)) ...[
+                const SizedBox(height: 28),
+                PayslipsSection(me: me, employeeId: employeeId, numeral: me.isAdmin || me.has(Roles.payroll) ? 'VI' : 'IV'),
+              ],
             ]),
           );
         },

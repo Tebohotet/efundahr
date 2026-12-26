@@ -1,8 +1,8 @@
 [
   {
-    "title": "Payslips, bank file and EMP201",
+    "title": "EMP201 and EMP501",
     "status": "next",
-    "summary": "PDF payslips that employees open in the app, totals of the tax year, a bank file and the EMP201 figures."
+    "summary": "The monthly figures for SARS, then the yearly IRP5 codes and the EMP501."
   },
   {
     "title": "Payment requests: refunds and suppliers",
@@ -13,6 +13,13 @@
     "title": "Job applications, offers and contracts",
     "status": "next",
     "summary": "From vacancy to signed contract, then straight into onboarding."
+  },
+  {
+    "date": "2026-12-25",
+    "title": "Payslips, tax year and bank files",
+    "status": "testing",
+    "summary": "Payslips that employees open in the app and save as a PDF, totals of the tax year, tax settled in February or when someone leaves, and a file with payments for FNB, Standard Bank, Absa, Capitec or any other bank.",
+    "nextSteps": "Load a file with one small payment into each bank."
   },
   {
     "date": "2026-12-25",

@@ -1,12 +1,10 @@
 import 'package:efunda_style/efunda_style.dart';
 import 'package:flutter/material.dart';
 
+import '../../models/banks.dart';
 import '../../models/models.dart';
 import '../../models/status_book.dart';
 import '../../widgets/common.dart';
-
-/// Same list as SA_BANKS in functions/src/rules/bank.ts.
-const _banks = ['Absa', 'African Bank', 'Bidvest Bank', 'Capitec', 'Discovery Bank', 'FNB', 'Investec', 'Nedbank', 'Old Mutual', 'Standard Bank', 'TymeBank'];
 
 /// Bank details. The person who saves them cannot be the one who approves them.
 class BankSection extends StatelessWidget {
@@ -23,10 +21,10 @@ class BankSection extends StatelessWidget {
           intro: 'After saving, a second person compares them with the bank letter. Until then nobody can be paid into this account.',
           fields: [
             const FieldSpec('holder', 'Account holder', required: true),
-            FieldSpec('bank', 'Bank', required: true, options: {for (final b in _banks) b: b}),
+            FieldSpec('bank', 'Bank', required: true, options: {for (final b in saBanks) b: b}),
             const FieldSpec('branchCode', 'Branch code', required: true, hint: '6 digits'),
             const FieldSpec('account', 'Account number', required: true),
-            const FieldSpec('type', 'Account type', required: true, options: {'cheque': 'Cheque or current', 'savings': 'Savings'}),
+            const FieldSpec('type', 'Account type', required: true, options: accountTypes),
           ],
           function: 'saveBank',
           data: _ids,
@@ -48,7 +46,7 @@ class BankSection extends StatelessWidget {
             'Bank': '${b['bank']}',
             'Branch code': '${b['branchCode']}',
             'Account number': '${b['account']}',
-            'Account type': b['type'] == 'savings' ? 'Savings' : 'Cheque or current',
+            'Account type': accountTypes[b['type']] ?? '',
           }),
         ),
         actions: [

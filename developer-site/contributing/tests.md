@@ -4,9 +4,9 @@ Every part has its own tests. GitHub runs all of them before a deploy.
 
 | What | Where | Needs | Tests |
 | --- | --- | --- | --- |
-| Server functions and rules | `functions` | Node | 49 |
-| Security rules (Firestore, Storage) | `firestore-tests` | Node and Java | 12 |
-| App | `app` | Flutter | 5 |
+| Server functions and rules | `functions` | Node | 69 |
+| Security rules (Firestore, Storage) | `firestore-tests` | Node and Java | 14 |
+| App | `app` | Flutter | 6 |
 | Look of the app | `packages/efunda_style` | Flutter | 4 |
 | Documentation sites | `docs-site`, `developer-site` | Node | 1 check, then the build |
 
@@ -44,9 +44,12 @@ They call the real functions with a small database in memory (`src/testing/fakeD
 - **PAYE:** 69 rows of the SARS monthly, fortnightly and weekly tables, each for three age groups. SARS prints whole rands, so up to 52 cents difference is rounding.
 - **Starting or leaving inside a period:** the worked examples in the SARS guide.
 - **UIF, SDL, retirement, medical credit:** ceilings, limits, and who does not pay.
-- **Bonus and the end of the tax year:** a bonus is taxed once, and too much tax in a busy month is paid back.
+- **Bonus and the end of the tax year:** a bonus is taxed once, and the year is right in the end.
 - **Pay runs:** who is in them, days worked, problems that stop a run, one run per period.
 - **Approval:** nobody who worked on a run approves it, an older version is refused, and nothing changes after approval.
+- **Payslips:** made at approval with everything the law asks for, never changed afterwards, and opened only by the person or payroll.
+- **Tax year:** only approved runs count. February and the last pay settle the tax. With missing months it is not settled, and the reason is shown. The tax never goes below R0.
+- **Bank files:** the layout per bank, a published FNB example, leading zeros, no formulas in names, nobody in two files, only checked accounts.
 - **Wrong input:** explained, never guessed. A tax year without rates is refused.
 
 ### Security rules
@@ -55,6 +58,7 @@ They try to go around the app and talk to the database directly.
 
 - Each role reads only what it should. Nobody reads ID numbers, bank details or key hashes.
 - Salaries are for administrators and payroll, pay runs also for the approver.
+- An employee reads only their own payslips and year totals.
 - Nobody changes anything directly, administrators included. The activity log cannot be changed or deleted.
 - Papers can be added, but not read, replaced or deleted.
 
@@ -63,6 +67,7 @@ They try to go around the app and talk to the database directly.
 ### App and look
 
 - Money is shown and typed back correctly, and a pay run line shows net pay, warnings and cost.
+- A payslip fits on a narrow phone and explains the settled tax.
 - Statuses load from the generated file, and an unknown one does not crash the app.
 - A form asks for required fields before it calls the server.
 - The app name is in the middle of the header, the menu is spread evenly over the full width, and nothing overflows on a narrow phone.
@@ -77,5 +82,6 @@ On 25 December 2026 the test "nobody reads, replaces or deletes a paper from the
 
 ## Not tested automatically
 
+- Loading a bank file into a real bank: see [Bank files](/overview/bank-files)
 - Real emails, Google sign-in and the deployed project
 - How pages look; try them with the checklist in `PROGRESS.md`

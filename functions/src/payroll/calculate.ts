@@ -1,7 +1,7 @@
 // One person, one pay period: from earnings to net pay. Pure: no database, no clock, so every result can be repeated.
 // Like the other rules, a returned text means "this is what is wrong".
 import { isMoney, mulDiv, percentOf, sum } from './money';
-import { ageGroup, medicalCredit, taxOn } from './tax';
+import { ageGroup, medicalCredit, settleYear, taxOn, unitsOf, YEAR_UNITS } from './tax';
 import { taxTableFor } from './taxTables';
 
 interface EarningDef {
@@ -59,6 +59,8 @@ export interface PayInput {
   earnings: { kind: EarningKind; cents: number; label?: string }[];
   retirement?: { employeeCents: number; employerCents: number };
   medical?: { people: number; employeeCents: number; employerCents: number };
+  /** Only in the last pay of the tax year or of someone who leaves: what came before, so that the tax can be settled. */
+  yearSoFar?: { units: number; regularCents: number; onceCents: number; medicalCreditCents: number; payeCents: number };
   /** After tax: a loan, a uniform. Needs the written consent of the employee. */
   deductions?: { label: string; cents: number }[];
 }
@@ -70,6 +72,7 @@ export interface Line {
 
 export interface PayResult {
   taxTable: string;
+  taxMethod: PayInput['tax']['method'];
   earnings: (Line & { kind: EarningKind })[];
   /** Pay in money, before anything is taken off. Costs paid back are not in it. */
   grossCents: number;
@@ -82,6 +85,10 @@ export interface PayResult {
   payeCents: number;
   uif: { employeeCents: number; employerCents: number };
   sdlCents: number;
+  /** What the business pays on top, for the payslip. */
+  employerPays: Line[];
+  /** Set when this pay settled the tax of the year. `tooMuchCents` can only come back from SARS. */
+  settlement: { yearTaxCents: number; beforeCents: number; tooMuchCents: number } | null;
   /** Gross, costs paid back, benefits and everything the employer adds. */
   costToCompanyCents: number;
   /** How the tax was found, to explain a payslip and to settle the year. */
@@ -94,6 +101,8 @@ export interface PayResult {
     medicalCreditCents: number;
     uifBaseCents: number;
     sdlBaseCents: number;
+    /** The part of the tax year this pay is for, see YEAR_UNITS. */
+    units: number;
   };
 }
 
@@ -148,14 +157,24 @@ export function calculatePay(p: PayInput): PayResult | string {
   const onceBalanceCents = onceTaxable - (retirementDeductibleCents - fromRegular);
   const balance = regularBalanceCents + onceBalanceCents;
 
-  const byTable = taxOn(regularBalanceCents, onceBalanceCents, { part: days.days, whole: periods * days.ofDays }, age, t);
+  const partOfYear = { part: days.days, whole: periods * days.ofDays };
+  const units = unitsOf(partOfYear);
+  const byTable = taxOn(regularBalanceCents, onceBalanceCents, partOfYear, age, t);
   const medicalCreditCents = p.tax.method === 'tables'
     ? medicalCredit({ people: medical.people, contributionCents: medical.employeeCents + medical.employerCents }, periods, age, t)
     : 0;
+  const y = p.tax.method === 'tables' ? p.yearSoFar : undefined;
+  // A year can have 53 pay weeks, but not more than a year of tax.
+  const settled = y && settleYear({
+    birthDate: p.birthDate, payeDeductedCents: y.payeCents,
+    regularCents: y.regularCents + regularBalanceCents, onceCents: y.onceCents + onceBalanceCents,
+    medicalCreditCents: y.medicalCreditCents + medicalCreditCents, worked: { part: Math.min(YEAR_UNITS, y.units + units), whole: YEAR_UNITS },
+  }, t);
   // A directive percentage is on the pay before deductions, the 25% is on the balance (SARS employer guide).
-  const payeCents = p.tax.method === 'tables' ? Math.max(0, byTable.regularTax + byTable.onceTax - medicalCreditCents)
-    : p.tax.method === 'directive' ? percentOf(taxableCents, p.tax.bps)
-      : percentOf(balance, t.nonStandardBps);
+  const payeCents = settled ? Math.max(0, settled.differenceCents)
+    : p.tax.method === 'tables' ? Math.max(0, byTable.regularTax + byTable.onceTax - medicalCreditCents)
+      : p.tax.method === 'directive' ? percentOf(taxableCents, p.tax.bps)
+        : percentOf(balance, t.nonStandardBps);
 
   const uifBaseCents = p.uifExempt ? 0
     : Math.min(total((d, c) => (d.noUif ? 0 : taxed(d, c))) + employerBenefits, mulDiv(t.uif.monthlyCeiling, 12, periods));
@@ -177,16 +196,23 @@ export function calculatePay(p: PayInput): PayResult | string {
   if (deductionsCents > grossCents) return 'The deductions are more than the pay.';
 
   return {
-    taxTable: t.version,
+    taxTable: t.version, taxMethod: p.tax.method,
     earnings, grossCents, deductions, deductionsCents, costsPaidBackCents,
     netCents: grossCents - deductionsCents + costsPaidBackCents,
     payeCents,
     uif: { employeeCents: uifCents, employerCents: uifCents },
     sdlCents,
+    employerPays: [
+      { label: 'UIF', cents: uifCents },
+      { label: 'Skills levy (SDL)', cents: sdlCents },
+      { label: 'Retirement fund', cents: retirement.employerCents },
+      { label: 'Medical scheme', cents: medical.employerCents },
+    ].filter((x) => x.cents > 0),
+    settlement: y && settled ? { yearTaxCents: settled.taxCents, beforeCents: y.payeCents, tooMuchCents: Math.max(0, -settled.differenceCents) } : null,
     costToCompanyCents: grossCents + costsPaidBackCents + benefitsCents + employerBenefits + uifCents + sdlCents,
     working: {
       taxableCents, retirementDeductibleCents, regularBalanceCents, onceBalanceCents,
-      yearlyCents: byTable.yearlyCents, medicalCreditCents, uifBaseCents, sdlBaseCents,
+      yearlyCents: byTable.yearlyCents, medicalCreditCents, uifBaseCents, sdlBaseCents, units,
     },
   };
 }

@@ -8,7 +8,7 @@ Let a payroll practitioner check your first pay run before you pay anybody with 
 
 ## Before the first one
 
-- Under **Company**, answer **Pays the skills levy (SDL)**.
+- Under **Company**, fill in the legal name and the address, and answer **Pays the skills levy (SDL)**.
 - Make sure people are **Active** and have [pay details](/payroll/pay-details).
 
 ## Prepare it
@@ -36,9 +36,11 @@ An approver or administrator opens the run, checks the people and the totals, an
 
 Whoever worked on the run cannot approve it. In a business where nobody else can, you may confirm it yourself, and the activity log shows that.
 
+Approval also makes the [payslips](/payroll/payslips), and then you can download the [bank file](/payroll/bank-file).
+
 After approval nothing can change. Correct a mistake in the next pay run.
 
 ## Not possible yet
 
-- Payslips, a bank file and the EMP201 figures
-- Settling the tax at the end of the tax year (February) or when someone leaves
+- The EMP201 figures for SARS. The totals of each pay run show PAYE, UIF and SDL
+- IRP5 certificates and the EMP501

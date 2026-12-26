@@ -2,6 +2,7 @@ import 'package:efunda_style/efunda_style.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/repository.dart';
+import '../../models/banks.dart';
 import '../../models/models.dart';
 import '../../models/status_book.dart';
 import '../../widgets/common.dart';
@@ -44,7 +45,57 @@ class CompanyPage extends StatelessWidget {
                   Align(alignment: Alignment.centerLeft, child: StatusPill('tenant', t.status)),
                   const SizedBox(height: 12),
                   Facts({for (final f in _fields) f.label: f.key != 'sdl' ? t.field(f.key) : t.sdlLiable == null ? '' : t.sdlLiable! ? 'Yes' : 'No'}),
+                  const SizedBox(height: 28),
+                  _PayingAccount(tenant: t),
                 ]),
               ),
       );
+}
+
+/// The account the business pays from, and the file its bank reads.
+class _PayingAccount extends StatelessWidget {
+  const _PayingAccount({required this.tenant});
+  final Tenant tenant;
+
+  static const _own = 'Only for "Another bank". Your bank shows the order on its import screen.';
+  static final _fields = [
+    const FieldSpec('holder', 'Account holder', required: true),
+    FieldSpec('bank', 'Bank', required: true, options: {for (final b in saBanks) b: b}),
+    const FieldSpec('branchCode', 'Branch code', required: true, hint: '6 digits'),
+    const FieldSpec('account', 'Account number', required: true),
+    const FieldSpec('type', 'Account type', required: true, options: accountTypes),
+    const FieldSpec('layout', 'Bank file for', required: true, options: bankLayouts),
+    for (var i = 1; i <= 9; i++) FieldSpec('col$i', 'Column $i', options: bankColumns, hint: i == 1 ? _own : null),
+    const FieldSpec('fileType', 'Kind of file', options: {'csv': 'CSV', 'xlsx': 'Excel'}),
+    const FieldSpec('headings', 'First row has headings', options: {'no': 'No', 'yes': 'Yes'}),
+    const FieldSpec('separator', 'Between the columns', options: {'comma': 'Comma', 'semicolon': 'Semicolon'}),
+    const FieldSpec('dateFormat', 'Dates look like', options: bankDateFormats),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final a = tenant.payingAccount;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      SectionLabel(
+        numeral: 'II',
+        title: 'Account you pay from',
+        trailing: TextButton.icon(
+          icon: const Icon(Icons.edit_outlined, size: 18),
+          label: Text(a.isEmpty ? 'Add' : 'Change'),
+          onPressed: () => FormDialog.show(
+            context,
+            FormDialog(
+              title: 'Account you pay from',
+              intro: 'For the file with payments that you load into your bank. eFundaHR never sends money.',
+              fields: _fields,
+              function: 'savePayingAccount',
+              data: {'tenantId': tenant.id},
+              initial: {'holder': tenant.field('legalName'), 'bank': a['bank'], 'layout': a['layout'], 'type': 'cheque'},
+            ),
+          ),
+        ),
+      ),
+      if (a.isEmpty) const Text('Not filled in yet. A bank file needs it.') else Facts({'Bank': '${a['bank']} ****${a['last4']}', 'Bank file for': bankLayouts[a['layout']] ?? ''}),
+    ]);
+  }
 }

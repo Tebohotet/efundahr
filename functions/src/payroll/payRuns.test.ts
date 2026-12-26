@@ -5,9 +5,10 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import * as f from '../index';
 import { call, list, read, reset, seed, useFakes } from '../testing/fakeDb';
-import { belongs, daysIn, periodProblem, type Period, type Person } from './line';
+import { belongs, periodProblem, type Period, type Person } from './line';
 import { moneyFrom } from './money';
 import { hourRate, payDetailsFrom, periodInputFrom, type PayDetails } from './payDetails';
+import { daysIn } from './year';
 
 const T = 't1';
 const code = (c: string) => (e: { code?: string }) => e.code === c;

@@ -174,7 +174,7 @@ test('fixed percentages: 25% on the balance, a directive on the pay before deduc
   assert.equal(pay({ tax: { method: 'directive', bps: 1850 }, retirement }).payeCents, 3_700_00);
 });
 
-test('end of the tax year: too much tax on a busy month is paid back', () => {
+test('end of the tax year: too much tax on a busy month comes off the last pay', () => {
   const normal = pay();
   const busy = pay({ earnings: [...basic(20_000), { kind: 'overtime', cents: 12_000_00 }] });
   const months = [...Array<PayResult>(11).fill(normal), busy];

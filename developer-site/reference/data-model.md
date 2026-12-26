@@ -9,6 +9,7 @@ All times are server times. "Server only" means the rules refuse every read and 
 | `name`, `legalName`, `address` | Legal name and address are for payslips |
 | `regNo`, `payeRef`, `uifRef`, `sdlRef` | Or null |
 | `sdlLiable` | `true` or `false`; missing until answered, and then no pay run can start |
+| `payingAccount` | `{bank, last4, layout}`. The full number is server only |
 | `status`, `statusReason` | Group `tenant` |
 
 ### `members/{uid}`
@@ -46,7 +47,17 @@ Read by administrators, payroll and approvers.
 | `preparedBy`, `version` | See [Payroll](/overview/payroll) |
 | `employer` | Set at approval: legal name, address and references of that day |
 
-`lines/{employeeId}`: `name`, `employeeNumber`, `occupation`, `included`, `input`, `hours`, `rateCents`, `result`, `problem`, `warnings`.
+`lines/{employeeId}`: `name`, `employeeNumber`, `occupation`, `included`, `input`, `hours`, `rateCents`, `yearBefore`, `result`, `problem`, `warnings`.
+
+`bankFiles/{n}`: `people` (employee ids), `count`, `totalCents`, `layout`, `createdBy`. No account numbers.
+
+### `payslips/{runId}_{employeeId}`
+
+Read by the employee, administrators and payroll. Written once, at approval. The fields are in `functions/src/payroll/payslip.ts`.
+
+### `yearTotals/{taxYear}_{employeeId}`
+
+Read by the same people. `runs` (approved pay runs), `opening` (earlier pay) and `total`, each with `units`, `grossCents`, `regularBalanceCents`, `onceBalanceCents`, `medicalCreditCents`, `payeCents`, `uifCents`, `sdlCents`, `netCents`. Also `otherTax` and `settledIn`.
 
 ### Server only
 
@@ -54,6 +65,7 @@ Read by administrators, payroll and approvers.
 | --- | --- |
 | `employeePrivate/{employeeId}` | ID or passport number, country, tax number, date of birth |
 | `bankAccounts/{employeeId}` | Full bank details, who saved and who checked |
+| `system/payingAccount` | The account the business pays from, and its bank file layout |
 | `externalRefs/{app}_{hash}` | Links another app's id to an employee |
 | `system/counters` | The last employee and pay run numbers |
 

@@ -60,6 +60,10 @@ export function medicalCredit(m: MedicalCover, periodsPerYear: number, age: AgeG
   return credit + extra;
 }
 
+/** A tax year in small equal parts, so that months, fortnights, weeks and broken periods can be added without rounding. */
+export const YEAR_UNITS = 74_412_000;
+export const unitsOf = (y: PartOfYear): number => mulDiv(YEAR_UNITS, y.part, y.whole);
+
 export interface YearSoFar {
   birthDate: string;
   /** Ordinary pay after retirement contributions, for every period of this tax year here. */
@@ -74,8 +78,9 @@ export interface YearSoFar {
 
 /**
  * The last pay of the tax year, or of someone who leaves: the right tax for the time worked, and the difference with
- * what was deducted. Plus = still to deduct, minus = pay back. Needed because overtime in one month is taxed as if it
- * came every month.
+ * what was deducted. Plus = still to deduct. Minus = too much was deducted: the last pay can go down to no tax at all,
+ * but SARS does not let an employer pay tax back. Needed because overtime in one month is taxed as if it came every
+ * month.
  */
 export function settleYear(y: YearSoFar, t: TaxTable): { taxCents: number; differenceCents: number } {
   const x = taxOn(y.regularCents, y.onceCents, y.worked, ageGroup(y.birthDate, t), t);

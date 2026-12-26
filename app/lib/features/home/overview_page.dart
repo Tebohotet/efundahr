@@ -5,6 +5,7 @@ import '../../data/repository.dart';
 import '../../models/models.dart';
 import '../../models/status_book.dart';
 import '../../widgets/common.dart';
+import '../payroll/payslips.dart';
 import '../people/employee_page.dart';
 
 /// How many people have each status, and what waits for a check.
@@ -15,11 +16,15 @@ class OverviewPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!me.isAdmin && !me.has(Roles.payroll)) {
-      return Message(me.has(Roles.employee)
-          ? 'Open "My record" to see your details and add your papers.'
-          : me.has(Roles.approver)
-              ? 'Open "Pay runs" to see what waits for your approval.'
-              : 'Payslips and reports come with the next payroll step. There is nothing for you to do here yet.');
+      if (me.has(Roles.employee) && me.employeeId != null) {
+        return CenteredContent(
+          maxWidth: 900,
+          child: ListView(padding: const EdgeInsets.all(20), children: [PayslipsSection(me: me, employeeId: me.employeeId!, numeral: 'I')]),
+        );
+      }
+      return Message(me.has(Roles.approver)
+          ? 'Open "Pay runs" to see what waits for your approval.'
+          : 'Reports come with a later step. There is nothing for you to do here yet.');
     }
     return Loaded<List<Employee>>(
       source: 'OverviewPage',

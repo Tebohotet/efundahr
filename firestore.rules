@@ -44,11 +44,27 @@ service cloud.firestore {
         allow write: if false;
       }
 
-      // Pay runs and the figures per person. An employee does not see these; payslips come separately.
+      // A payslip and the totals of the year: the person it is about, and those who prepare the pay.
+      function isOwn(t) { return hasRole(t, ['employee']) && resource.data.employeeId == me(t).get('employeeId', ''); }
+      match /payslips/{p} {
+        allow read: if hasRole(t, ['admin', 'payroll']) || isOwn(t);
+        allow write: if false;
+      }
+      match /yearTotals/{y} {
+        allow read: if hasRole(t, ['admin', 'payroll']) || isOwn(t);
+        allow write: if false;
+      }
+
+      // Pay runs and the figures per person. An employee does not see these, only the payslip.
       match /payRuns/{r} {
         allow read: if hasRole(t, ['admin', 'payroll', 'approver']);
         allow write: if false;
         match /lines/{e} {
+          allow read: if hasRole(t, ['admin', 'payroll', 'approver']);
+          allow write: if false;
+        }
+        // Who is in which bank file. No account numbers.
+        match /bankFiles/{f} {
           allow read: if hasRole(t, ['admin', 'payroll', 'approver']);
           allow write: if false;
         }

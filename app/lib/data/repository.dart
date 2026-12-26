@@ -38,6 +38,16 @@ class Repository {
   static Stream<List<PayLine>> payLines(String t, String r) =>
       _db.collection('tenants/$t/payRuns/$r/lines').orderBy('name').snapshots().map((s) => [for (final d in s.docs) PayLine(d.id, d.data())]);
 
+  static Stream<List<BankFile>> bankFiles(String t, String r) =>
+      _db.collection('tenants/$t/payRuns/$r/bankFiles').orderBy('createdAt').snapshots().map((s) => [for (final d in s.docs) BankFile(d.id, d.data())]);
+
+  /// The newest first. Sorted here, so that Firestore needs no extra index.
+  static Stream<List<Payslip>> payslips(String t, String e) => _db.collection('tenants/$t/payslips').where('employeeId', isEqualTo: e).snapshots().map(
+      (s) => [for (final d in s.docs) Payslip(d.id, d.data())]..sort((a, b) => b.text('periodEnd').compareTo(a.text('periodEnd'))));
+
+  static Stream<List<YearTotals>> yearTotals(String t, String e) => _db.collection('tenants/$t/yearTotals').where('employeeId', isEqualTo: e).snapshots().map(
+      (s) => [for (final d in s.docs) YearTotals(d.data())]..sort((a, b) => b.taxYear.compareTo(a.taxYear)));
+
   static Stream<List<Member>> members(String t) =>
       _db.collection('tenants/$t/members').orderBy('displayName').snapshots().map((s) => [for (final d in s.docs) Member.fromDoc(d)]);
 

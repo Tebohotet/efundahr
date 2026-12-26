@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:efundahr/features/payroll/pay_run_page.dart';
+import 'package:efundahr/features/payroll/payslips.dart';
 import 'package:efundahr/models/models.dart';
 import 'package:efundahr/models/status_book.dart';
 import 'package:efundahr/widgets/common.dart';
@@ -52,6 +53,26 @@ void main() {
     expect(find.text('R 17 707.88'), findsOneWidget);
     expect(find.text('No tax number.'), findsOneWidget);
     expect(find.text('R 20 377.12'), findsOneWidget);
+  });
+
+  testWidgets('a payslip on a narrow phone: rates, net pay, the year and the settled tax', (tester) async {
+    tester.view.physicalSize = const Size(320, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final slip = Payslip('r1_e1', {
+      'name': 'Thandi Demo', 'employer': {'name': 'Sunrise Academy NPC'}, 'periodStart': '2027-02-01', 'periodEnd': '2027-02-28', 'payType': 'salary', 'rateCents': 18462,
+      'earnings': [{'label': 'Basic pay', 'cents': 3200000}], 'hours': [{'label': 'Overtime', 'hours': 7.5, 'rateCents': 27693}],
+      'grossCents': 3200000, 'deductions': [{'label': 'PAYE', 'cents': 400000}], 'deductionsCents': 400000, 'netCents': 2800000, 'costsPaidBackCents': 0,
+      'taxYear': '2026-2027', 'year': {'grossCents': 9600000}, 'settlement': {'yearTaxCents': 1200000, 'beforeCents': 1250000, 'tooMuchCents': 50000},
+    });
+    await tester.pumpWidget(MaterialApp(
+      theme: efundaTheme(),
+      home: Scaffold(body: SingleChildScrollView(child: Padding(padding: const EdgeInsets.all(20), child: PayslipView(slip)))),
+    ));
+    expect(find.text('Overtime: 7.5 hours at R 276.93'), findsOneWidget);
+    expect(find.text('R 28 000.00'), findsOneWidget);
+    expect(find.text('R 96 000.00'), findsOneWidget);
+    expect(find.textContaining('R 500.00 too much was deducted. SARS pays it back'), findsOneWidget);
   });
 
   testWidgets('a form asks for required fields before it calls the server', (tester) async {

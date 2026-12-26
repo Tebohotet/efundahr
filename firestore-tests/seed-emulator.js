@@ -3,7 +3,7 @@
 //
 // Demo logins (password for all: Demo-Pass-2026):
 //   staff@demo.test (eFundaHR staff), hr@demo.test and boss@demo.test (administrators), payroll@demo.test,
-//   limpho@demo.test (employee), approver@demo.test (approver)
+//   limpho@demo.test and thandi@demo.test (employees; Thandi gets payslips), approver@demo.test (approver)
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
@@ -42,10 +42,11 @@ await employee('anna', 3, { firstName: 'Anna', lastName: 'Demo', occupation: 'Dr
 // Two people who can be paid, for the first pay run. A passport and a date of birth, so that no real-looking ID is needed.
 const paid = async (id, n, data, pay) => {
   await employee(id, n, {
-    status: 'active', idType: 'passport', hasTaxNumber: true, bank: { status: 'verified', name: 'FNB', last4: '0000' },
+    status: 'active', idType: 'passport', hasTaxNumber: true, bank: { status: 'verified', name: 'FNB', last4: `000${n}` },
     checks: { id: 'verified', contract: 'verified', bankLetter: 'verified', workPermit: 'verified' }, checkExpires: { id: '2030-12-31', workPermit: '2030-12-31' }, ...data,
   });
   await t.collection('employeePrivate').doc(id).set({ idType: 'passport', idNumber: `DEMO000${n}`, idCountry: 'LS', taxNumber: '0000000000', birthDate: '1988-05-20' });
+  await t.collection('bankAccounts').doc(id).set({ holder: `${data.firstName} ${data.lastName}`, bank: 'FNB', branchCode: '250655', account: `000000000${n}`, type: 'cheque', status: 'verified' });
   await t.collection('payDetails').doc(id).set({
     hoursPerWeek: 40, allowanceCents: 0, travelCents: 0, travelKind: 'travel', taxMethod: 'tables', directiveBps: null, uifExempt: false,
     retirementEmployeeCents: 0, retirementEmployerCents: 0, medicalPeople: 0, medicalEmployeeCents: 0, medicalEmployerCents: 0, ...pay,
@@ -60,6 +61,7 @@ const people = [
   ['payroll@demo.test', 'Zanele Payroll', ['payroll']],
   ['approver@demo.test', 'Musa Approver', ['approver']],
   ['limpho@demo.test', 'Limpho Demo', ['employee'], { employeeId: 'limpho' }],
+  ['thandi@demo.test', 'Thandi Demo', ['employee'], { employeeId: 'thandi' }],
 ];
 for (const [email, displayName, roles, extra = {}] of people) {
   const uid = await ensureUser(email, displayName);

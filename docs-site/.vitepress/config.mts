@@ -2,7 +2,7 @@ import { defineConfig } from 'vitepress'
 
 export default defineConfig({
   title: 'eFundaHR Docs',
-  description: 'How to use eFundaHR: people, papers, bank details, pay runs and access.',
+  description: 'How to use eFundaHR: people, papers, bank details, pay runs, payslips and access.',
   lang: 'en',
   cleanUrls: true,
   lastUpdated: true,
@@ -41,6 +41,8 @@ export default defineConfig({
         items: [
           { text: 'Pay details', link: '/payroll/pay-details' },
           { text: 'Pay runs', link: '/payroll/pay-runs' },
+          { text: 'Payslips and the tax year', link: '/payroll/payslips' },
+          { text: 'Bank file', link: '/payroll/bank-file' },
         ],
       },
       {

@@ -25,6 +25,10 @@ This differs from CatholicSA on purpose. There a super admin can clear the audit
 | `document.upload`, `document.view`, `document.decide` | kind, result |
 | `bank.save`, `bank.view`, `bank.decide` | bank and last 4 digits before and after; result |
 | `pay.details` | names of changed fields, never the amounts |
+| `pay.earlier` | tax year; added, changed or removed, never the amounts |
+| `payslip.view` | run number; only when it is someone else's |
+| `bank.paying` | bank, last 4 digits, layout |
+| `payrun.bankfile` | run and file number, people, total, `again` |
 | `payrun.create`, `payrun.line`, `payrun.submit`, `payrun.decide`, `payrun.cancel` | run number, people, net total; result and reason; `ownPayIncluded` when the approver is in the run |
 | `apiKey.create`, `apiKey.revoke` | name, app |
 

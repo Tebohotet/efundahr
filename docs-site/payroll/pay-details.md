@@ -14,6 +14,8 @@ Before someone can be paid, open the person under **People** and fill in **Pay**
 
 The tax also depends on age. A South African ID number already contains the date of birth. For someone with a passport, add it under **ID and tax numbers**.
 
+Was this person already paid since 1 March, before you used eFundaHR? Then also fill in [Earlier pay](/payroll/payslips#you-started-with-efundahr-during-the-year).
+
 A change counts from the next pay run. A pay run that is still a draft takes it over when you choose **Refresh**. An approved pay run never changes.
 
 The activity log shows that pay details changed and who did it, but not the amounts.

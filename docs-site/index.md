@@ -19,7 +19,7 @@ features:
     details: Upload, view and check them safely. Nobody approves their own bank details.
     link: /people/papers
   - title: Payroll
-    details: Set someone's pay, prepare a pay run and let another person approve it.
+    details: Prepare a pay run, let another person approve it, and get payslips and a bank file.
     link: /payroll/pay-runs
   - title: Access & Roles
     details: Who may see and do what in your business.

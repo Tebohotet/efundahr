@@ -1,7 +1,8 @@
 // Bank details. bankFrom and maskAccount come from Ilapha (functions/src/rules/payouts.ts).
 
 export const SA_BANKS = [
-  'Absa', 'African Bank', 'Bidvest Bank', 'Capitec', 'Discovery Bank', 'FNB', 'Investec', 'Nedbank', 'Old Mutual', 'Standard Bank', 'TymeBank',
+  'Absa', 'Access Bank', 'African Bank', 'Al Baraka Bank', 'Bank Zero', 'Bidvest Bank', 'Capitec', 'Capitec Business', 'Discovery Bank', 'FNB', 'HBZ Bank',
+  'Investec', 'Nedbank', 'Old Mutual', 'Postbank', 'Sasfin', 'Standard Bank', 'TymeBank', 'Other bank',
 ] as const;
 
 export interface BankDetails {

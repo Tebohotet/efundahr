@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import '../../data/repository.dart';
 import '../../models/models.dart';
 import '../../models/status_book.dart';
+import '../../services/save_file.dart';
 import '../../widgets/common.dart';
+import 'payslips.dart';
 
 /// One pay run: totals, people, and the steps from draft to approved.
 class PayRunPage extends StatelessWidget {
@@ -49,6 +51,36 @@ class PayRunPage extends StatelessWidget {
     }
   }
 
+  /// A new file with everybody who is not in one yet, or an earlier file again.
+  Future<void> _bankFile(BuildContext context, {BankFile? again}) async {
+    if (again != null &&
+        !await confirm(context, 'Download this file again?', 'Only when the first download got lost. If you load it into the bank twice, ${again.count} people are paid twice.', 'Download')) {
+      return;
+    }
+    if (!context.mounted) return;
+    final f = await runChange(context, 'makeBankFile', {..._ids, if (again != null) 'fileId': again.id});
+    if (f == null || !context.mounted) return;
+    await saveFile(context, f);
+    if (!context.mounted) return;
+    final waiting = [...(f['waiting'] as List? ?? const [])], same = [...(f['sameAccount'] as List? ?? const [])];
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Before you release it in the bank'),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: Text([
+            'The bank must show ${f['count']} payments and ${rands(f['totalCents'])} together. If not, do not release it.',
+            'Payment date: ${f['date']}.',
+            if (waiting.isNotEmpty) 'Not in the file, because their bank details are not checked: ${waiting.join(', ')}.',
+            for (final s in same) 'The same account is used for $s. Check that this is right.',
+          ].join('\n\n')),
+        ),
+        actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => AdminSectionHost(
         title: 'Pay run',
@@ -80,6 +112,7 @@ class PayRunPage extends StatelessWidget {
           FilledButton(onPressed: () => _approve(context, r), child: const Text('Approve')),
           OutlinedButton(onPressed: () => _sendBack(context, r), child: const Text('Send back')),
         ],
+        if (r.status == 'approved' && _prepares) FilledButton.icon(onPressed: () => _bankFile(context), icon: const Icon(Icons.download_outlined, size: 18), label: const Text('Bank file')),
       ]),
       if (r.status == 'submitted' && _approves && own) const Padding(padding: EdgeInsets.only(top: 8), child: Text('You worked on this run, so someone else should approve it.')),
       const SizedBox(height: 28),
@@ -95,6 +128,23 @@ class PayRunPage extends StatelessWidget {
         'Net pay': rands(r.total('netCents')),
         'Cost to company': rands(r.total('costCents')),
       }),
+      if (r.status == 'approved')
+        Loaded<List<BankFile>>(
+          source: 'PayRunPage',
+          stream: Repository.bankFiles(me.tenantId, runId),
+          builder: (context, files) => Column(children: [
+            for (final f in files)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: AdminMenuCard(
+                  icon: Icons.description_outlined,
+                  title: 'Bank file ${f.id}',
+                  subtitle: '${f.count} payments · ${rands(f.data['totalCents'])}',
+                  onTap: () => _prepares ? _bankFile(context, again: f) : say(context, 'Administrators and payroll can download it.'),
+                ),
+              ),
+          ]),
+        ),
       if (r.missing.isNotEmpty && r.isDraft) ...[
         const SizedBox(height: 28),
         const SectionLabel(numeral: 'II', title: 'Not in this run'),
@@ -193,7 +243,7 @@ class PayLineFigures extends StatelessWidget {
   const PayLineFigures(this.line, {super.key});
   final PayLine line;
 
-  static Widget _row(String label, Object? cents, {bool bold = false}) {
+  static Widget row(String label, Object? cents, {bool bold = false}) {
     final style = TextStyle(fontWeight: bold ? FontWeight.w700 : null);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
@@ -209,18 +259,19 @@ class PayLineFigures extends StatelessWidget {
       for (final w in line.warnings) Text(w, style: const TextStyle(color: AppColors.brass, fontWeight: FontWeight.w600)),
       if (r != null) ...[
         const SizedBox(height: 8),
-        for (final e in PayLine.linesOf(r, 'earnings')) _row('${e['label']}', e['cents']),
+        for (final e in PayLine.linesOf(r, 'earnings')) row('${e['label']}', e['cents']),
         for (final h in line.hours) Text('${h['label']}: ${plain(h['hours'])} hours', style: Theme.of(context).textTheme.bodySmall),
         const Divider(),
-        _row('Gross pay', r['grossCents'], bold: true),
+        row('Gross pay', r['grossCents'], bold: true),
         const SizedBox(height: 8),
-        for (final d in PayLine.linesOf(r, 'deductions')) _row('${d['label']}', d['cents']),
+        for (final d in PayLine.linesOf(r, 'deductions')) row('${d['label']}', d['cents']),
         const Divider(),
-        _row('Net pay', r['netCents'], bold: true),
+        row('Net pay', r['netCents'], bold: true),
         const SizedBox(height: 16),
-        _row('UIF paid by the business', (r['uif'] as Map?)?['employerCents']),
-        _row('SDL', r['sdlCents']),
-        _row('Cost to company', r['costToCompanyCents'], bold: true),
+        if (r['settlement'] != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(settlementText(Map<String, dynamic>.from(r['settlement'] as Map)))),
+        row('UIF paid by the business', (r['uif'] as Map?)?['employerCents']),
+        row('SDL', r['sdlCents']),
+        row('Cost to company', r['costToCompanyCents'], bold: true),
       ],
     ]);
   }

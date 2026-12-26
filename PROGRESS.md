@@ -7,7 +7,8 @@ Nothing counts as working until you have tried it in the running app.
 ## Step 2: payroll (started 2026-12-25)
 
 - ✅ Calculation: PAYE, UIF, SDL, net pay, end of the tax year (2026-12-25)
-- 🟡 Pay details and pay runs: 49 server tests expected, 12 rules tests, 5 app tests
+- 🟡 Pay details and pay runs
+- 🟡 Payslips, tax year, bank files: expected are 69 server tests, 14 rules tests, 6 app tests
 
 ### Then try
 
@@ -20,13 +21,19 @@ Start the emulators again and run `npm run seed`: the demo data has new people.
 - 🟡 After approval there are no buttons any more, also not for `hr@demo.test`.
 - 🟡 Activity log: every step is there, without salaries.
 - 🟡 Company: **Pays the skills levy (SDL)** shows Yes.
+- 🟡 `thandi@demo.test`: the payslip is on the first page. Open it, **Download PDF**.
+- 🟡 `limpho@demo.test` has no payslips and cannot see Thandi's.
+- 🟡 `hr@demo.test`: Company, **Account you pay from**: add one, bank file for FNB.
+- 🟡 `payroll@demo.test`: the approved run, **Bank file**. Number and total are right. Choose it again: everybody is already in a file.
+- 🟡 A pay run for February 2027: Thandi has a warning about missing days. As `hr`, fill in **Earlier pay**, then Refresh: the tax is settled.
+- ⚠️ Load a file with one small payment into every bank that is used, before a real one.
 - 🟡 A phone-size window: six places in the bottom bar still fit.
 
 ### Known gaps
 
 - ⚠️ A payroll practitioner has not checked it yet. Do not pay anybody with it before that.
-- ⚠️ No payslips, bank file or EMP201 yet.
-- ⚠️ The tax is not settled in February or when someone leaves (`settleYear` exists, no pay run uses it).
+- ⚠️ No bank file was loaded into a real bank yet. The Absa and Capitec layouts do not come from the banks themselves.
+- ⚠️ No EMP201, IRP5 or EMP501 yet.
 - ⚠️ The rates end on 28 February 2027. Add the new ones after the Budget speech.
 - ⚠️ No Employment Tax Incentive (ETI), donations or lump sums. See `developer-site/overview/payroll.md`.
 - ⚠️ Days for someone who starts or leaves are calendar days; working days must be typed as an amount.
