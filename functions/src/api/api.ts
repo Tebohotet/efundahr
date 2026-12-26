@@ -9,7 +9,8 @@ import { adminAuth, db } from '../lib/db';
 import { auditIn } from '../lib/audit';
 import { requireOpenTenant, type MemberDoc } from '../lib/guards';
 import { todaySA } from '../lib/time';
-import { str } from '../lib/validate';
+import { saveWork } from '../hours/hours';
+import { optDate, str } from '../lib/validate';
 import { createEmployeeIn, employeeFields } from '../people/createEmployee';
 import { invite, mayInvite } from '../people/invite';
 import { readiness } from '../rules/employee';
@@ -101,12 +102,34 @@ async function createEmployee(c: Caller, body: unknown): Promise<Reply> {
   return { status: created ? 201 : 200, body: await publicView(c, employeeId) };
 }
 
+/** Work that somebody did on a day in the other app, as proof next to the clocked time. Sending it again replaces it. */
+async function putWork(c: Caller, body: unknown): Promise<Reply> {
+  const p = (typeof body === 'object' && body !== null ? body : {}) as Record<string, unknown>;
+  const unknown = Object.keys(p).filter((k) => !['externalRef', 'date', 'count', 'what', 'first', 'last'].includes(k));
+  if (unknown.length) throw new HttpsError('invalid-argument', `Not accepted: ${unknown.join(', ')}.`);
+  const time = (k: 'first' | 'last') => {
+    if (p[k] === undefined || p[k] === null) return null;
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(p[k]))) throw new HttpsError('invalid-argument', `${k} looks like 08:30.`);
+    return String(p[k]);
+  };
+  const date = optDate(p.date, 'date');
+  if (!date || date > todaySA()) throw new HttpsError('invalid-argument', 'Give the date, today or earlier.');
+  if (!Number.isInteger(p.count) || (p.count as number) < 0 || (p.count as number) > 100_000) throw new HttpsError('invalid-argument', 'count is a whole number.');
+  const work = { count: p.count as number, what: str(p.what, 'what', 2, 60), first: time('first'), last: time('last') };
+  await requireOpenTenant(c.tenantId);
+  const seen = (await refDoc(c, str(p.externalRef, 'externalRef', 1, 128)).get()).data();
+  if (!seen) throw new HttpsError('not-found', 'Employee not found.');
+  await saveWork(c.tenantId, seen.employeeId, date, c.app, () => work);
+  return { status: 200, body: { ok: true } };
+}
+
 export async function route(method: string, path: string, query: Record<string, unknown>, auth: unknown, body: unknown): Promise<Reply> {
   const parts = path.split('/').filter(Boolean);
   if (parts[0] !== 'v1') throw new HttpsError('not-found', 'Unknown address. Every address starts with /v1.');
   const [, area, item, extra] = parts;
   if (method === 'GET' && area === 'health' && !item) return { status: 200, body: { ok: true } };
   if (method === 'GET' && area === 'statuses' && !item) return { status: 200, body: STATUSES };
+  if (method === 'PUT' && area === 'work' && !item) return putWork(await callerOf(auth), body);
   if (area === 'employees' && !extra) {
     const c = await callerOf(auth);
     if (method === 'POST' && !item) return createEmployee(c, body);

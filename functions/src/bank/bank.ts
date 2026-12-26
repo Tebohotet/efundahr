@@ -2,6 +2,7 @@
 // to "waiting", and the person who saved it cannot be the one who approves it.
 import { FieldValue } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { tellRecord } from '../chat/notices';
 import { audit, auditIn } from '../lib/audit';
 import { db } from '../lib/db';
 import { requireAuth, requireEditor, requireMember } from '../lib/guards';
@@ -34,6 +35,7 @@ export const saveBank = onCall(async (req) => {
       details: { from: before ? `${before.bank} ${maskAccount(before.account)}` : null, to: `${details.bank} ${maskAccount(details.account)}` },
     });
   });
+  await tellRecord(tenantId, employeeId, by, 'Bank details were added or changed. A second person must compare them with the bank letter.', 'Waiting');
   return { status: 'pending' };
 });
 
@@ -75,5 +77,6 @@ export const decideBank = onCall(async (req) => {
     tx.update(employee, { 'bank.status': to, 'bank.note': note, updatedAt: FieldValue.serverTimestamp() });
     auditIn(tx, tenantId, { action: 'bank.decide', actorUid: by, targetId: employeeId, details: { to, ...(override ? { soleAdminOverride: true } : {}) } });
   });
+  await tellRecord(tenantId, employeeId, by, to === 'verified' ? 'The bank details were accepted.' : `The bank details were not accepted: ${note}`, to === 'verified' ? 'Accepted' : 'Not accepted');
   return { ok: true };
 });

@@ -9,6 +9,12 @@ The page looks the same as CatholicSA's. It starts with Google.
 
 If you belong to one business, it opens straight away. If you belong to more than one, choose it from the list. **Switch business** in the account menu (the person icon at the top right) brings the list back.
 
+## You got a link
+
+Did your employer send a link, for example on WhatsApp? Open it, type the email address you want to use, and sign in with that address. Not a Google address? Choose **Use email and password instead** and then **Set or forgot password?**.
+
+eFundaHR never asks for your bank PIN or password. You do not know the business? Close the page.
+
 ## "No business has given you access yet"
 
 You are signed in, but with an email address that nobody added. Check the address on the screen, then ask your administrator to add exactly that one.

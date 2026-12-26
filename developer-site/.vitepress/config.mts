@@ -26,6 +26,7 @@ export default defineConfig({
         items: [
           { text: 'Architecture', link: '/overview/architecture' },
           { text: 'Payroll', link: '/overview/payroll' },
+          { text: 'Hours', link: '/overview/hours' },
           { text: 'Bank files', link: '/overview/bank-files' },
           { text: 'EMP201', link: '/overview/emp201' },
           { text: 'Chat', link: '/overview/chat' },
@@ -39,6 +40,7 @@ export default defineConfig({
         items: [
           { text: 'Overview and keys', link: '/api/overview' },
           { text: 'Employees', link: '/api/employees' },
+          { text: 'Work done', link: '/api/work' },
           { text: 'Errors', link: '/api/errors' },
           { text: 'Connecting an app', link: '/api/connecting-an-app' },
         ],

@@ -5,6 +5,7 @@ import '../../data/repository.dart';
 import '../../models/models.dart';
 import '../../models/status_book.dart';
 import '../../widgets/common.dart';
+import '../hours/hours_page.dart';
 import 'emp201_pages.dart';
 import 'pay_run_page.dart';
 
@@ -45,6 +46,7 @@ class PayRunsPage extends StatelessWidget {
         stream: Repository.payRuns(me.tenantId),
         builder: (context, runs) => CenteredContent(
           child: ListView(padding: const EdgeInsets.all(20), children: [
+            AdminMenuCard(icon: Icons.schedule, title: 'Hours', subtitle: 'Shifts, clocked time and approval', onTap: () => HoursPage.open(context, me)),
             AdminMenuCard(
               icon: Icons.account_balance_outlined,
               title: 'SARS',

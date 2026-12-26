@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../models/hours.dart';
 import '../models/models.dart';
 
 /// Everything the app reads. It never writes here: see HrApi.
@@ -51,6 +52,22 @@ class Repository {
 
   static Stream<List<YearTotals>> yearTotals(String t, String e) => _db.collection('tenants/$t/yearTotals').where('employeeId', isEqualTo: e).snapshots().map(
       (s) => [for (final d in s.docs) YearTotals(d.data())]..sort((a, b) => b.taxYear.compareTo(a.taxYear)));
+
+  /// The last 8 weeks, and for shifts also the next 4. The newest first.
+  static List<String> _weeks(int back, int ahead) {
+    final now = weekOf(saDate(DateTime.now().millisecondsSinceEpoch));
+    return [for (var i = -back; i <= ahead; i++) addDays(now, i * 7)];
+  }
+
+  static Stream<List<WorkTime>> myTimes(String t, String e) => _db
+      .collection('tenants/$t/times')
+      .where('employeeId', isEqualTo: e)
+      .where('week', whereIn: _weeks(8, 0))
+      .snapshots()
+      .map((s) => [for (final d in s.docs) WorkTime(d.id, d.data())]..sort((a, b) => b.from.compareTo(a.from)));
+
+  static Stream<List<Shift>> myShifts(String t, String e) =>
+      _db.collection('tenants/$t/shifts').where('employeeId', isEqualTo: e).where('week', whereIn: _weeks(8, 4)).snapshots().map((s) => [for (final d in s.docs) Shift(d.data())]);
 
   static Stream<List<Member>> members(String t) =>
       _db.collection('tenants/$t/members').orderBy('displayName').snapshots().map((s) => [for (final d in s.docs) Member.fromDoc(d)]);

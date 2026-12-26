@@ -22,6 +22,8 @@ This differs from CatholicSA on purpose. There a super admin can clear the audit
 | `member.add`, `member.update` | roles, status, employeeId |
 | `employee.create`, `employee.update`, `employee.status` | number and app; names of changed fields; from, to |
 | `employee.invite`, `employee.link` | roles, whether the login is new; the app |
+| `employee.link.make`, `employee.link.use` | an invitation as a link |
+| `time.settings`, `time.save`, `time.decide`, `time.object`, `time.shifts` | days and minutes, never the reason |
 | `employee.private.save`, `employee.private.view` | whether the ID changed, whether there is a tax number |
 | `document.upload`, `document.view`, `document.decide` | kind, result |
 | `bank.save`, `bank.view`, `bank.decide` | bank and last 4 digits before and after; result |

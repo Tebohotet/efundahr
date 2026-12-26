@@ -10,6 +10,8 @@ The app calls these with `HrApi.call(name, data)`. All of them check the role fi
 | `addMember`, `updateMember` | Admin | Access, roles, suspend. Never your own |
 | `saveEmployee` | Admin | Adds (no `employeeId`) or changes details |
 | `inviteEmployee` | Admin | Gives the person a login for their own record, or connects the one they have. Answers `{uid, email, needsPassword}` |
+| `createInviteLink` | Admin | A link for WhatsApp. Works once, 7 days, only for an empty record. Answers `{token, base, days}` |
+| `openInviteLink`, `acceptInviteLink` | Anybody with the link | The business and first name; then the email address |
 | `setEmployeeStatus` | Admin | Checks the allowed steps. `active` needs everything in order |
 | `saveEmployeePrivate` | Admin, own | ID and tax numbers. After the ID was checked, the person can only add a missing tax number |
 | `openEmployeePrivate` | Admin | Shows them. Logged |
@@ -21,6 +23,13 @@ The app calls these with `HrApi.call(name, data)`. All of them check the role fi
 | `decideBank` | Admin, not the one who saved | Needs the `version` that was looked at |
 | `savePayingAccount` | Admin | The account the business pays from, and the [bank file layout](/overview/bank-files) |
 | `savePayDetails` | Admin | Salary or rate, tax, fixed deductions |
+| `saveTimeSettings` | Admin | Who clocks. See [Hours](/overview/hours) |
+| `clock`, `objectToTime` | Own | In, break, back, out; and not agreeing |
+| `saveTime` | Admin, own | Time that was not clocked |
+| `decideTime` | Admin, approver, not own | Approved, changed or not accepted. Up to 50 at once |
+| `saveShifts` | Admin, payroll | Plans or removes shifts |
+| `hoursReview` | Admin, payroll, approver | One week of everybody, with questions |
+| `countHelpdeskWork` | Trigger | Counts answers in the helpdesk |
 | `createPayRun`, `refreshPayRun`, `cancelPayRun` | Admin, payroll | Draft only, except for making a new one |
 | `savePayRunLine` | Admin, payroll | Hours, extra pay, deductions, or leave someone out |
 | `submitPayRun` | Admin, payroll | To the approver. Answers `{status, changed}` |

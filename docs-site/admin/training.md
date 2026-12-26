@@ -4,10 +4,10 @@ The help in the app is also a set of short courses, one for each role:
 
 | Course | Lessons |
 | --- | --- |
-| Employees | 5 |
-| Administrators | 11 |
-| Payroll officers | 9 |
-| Approvers | 4 |
+| Employees | 7 |
+| Administrators | 12 |
+| Payroll officers | 10 |
+| Approvers | 5 |
 | Accountants | 4 |
 
 Every lesson is about one page of the app: what it is for, what to do, what is good to know and what is not possible.

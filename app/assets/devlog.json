@@ -15,9 +15,11 @@
     "summary": "From vacancy to signed contract, then straight into onboarding."
   },
   {
-    "title": "Hours and proof of work",
-    "status": "next",
-    "summary": "Shifts, clocking in and out, and what was really done in the helpdesk. The supervisor sees who clocked without work and who worked without clocking, and approves the hours for the pay run."
+    "date": "2026-12-26",
+    "title": "Hours, WhatsApp links and cards in the chat",
+    "status": "testing",
+    "summary": "Shifts, clocking in and out, and what was really done, with questions for the supervisor both ways. Approved time goes into the pay run. An invitation can be a link for WhatsApp. The chat has a card when a paper, bank details, hours or a pay run waits.",
+    "nextSteps": "Try a whole week with two people. Leave comes later."
   },
   {
     "date": "2026-12-26",

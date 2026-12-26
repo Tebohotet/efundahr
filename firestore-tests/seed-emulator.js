@@ -3,7 +3,7 @@
 //
 // Demo logins (password for all: Demo-Pass-2026):
 //   staff@demo.test (eFundaHR staff), hr@demo.test and boss@demo.test (administrators), payroll@demo.test,
-//   limpho@demo.test and thandi@demo.test (employees; Thandi gets payslips), approver@demo.test (approver),
+//   limpho@demo.test and thandi@demo.test (employees; Thandi gets payslips), johan@demo.test (per hour, clocks in and out), approver@demo.test (approver),
 //   accountant@demo.test (viewer)
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
@@ -56,6 +56,16 @@ const paid = async (id, n, data, pay) => {
 await paid('thandi', 4, { firstName: 'Thandi', lastName: 'Demo', occupation: 'Principal', startDate: '2026-01-05' }, { payType: 'salary', frequency: 'monthly', amountCents: 32_000_00, retirementEmployeeCents: 1_600_00, retirementEmployerCents: 1_600_00 });
 await paid('johan', 5, { firstName: 'Johan', lastName: 'Demo', occupation: 'Gardener', startDate: '2026-06-01' }, { payType: 'hourly', frequency: 'monthly', amountCents: 48_50 });
 
+// Johan is paid per hour and clocks. His shifts of this week and the next, Monday to Friday.
+await t.collection('employees').doc('johan').update({ time: { clock: true, proof: false, sundays: false } });
+await t.collection('employees').doc('limpho').update({ time: { clock: true, proof: true, sundays: false } });
+const day = (n) => new Date(Date.now() + 2 * 3600_000 + n * 86_400_000).toISOString().slice(0, 10);
+const monday = -((new Date(`${day(0)}T00:00:00Z`).getUTCDay() + 6) % 7);
+for (const n of [0, 1, 2, 3, 4, 7, 8, 9, 10, 11]) {
+  const date = day(monday + n);
+  await t.collection('shifts').doc(`johan_${date}`).set({ employeeId: 'johan', name: 'Johan Demo', date, week: day(monday + (n < 7 ? 0 : 7)), start: '08:00', end: '16:30', breakMinutes: 30 });
+}
+
 const people = [
   ['hr@demo.test', 'Nomsa HR', ['admin']],
   ['boss@demo.test', 'Pieter Boss', ['admin', 'approver']],
@@ -64,6 +74,7 @@ const people = [
   ['accountant@demo.test', 'Aisha Accountant', ['viewer']],
   ['limpho@demo.test', 'Limpho Demo', ['employee'], { employeeId: 'limpho' }],
   ['thandi@demo.test', 'Thandi Demo', ['employee'], { employeeId: 'thandi' }],
+  ['johan@demo.test', 'Johan Demo', ['employee'], { employeeId: 'johan' }],
 ];
 for (const [email, displayName, roles, extra = {}] of people) {
   const uid = await ensureUser(email, displayName);

@@ -45,6 +45,8 @@ beforeEach(async () => {
     await setDoc(doc(db, `tenants/${T}/system/payingAccount`), { account: 'secret' });
     await setDoc(doc(db, `tenants/${T}/auditLog/a1`), { action: 'x', actorUid: 'hr' });
     await setDoc(doc(db, `tenants/${T}/apiKeys/k1`), { name: 'Ilapha' });
+    for (const c of ['times', 'shifts', 'workDone']) for (const e of ['e1', 'e2']) await setDoc(doc(db, `tenants/${T}/${c}/${e}`), { employeeId: e, week: '2026-11-02' });
+    await setDoc(doc(db, 'inviteLinks/h1'), { tenantId: T, employeeId: 'e1' });
     await setDoc(doc(db, 'chats/c1'), { members: ['limpho', 'hr'], context: { kind: 'business', id: T } });
     await setDoc(doc(db, 'chats/c1/messages/m1'), { from: 'hr', text: 'Hello', removed: false });
     for (const u of ['limpho', 'hr']) await setDoc(doc(db, `chats/c1/members/${u}`), { uid: u, chat: true, muted: false, unread: 1 });
@@ -144,6 +146,19 @@ test('a person finds their own businesses and nobody else\'s', async () => {
   const mine = (db, uid) => getDocs(query(collectionGroup(db, 'members'), where('uid', '==', uid)));
   await assertSucceeds(mine(as('pay'), 'pay'));
   await assertFails(mine(as('pay'), 'hr'));
+});
+
+test('hours: only your own, nobody changes them, and links are for the server', async () => {
+  for (const c of ['times', 'shifts', 'workDone']) {
+    const own = (db, e) => getDocs(query(collection(db, `tenants/${T}/${c}`), where('employeeId', '==', e), where('week', 'in', ['2026-11-02', '2026-11-09'])));
+    await assertSucceeds(own(as('limpho'), 'e1'));
+    await assertFails(own(as('limpho'), 'e2'));
+    await assertFails(own(as('outsider'), 'e1'));
+    await assertFails(getDocs(collection(as('limpho'), `tenants/${T}/${c}`)));
+    await assertFails(updateDoc(doc(as('limpho'), `tenants/${T}/${c}/e1`), { minutes: 600 }));
+    await assertFails(updateDoc(doc(as('hr'), `tenants/${T}/${c}/e1`), { minutes: 600 }));
+  }
+  await assertFails(getDoc(doc(as('hr'), 'inviteLinks/h1')));
 });
 
 test('chats: only the people in one read it, not other administrators or staff, and nobody writes a message', async () => {

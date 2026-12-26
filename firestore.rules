@@ -55,6 +55,11 @@ service cloud.firestore {
         allow write: if false;
       }
 
+      // Clocked time, planned shifts and recorded work: only your own. Supervisors get a week at a time from hoursReview.
+      match /times/{d} { allow read: if isOwn(t); allow write: if false; }
+      match /shifts/{d} { allow read: if isOwn(t); allow write: if false; }
+      match /workDone/{d} { allow read: if isOwn(t); allow write: if false; }
+
       // The monthly declarations to SARS: totals of the business, no people. Also for the accountant.
       match /emp201/{m} {
         allow read: if hasRole(t, ['admin', 'payroll', 'approver', 'viewer']);
@@ -92,6 +97,7 @@ service cloud.firestore {
     }
 
     match /apiKeyHashes/{k} { allow read, write: if false; }
+    match /inviteLinks/{h} { allow read, write: if false; }
 
     // "Which businesses am I in?": a person may list only their own membership records, across all businesses.
     match /{path=**}/members/{memberUid} {

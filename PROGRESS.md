@@ -4,6 +4,27 @@ Nothing counts as working until you have tried it in the running app.
 
 ✅ tested by an automated test · 🟡 built, try it by hand · ⚠️ known gap
 
+## Step 3c: hours, links for WhatsApp, workflow in the chat (2026-12-26)
+
+- ✅ 100 server tests and 19 rules tests on Teboho's computer (2026-12-26)
+- 🟡 Expected: 17 app tests. One found a button that was too wide for a narrow phone; it now has its own line
+
+### Then try
+
+Stop the emulators, start them again and run `npm run seed`.
+
+- 🟡 `hr@demo.test`: People, Sipho, **Invite to fill in their details**, **Send a link**. Copy it, open it in an Incognito window, type an email address.
+- 🟡 `hr`: the chat about Sipho says which address was used. **Invite again** makes a new link while nobody signed in.
+- 🟡 Send a link to your own WhatsApp from the web app.
+- 🟡 `johan@demo.test`: **Hours**, **Clock in**, **Take a break**, **Back to work**, **Clock out**. **Add missing time** for yesterday.
+- 🟡 `payroll@demo.test`: Pay runs, **Hours**: Johan is planned Monday to Friday, with questions. No approve buttons. **Plan shifts**.
+- 🟡 `approver@demo.test`: approve one, change one with a reason, refuse one.
+- 🟡 `johan`: a message in the chat; the card opens Hours. **I do not agree**.
+- 🟡 `payroll`: a new pay run: Johan's approved hours are filled in. Send it: `approver` gets a card in the chat, and it opens the pay run.
+- 🟡 `limpho@demo.test` uploads a paper: `hr` and `boss` see it in the chat. `payroll` does not.
+- ⚠️ No leave, no pay for a public holiday that somebody did not work, no notification when the app is closed.
+- ⚠️ Overtime rules must be checked by a payroll practitioner.
+
 ## Step 3a: people fill in their own details (2026-12-26)
 
 - 🟡 Expected: 89 server tests, 18 rules tests, 13 app tests, 7 tests of the look

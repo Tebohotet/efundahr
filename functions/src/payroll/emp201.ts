@@ -29,7 +29,7 @@ export const isMonth = (s: string): boolean => /^20\d{2}-(0[1-9]|1[0-2])$/.test(
 export const etiStartsAgain = (month: string): boolean => month.endsWith('-03') || month.endsWith('-09');
 
 /** Easter Sunday (Gregorian, the method of Meeus). The only public holidays that can fall on 1 to 7 of a month a payment is due in. */
-function easter(y: number): number {
+export function easter(y: number): number {
   const [a, b, c] = [y % 19, Math.floor(y / 100), y % 100];
   const g = Math.floor((8 * b + 13) / 25);
   const h = (19 * a + b - Math.floor(b / 4) - g + 15) % 30;

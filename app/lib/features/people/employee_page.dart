@@ -8,6 +8,8 @@ import '../../widgets/common.dart';
 import '../payroll/payslips.dart';
 import 'bank_section.dart';
 import 'employees_page.dart';
+import 'hours_section.dart';
+import 'invite_link.dart';
 import 'next_steps.dart';
 import 'papers_section.dart';
 import 'pay_section.dart';
@@ -53,6 +55,29 @@ class EmployeeView extends StatelessWidget {
     }
   }
 
+  Widget _inviteButton(BuildContext context, Employee e, String label) =>
+      OutlinedButton.icon(onPressed: () => _invite(context, e), icon: const Icon(Icons.person_add_alt, size: 18), label: Text(label));
+
+  Future<void> _invite(BuildContext context, Employee e) async {
+    final how = await showDialog<String>(
+      context: context,
+      builder: (ctx) => SimpleDialog(title: Text('Invite ${e.name}'), children: [
+        SimpleDialogOption(
+          onPressed: () => Navigator.pop(ctx, 'link'),
+          child: const ListTile(leading: Icon(Icons.chat), title: Text('Send a link'), subtitle: Text('WhatsApp, or copy it for another app')),
+        ),
+        SimpleDialogOption(
+          onPressed: () => Navigator.pop(ctx, 'email'),
+          child: const ListTile(leading: Icon(Icons.mail_outline), title: Text('Send an email'), subtitle: Text('Safer: only that mailbox can open it')),
+        ),
+      ]),
+    );
+    if (how == null || !context.mounted) return;
+    if (how == 'email') return e.hasLogin ? emailPassword(context, e.text('email')) : invitePerson(context, me, e);
+    final tenant = await Repository.tenant(me.tenantId).first;
+    if (context.mounted) await shareInvite(context, me, e, tenant?.name ?? 'Your employer');
+  }
+
   @override
   Widget build(BuildContext context) => Loaded<Employee?>(
         source: 'EmployeeView',
@@ -82,13 +107,9 @@ class EmployeeView extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 8),
                   child: e.hasLogin
                       ? e.status == 'onboarding' && e.text('email').isNotEmpty
-                          ? TextButton.icon(onPressed: () => emailPassword(context, e.text('email')), icon: const Icon(Icons.mail_outline, size: 18), label: const Text('Send the email again'))
+                          ? _inviteButton(context, e, 'Invite again')
                           : null
-                      : OutlinedButton.icon(
-                          onPressed: () => invitePerson(context, me, e),
-                          icon: const Icon(Icons.mail_outline, size: 18),
-                          label: const Text('Invite to fill in their details'),
-                        ),
+                      : _inviteButton(context, e, 'Invite to fill in their details'),
                 ),
               const SizedBox(height: 28),
               if (own || me.isAdmin) NextSteps(employee: e, own: own),
@@ -126,6 +147,7 @@ class EmployeeView extends StatelessWidget {
                 const SizedBox(height: 28),
                 PayslipsSection(me: me, employeeId: employeeId, numeral: me.isAdmin || me.has(Roles.payroll) ? 'VI' : 'V'),
               ],
+              if (me.isAdmin || me.has(Roles.payroll)) ...[const SizedBox(height: 28), HoursSection(me: me, employee: e, numeral: 'VII')],
             ]),
           );
         },

@@ -76,6 +76,6 @@ Future<void> emailPassword(BuildContext context, String email) async {
     await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
     if (context.mounted) say(context, 'An email to set a password was sent to $email.');
   } on FirebaseAuthException {
-    if (context.mounted) say(context, 'The login is ready, but the email could not be sent. Choose "Send the email again".');
+    if (context.mounted) say(context, 'The login is ready, but the email could not be sent. Choose "Invite again".');
   }
 }

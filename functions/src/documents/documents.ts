@@ -6,6 +6,7 @@ import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/
 import { audit, auditIn } from '../lib/audit';
 import { db } from '../lib/db';
 import { requireAuth, requireMember, requireOpenTenant, type MemberDoc } from '../lib/guards';
+import { tellRecord } from '../chat/notices';
 import { assertSecondPerson } from '../lib/ownWork';
 import { id, oneOf, optDate, optStr, str } from '../lib/validate';
 import { EMPLOYEE_PAPERS, isPaperKind, PAPER_MAX_BYTES, paperLabel, sniffType, validPaperPath } from '../rules/papers';
@@ -53,6 +54,7 @@ export const documentUploaded = onCall(async (req) => {
     });
     auditIn(tx, tenantId, { action: 'document.upload', actorUid: by, targetId: employeeId, details: { kind } });
   });
+  await tellRecord(tenantId, employeeId, by, `${paperLabel(kind)} was uploaded. An administrator must check it.`, 'Waiting');
   return { status: 'pending' };
 });
 
@@ -93,5 +95,6 @@ export const decideDocument = onCall(async (req) => {
     });
     auditIn(tx, tenantId, { action: 'document.decide', actorUid: by, targetId: employeeId, details: { kind, to, ...(override ? { soleAdminOverride: true } : {}) } });
   });
+  if (to !== 'not_needed') await tellRecord(tenantId, employeeId, by, to === 'verified' ? `${paperLabel(kind)} was accepted.` : `${paperLabel(kind)} was not accepted: ${note}`, to === 'verified' ? 'Accepted' : 'Not accepted');
   return { ok: true };
 });

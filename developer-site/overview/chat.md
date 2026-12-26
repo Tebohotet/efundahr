@@ -29,6 +29,17 @@ The package was made for apps with one team of moderators: it shows a reported p
 
 An app with more than one company in it must do the same.
 
+## Messages from eFundaHR
+
+`functions/src/chat/notices.ts` posts a card when somebody has to do something. There is one chat for each person (`record`) and one for each pay run (`payrun`); their id is `{tenantId}/{id}`.
+
+- The change is saved first. When the message fails, it is only written to the server log.
+- Who is no administrator any more is taken out of the chat with the next message.
+- The card has a link such as `/open/payrun/{tenantId}/{runId}`. `openChatCard` in the app opens the page, when the person may see it.
+- **Never approve from the chat.** The page shows the figures and the activity log is written there.
+
+To add one: call `tellRecord` or `tellPayRun` after the transaction.
+
 ## Two kinds of `members`
 
 The chat keeps `chats/{id}/members/{uid}`, and a business has `tenants/{t}/members/{uid}`. A search through all `members` finds both. Always check that the path starts with `tenants/`, as `Repository.myMemberships` and `businessesOf` do. Without it, a chat would look like a business.

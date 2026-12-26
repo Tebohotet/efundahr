@@ -83,3 +83,12 @@ test('no location, no voice notes or videos, and names come from the business', 
   assert.equal(await o.displayName!(db, 'ann'), 'ann Demo');
   assert.equal(await o.displayName!(db, 'nobody'), 'Someone');
 });
+
+test('chats about a record or a pay run: only people of that business write, and its administrators moderate', async () => {
+  const about = (kind: string, id: string) => ({ context: { kind, id }, members: ['ann', 'hr'] });
+  assert.ok(await send('ann', about('record', 't1/ann')) && await send('hr', about('payrun', 't1/r1')));
+  assert.ok(!(await send('other', about('record', 't1/ann'))) && !(await send('gone', about('payrun', 't1/r1'))));
+  assert.equal(await o.isModerator!({ db, uid: 'hr', conversation: about('record', 't1/ann') }), true);
+  assert.equal(await o.isModerator!({ db, uid: 'other', conversation: about('record', 't1/ann') }), false);
+  assert.deepEqual((await reportReaders({ context: { kind: 'record', id: 't1/ann' }, reportedUser: 'boss' })), ['hr']);
+});

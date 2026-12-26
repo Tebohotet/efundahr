@@ -3,11 +3,15 @@ import 'dart:io';
 
 import 'package:efundahr/features/chat/chat_panel.dart';
 import 'package:efundahr/features/chat/chat_setup.dart';
+import 'package:efundahr/features/hours/hours_page.dart';
+import 'package:efundahr/features/hours/my_hours_page.dart';
 import 'package:efundahr/features/payroll/emp201_pages.dart';
 import 'package:efundahr/features/payroll/pay_run_page.dart';
 import 'package:efundahr/features/payroll/payslips.dart';
+import 'package:efundahr/features/people/invite_link.dart';
 import 'package:efundahr/features/people/next_steps.dart';
 import 'package:efundahr/models/help_book.dart';
+import 'package:efundahr/models/hours.dart';
 import 'package:efundahr/models/models.dart';
 import 'package:efundahr/models/open_items.dart';
 import 'package:efundahr/models/status_book.dart';
@@ -133,6 +137,7 @@ void main() {
       expect(HrChat.route(RouteSettings(name: path)), isNotNull, reason: path);
     }
     expect(HrChat.route(const RouteSettings(name: '/')), isNull);
+    expect(HrChat.route(const RouteSettings(name: '/join/abc')), isNotNull);
   });
 
   testWidgets('new message: search a person and choose', (tester) async {
@@ -175,5 +180,66 @@ void main() {
     expect(opened, isTrue);
     await show({'status': 'active'});
     expect(find.text('Before you can be paid'), findsNothing);
+  });
+
+  int at(String day, String time) => DateTime.parse('${day}T$time:00+02:00').millisecondsSinceEpoch;
+  WorkTime worked(String day, String from, String? to, {String status = 'waiting'}) => WorkTime('$day$from', {
+        'date': day, 'week': weekOf(day), 'from': at(day, from), 'to': to == null ? null : at(day, to), 'breakMinutes': 0, 'status': status,
+        'minutes': to == null ? 0 : (at(day, to) - at(day, from)) ~/ 60000,
+      });
+
+  test('hours: South African time, weeks, and a streak that a day off does not break', () {
+    expect(saTime(at('2026-11-02', '08:05')), '08:05');
+    expect(saDate(at('2026-11-02', '00:30')), '2026-11-02');
+    expect([weekOf('2026-11-08'), addDays('2026-12-31', 1), duration(450)], ['2026-11-02', '2027-01-01', '7 h 30']);
+    final shifts = [for (final d in ['02', '03', '05', '06']) Shift({'date': '2026-11-$d', 'start': '08:00', 'end': '16:00'})];
+    final times = [worked('2026-11-02', '09:00', '16:00'), worked('2026-11-03', '08:10', '16:00'), worked('2026-11-05', '07:55', '16:00')];
+    expect(shiftStreak(shifts, times, '2026-11-06'), 2, reason: 'late on the 2nd, today is not over');
+    expect(shiftStreak(shifts, times, '2026-11-07'), 0, reason: 'nothing on the 6th');
+  });
+
+  testWidgets('my hours on a phone: clock out, break, and the reason of a supervisor', (tester) async {
+    tester.view.physicalSize = const Size(340, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final refused = WorkTime('x', {...worked('2026-11-02', '08:00', '16:00', status: 'rejected').data, 'decisionNote': 'The shop was closed'});
+    await tester.pumpWidget(MaterialApp(
+      theme: efundaTheme(),
+      home: Scaffold(body: MyHoursView(ids: const {'tenantId': 't'}, shifts: const [], times: [worked('2026-11-03', '08:00', null, status: 'running'), refused], now: at('2026-11-03', '10:00'))),
+    ));
+    expect(find.text('You are at work since 08:00'), findsOneWidget);
+    expect(find.text('Take a break'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.textContaining('The shop was closed'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('The shop was closed'));
+    await tester.pumpAndSettle();
+    expect(find.text('I do not agree'), findsOneWidget);
+  });
+
+  testWidgets('hours of a week: a question must be looked at, the rest is approved together', (tester) async {
+    Map<String, dynamic> day(String id, List<String> questions) => {
+          'date': '2026-11-02', 'shift': {'start': '08:00', 'end': '16:00'}, 'done': '9 trips', 'questions': questions,
+          'times': [{'id': id, 'start': '08:00', 'end': '16:00', 'breakMinutes': 0, 'minutes': 480, 'status': 'waiting', 'paid': false}],
+        };
+    final data = {
+      'week': '2026-11-02', 'older': ['2026-10-26'],
+      'people': [
+        {'name': 'Ann Demo', 'hours': 8, 'days': [day('a', const [])]},
+        {'name': 'Ben Demo', 'hours': 8, 'days': [day('b', const ['Worked, but not clocked.'])]},
+      ],
+    };
+    List<String>? approved;
+    await tester.pumpWidget(MaterialApp(theme: efundaTheme(), home: Scaffold(body: HoursReviewView(data: data, onWeek: (_) {}, onChange: (_) {}, onDecide: (ids, _) => approved = ids))));
+    expect(find.text('2026-10-26'), findsOneWidget);
+    await tester.tap(find.text('Approve 1 without questions'));
+    expect(approved, ['a']);
+  });
+
+  test('an invitation for WhatsApp: the number, the link, and no name', () {
+    final u = whatsApp(inviteText('Sunrise & Co', 'https://x.test/#/join/abc'), '+27 82 123 4567');
+    expect('$u', startsWith('https://wa.me/27821234567?text=Hello'));
+    expect(u.queryParameters['text'], contains('https://x.test/#/join/abc'));
+    expect(u.queryParameters['text'], contains('Sunrise & Co'));
   });
 }

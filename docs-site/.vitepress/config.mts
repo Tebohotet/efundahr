@@ -25,6 +25,7 @@ export default defineConfig({
         items: [
           { text: 'Signing in', link: '/getting-started/signing-in' },
           { text: 'My record (employees)', link: '/getting-started/my-record' },
+          { text: 'My hours (employees)', link: '/getting-started/my-hours' },
         ],
       },
       {
@@ -41,6 +42,7 @@ export default defineConfig({
         text: 'Payroll',
         items: [
           { text: 'Pay details', link: '/payroll/pay-details' },
+          { text: 'Hours and shifts', link: '/payroll/hours' },
           { text: 'Pay runs', link: '/payroll/pay-runs' },
           { text: 'Payslips and the tax year', link: '/payroll/payslips' },
           { text: 'Bank file', link: '/payroll/bank-file' },

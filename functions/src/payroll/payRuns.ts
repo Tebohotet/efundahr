@@ -2,6 +2,8 @@
 // No money moves here: an approved run is the list of what must be paid.
 import { FieldValue, type Transaction } from 'firebase-admin/firestore';
 import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/https';
+import { tellPayRun } from '../chat/notices';
+import { approvedTime, payTime, type ApprovedTime } from '../hours/payTime';
 import { auditIn } from '../lib/audit';
 import { db } from '../lib/db';
 import { requireAuth, requireEditor, type MemberDoc } from '../lib/guards';
@@ -63,6 +65,8 @@ export interface LineDoc extends LineFigures {
   included: boolean;
   input: PeriodInput;
   payType: PayDetails['payType'];
+  /** Approved time that is paid with this line. Empty when hours were typed instead of clocked. */
+  timeEntries: string[];
   /** The tax that was deducted before, as it was when the figures were made. Approval checks that it is still so. */
   yearBefore: { units: number; payeCents: number };
 }
@@ -73,13 +77,19 @@ const before = (y: YearDoc | undefined) => ({ units: y?.total.units ?? 0, payeCe
 /** periodProblem checked that there is a table for this date. */
 const taxYearOf = (run: Period): string => taxTableFor(taxDateOf(run))!.version;
 
-function lineDoc(e: Person, pay: PayDetails, priv: FirebaseFirestore.DocumentData | undefined, old: Pick<LineDoc, 'input' | 'included'> | undefined, run: Period, sdlLiable: boolean, year: YearDoc | undefined): LineDoc {
+function lineDoc(e: Person, pay: PayDetails, priv: FirebaseFirestore.DocumentData | undefined, old: Pick<LineDoc, 'input' | 'included'> | undefined, run: Period, sdlLiable: boolean, year: YearDoc | undefined, time: ApprovedTime | undefined): LineDoc {
   const input = old?.input ?? NO_INPUT;
+  // Clocked and approved hours, unless somebody typed hours for this person. Never both.
+  const typed = Object.keys(input.hours).length > 0;
+  const f = lineFigures(e, pay, priv, time && !typed ? { ...input, hours: time.hours } : input, run, sdlLiable, year);
+  if (time?.open) f.warnings.unshift(`${time.open === 1 ? '1 clocked time is' : `${time.open} clocked times are`} not approved yet${pay.payType === 'hourly' ? ', and not in this run' : ''}.`);
+  if (time?.entries.length && typed) f.warnings.unshift('The hours were typed. The approved clocked time stays open, so check that it is not paid twice.');
   return {
     name: `${e.firstName} ${e.lastName}`, employeeNumber: e.employeeNumber, occupation: e.occupation ?? null,
     included: old?.included ?? true, input, payType: pay.payType,
     yearBefore: before(year),
-    ...lineFigures(e, pay, priv, input, run, sdlLiable, year),
+    timeEntries: typed ? [] : time?.entries ?? [],
+    ...f,
   };
 }
 
@@ -93,13 +103,14 @@ async function buildLines(tx: Transaction, tenantId: string, run: Period, runId:
   const priv = await all('employeePrivate');
   const years = new Map((await tx.get(db.collection(`tenants/${tenantId}/yearTotals`).where('taxYear', '==', taxYearOf(run)))).docs.map((d) => [d.data().employeeId as string, d.data() as YearDoc]));
   const old = runId ? await all(`payRuns/${runId}/lines`) : new Map<string, FirebaseFirestore.DocumentData>();
+  const time = await approvedTime(tx, tenantId, run.periodEnd, people, pay);
   const lines = new Map<string, LineDoc>();
   const missing: { employeeId: string; name: string; reason: string }[] = [];
   for (const [employeeId, data] of people) {
     const e = data as Person;
     const details = pay.get(employeeId) as PayDetails | undefined;
     const answer = belongs(e, details, run);
-    if (answer === 'yes') lines.set(employeeId, lineDoc(e, details!, priv.get(employeeId), old.get(employeeId) as LineDoc | undefined, run, tenant.sdlLiable, years.get(employeeId)));
+    if (answer === 'yes') lines.set(employeeId, lineDoc(e, details!, priv.get(employeeId), old.get(employeeId) as LineDoc | undefined, run, tenant.sdlLiable, years.get(employeeId), time.get(employeeId)));
     else if (answer !== 'no') missing.push({ employeeId, name: `${e.firstName} ${e.lastName}`, reason: answer.missing });
   }
   return { lines, missing, old, sdlLiable: tenant.sdlLiable as boolean };
@@ -174,7 +185,8 @@ export const savePayRunLine = onCall(async (req) => {
     const year = (await tx.get(db.doc(`tenants/${tenantId}/yearTotals/${yearId(taxYearOf(run), employeeId)}`))).data() as YearDoc | undefined;
     if (!old || !e || !pay) throw new HttpsError('not-found', 'This person is not in the pay run.');
     if (belongs(e as Person, pay as PayDetails, run) !== 'yes') throw new HttpsError('failed-precondition', 'The record of this person changed. Choose Refresh first.');
-    const line = lineDoc(e as Person, pay as PayDetails, priv, { input: input ?? old.input, included: input ? old.included : included }, run, run.sdlLiable, year);
+    const time = (await approvedTime(tx, tenantId, run.periodEnd, new Map([[employeeId, e]]), new Map([[employeeId, pay]]))).get(employeeId);
+    const line = lineDoc(e as Person, pay as PayDetails, priv, { input: input ?? old.input, included: input ? old.included : included }, run, run.sdlLiable, year, time);
     tx.set(ref.collection('lines').doc(employeeId), line);
     tx.update(ref, { ...touched(run, by), totals: totalsOf(lines.map((d) => (d.id === employeeId ? line : (d.data() as LineDoc)))) });
     auditIn(tx, tenantId, { action: 'payrun.line', actorUid: by, targetId: employeeId, details: { number: run.number, included: line.included } });
@@ -202,7 +214,7 @@ export const refreshPayRun = onCall(async (req) => {
 export const submitPayRun = onCall(async (req) => {
   const { by, p, tenantId } = await start(req, ['admin', 'payroll']);
   const runId = id(p.runId, 'runId');
-  return db.runTransaction(async (tx) => {
+  const r = await db.runTransaction(async (tx) => {
     const { ref, run } = await runIn(tx, tenantId, runId);
     const built = await buildLines(tx, tenantId, run, runId);
     const f = figures(built);
@@ -215,6 +227,8 @@ export const submitPayRun = onCall(async (req) => {
     if (same) auditIn(tx, tenantId, { action: 'payrun.submit', actorUid: by, targetId: runId, details: { number: run.number, people: f.totals.people, netCents: f.totals.netCents } });
     return { status: same ? 'submitted' : 'draft', changed: !same };
   });
+  if (!r.changed) await tellPayRun(tenantId, runId, by, 'This pay run is ready. Somebody who did not work on it must look at it, and approve it or send it back.', 'Waiting');
+  return r;
 });
 
 /** Part of the approval: adds the run to everybody's totals of the tax year and makes the payslips. */
@@ -262,9 +276,12 @@ export const decidePayRun = onCall(async (req) => {
     const employer: Employer = { name: t.legalName ?? t.name, address: t.address ?? null, payeRef: t.payeRef ?? null, uifRef: t.uifRef ?? null, sdlRef: t.sdlRef ?? null };
     if (to === 'approved') {
       const { payeCents, sdlCents, uifCents } = run.totals;
+      const lines = (await tx.get(ref.collection('lines'))).docs.map((d) => d.data() as LineDoc).filter((l) => l.included);
+      const markPaid = await payTime(tx, tenantId, runId, lines.flatMap((l) => l.timeEntries ?? []));
       const writeMonth = await addToMonth(tx, tenantId, run, { runId, number: run.number, payeCents, sdlCents, uifCents });
       await writePayslips(tx, tenantId, runId, run, employer);
       writeMonth();
+      markPaid();
     }
     tx.update(ref, {
       status: to, note, version: run.version + 1, updatedAt: FieldValue.serverTimestamp(),
@@ -275,6 +292,7 @@ export const decidePayRun = onCall(async (req) => {
       details: { number: run.number, to, ...(note ? { note } : {}), ...(own?.included ? { ownPayIncluded: true } : {}), ...(override ? { soleAdminOverride: true } : {}) },
     });
   });
+  await tellPayRun(tenantId, runId, by, to === 'approved' ? 'The pay run is approved. The payslips are made, and the bank file can be downloaded.' : `The pay run was sent back: ${note}`, to === 'approved' ? 'Approved' : 'Sent back');
   return { ok: true };
 });
 

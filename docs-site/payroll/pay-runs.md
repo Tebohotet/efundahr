@@ -15,7 +15,7 @@ Let a payroll practitioner check your first pay run before you pay anybody with 
 
 1. Open **Pay runs** and choose **New**. Give the period and the pay date.
 2. Look at **Not in this run**: it says who was left out and why.
-3. Choose a person to fill in what is different this time: hours, overtime, bonus, commission, leave paid out, a loan. Someone paid per hour always needs hours.
+3. Choose a person to fill in what is different this time: hours, overtime, bonus, commission, leave paid out, a loan. Someone paid per hour always needs hours. For people who [clock](/payroll/hours), approved time is filled in by itself.
 4. Choose **Send for approval**.
 
 | You want to | Do this |

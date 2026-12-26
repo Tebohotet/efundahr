@@ -7,6 +7,16 @@ export type WorkerType = (typeof WORKER_TYPES)[number];
 /** The apps a person can come from. 'manual' = captured in eFundaHR. */
 export const SOURCES = ['manual', 'efundasa', 'catholicsa', 'ilapha', 'other'] as const;
 
+/** How the hours of somebody are kept. Set by an administrator. */
+export interface TimeSettings {
+  /** Clocks in and out. With pay per hour these hours are paid; with a salary they are only a check. */
+  clock: boolean;
+  /** The work can be counted, for example answered questions. */
+  proof: boolean;
+  /** Normally works on Sundays: then a Sunday hour is 1.5 times instead of double. */
+  sundays: boolean;
+}
+
 export interface EmployeeFacts extends PaperMaps {
   occupation?: string | null;
   startDate?: string | null;

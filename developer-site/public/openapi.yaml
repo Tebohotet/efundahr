@@ -53,6 +53,30 @@ paths:
         "200": { $ref: "#/components/responses/Employee" }
         "401": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
+  /work:
+    put:
+      summary: What somebody did on a day in your app
+      description: Sending the same day again replaces it. It does not pay anybody.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [externalRef, date, count, what]
+              properties:
+                externalRef: { type: string, maxLength: 128 }
+                date: { type: string, format: date }
+                count: { type: integer, minimum: 0 }
+                what: { type: string, minLength: 2, maxLength: 60, example: requests answered }
+                first: { type: string, nullable: true, example: "08:05" }
+                last: { type: string, nullable: true, example: "16:40" }
+      responses:
+        "200": { description: Saved, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean } } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
 components:
   securitySchemes:
     key: { type: http, scheme: bearer, description: "efhr_<key id>_<secret>, from Connected apps" }

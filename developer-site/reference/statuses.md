@@ -70,6 +70,18 @@ Group name in code: `payRun`
 | `approved` | Approved | Final. Nothing in it can change. Correct a mistake in the next pay run. | nothing (final) |
 | `cancelled` | Cancelled | Stopped before approval. Nobody is paid from it. | nothing (final) |
 
+## time
+
+Group name in code: `time`
+
+| Status | Shown as | Meaning | Can become |
+| --- | --- | --- | --- |
+| `running` | At work | Clocked in, not out yet. | `waiting` |
+| `waiting` | Waiting for approval | A supervisor must look at it. | `approved`, `rejected` |
+| `approved` | Approved | Counts for the next pay run. | `disputed` |
+| `rejected` | Not accepted | Does not count, with a reason. The employee can object. | `waiting`, `disputed` |
+| `disputed` | Objection | The employee does not agree. A supervisor must look again. | `approved`, `rejected` |
+
 ## emp201
 
 Group name in code: `emp201`

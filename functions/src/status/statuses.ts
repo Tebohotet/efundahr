@@ -50,6 +50,13 @@ export const STATUSES = {
     approved: { label: 'Approved', tone: 'sage', help: 'Final. Nothing in it can change. Correct a mistake in the next pay run.', next: [] },
     cancelled: { label: 'Cancelled', tone: 'red', help: 'Stopped before approval. Nobody is paid from it.', next: [] },
   },
+  time: {
+    running: { label: 'At work', tone: 'sage', help: 'Clocked in, not out yet.', next: ['waiting'] },
+    waiting: { label: 'Waiting for approval', tone: 'brass', help: 'A supervisor must look at it.', next: ['waiting', 'approved', 'rejected'] },
+    approved: { label: 'Approved', tone: 'sage', help: 'Counts for the next pay run.', next: ['disputed'] },
+    rejected: { label: 'Not accepted', tone: 'red', help: 'Does not count, with a reason. The employee can object.', next: ['waiting', 'disputed'] },
+    disputed: { label: 'Objection', tone: 'red', help: 'The employee does not agree. A supervisor must look again.', next: ['approved', 'rejected'] },
+  },
   emp201: {
     open: { label: 'To send', tone: 'brass', help: 'Not declared to SARS yet. More pay runs can still be added to this month.', next: ['declared', 'paid'] },
     declared: { label: 'Sent, to pay', tone: 'brass', help: 'Sent on eFiling. SARS must still be paid.', next: ['paid', 'changed', 'declared'] },

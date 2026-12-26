@@ -28,6 +28,11 @@ const isOpen = async (tenantId: string): Promise<boolean> => {
   const t = (await db.doc(`tenants/${tenantId}`).get()).data();
   return !!t && t.status !== 'suspended';
 };
+/** The business a chat belongs to. Chats about a record or a pay run (notices.ts) have "tenant/id" as their id. */
+function tenantOf(context: { kind?: unknown; id?: unknown } | null | undefined): string {
+  const cid = String(context?.id ?? '');
+  return context?.kind === 'record' || context?.kind === 'payrun' ? cid.split('/')[0] : cid;
+}
 const answers = (roles: Role[]) => roles.includes('admin') || roles.includes('payroll');
 const onlyEmployee = (roles: Role[]) => roles.every((r) => r === 'employee');
 
@@ -46,10 +51,12 @@ async function canTalk({ from, to, context }: CanTalkInput): Promise<CanTalkResu
 async function canSend({ from, conversation }: { from: string; conversation: DocumentData }) {
   const refuse = (reason: string) => ({ ok: false as const, reason });
   // Requests stay possible, also for a suspended business.
-  if (conversation.context?.kind !== 'business') return { ok: true as const };
-  const tenantId = String(conversation.context.id);
+  const kind = conversation.context?.kind;
+  if (kind !== 'business' && kind !== 'record' && kind !== 'payrun') return { ok: true as const };
+  const tenantId = tenantOf(conversation.context);
   if (!(await memberOf(tenantId, from))) return refuse('You have no access to this business any more.');
   if (!(await isOpen(tenantId))) return refuse('This business is suspended. Use Get help.');
+  if (kind !== 'business') return { ok: true as const };
   for (const uid of (conversation.members ?? []) as string[]) {
     if (uid !== from && !(await memberOf(tenantId, uid))) return refuse('This person has no access to the business any more.');
   }
@@ -63,7 +70,7 @@ async function businessesOf(uid: string): Promise<{ tenantId: string; m: MemberD
     .filter((d) => d.ref.path.startsWith('tenants/') && d.data().status === 'active')
     .map((d) => ({ tenantId: d.ref.path.split('/')[1], m: d.data() as MemberDoc }));
 }
-async function adminsOf(tenantId: string): Promise<string[]> {
+export async function adminsOf(tenantId: string): Promise<string[]> {
   if (!ID.test(tenantId)) return [];
   const found = await db.collection(`tenants/${tenantId}/members`).where('roles', 'array-contains', 'admin').where('status', '==', 'active').get();
   return found.docs.map((d) => d.id);
@@ -93,7 +100,7 @@ async function isModerator({ uid, conversation }: { uid: string; conversation: D
   const c = conversation?.context as { kind?: string; id?: string } | null | undefined;
   if (!c?.id) return false;
   if (c.id === APP_TEAM) return c.kind === 'support' && isStaff(uid);
-  return (await memberOf(c.id, uid))?.roles.includes('admin') === true;
+  return (await memberOf(tenantOf(c), uid))?.roles.includes('admin') === true;
 }
 
 export const chatOptions: ChatServerOptions = {
@@ -125,7 +132,7 @@ export const chatOptions: ChatServerOptions = {
  * it belongs to, and to nobody else. The person who was reported never sees it.
  */
 export async function reportReaders(report: DocumentData): Promise<string[]> {
-  const team = String(report.context?.id ?? '');
+  const team = tenantOf(report.context);
   return team === APP_TEAM ? [] : (await adminsOf(team)).filter((uid) => uid !== report.reportedUser);
 }
 export const chatReportToBusiness = onDocumentCreated('chatReports/{reportId}', async (event) => {

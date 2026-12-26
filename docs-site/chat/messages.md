@@ -29,6 +29,17 @@ Do not send ID numbers, bank details or papers in the chat. Add them to the [rec
 
 Hold the message, or right-click on a computer, and choose **Report**. The administrators of your business see the message and up to 15 around it. You can also block a person in the menu of the chat.
 
+## Messages from eFundaHR
+
+eFundaHR writes in the chat when somebody has to do something. Tap the card to open the page.
+
+| Chat | Who is in it | Messages about |
+| --- | --- | --- |
+| The name of a person | The person and the administrators | Papers, bank details, hours, becoming active |
+| Pay run PR0001 | Who prepared it, approvers and administrators | Waiting, approved, sent back |
+
+You can answer there too, and send a document. Papers that must be checked still go on the record. Approving is always done on the page, so that you see what you approve.
+
 ## Limits
 
 | What | Limit |

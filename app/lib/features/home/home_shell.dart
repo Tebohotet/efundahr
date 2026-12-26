@@ -8,6 +8,7 @@ import '../../widgets/account_menu.dart';
 import '../../widgets/common.dart';
 import '../company/company_page.dart';
 import '../connections/connections_page.dart';
+import '../hours/my_hours_page.dart';
 import '../payroll/pay_runs_page.dart';
 import '../people/employee_page.dart';
 import '../people/employees_page.dart';
@@ -59,6 +60,8 @@ class HomeShell extends StatelessWidget {
             FrameTab(label: 'Pay runs', help: 'payRuns', icon: Icons.payments_outlined, selectedIcon: Icons.payments, page: PayRunsPage(me: me)),
           if (me.employeeId != null && me.has(Roles.employee))
             FrameTab(label: 'My record', help: 'myRecord', icon: Icons.person_outline, selectedIcon: Icons.person, page: EmployeeView(me: me, employeeId: me.employeeId!)),
+          if (me.employeeId != null && me.has(Roles.employee))
+            FrameTab(label: 'Hours', help: 'myHours', icon: Icons.schedule_outlined, selectedIcon: Icons.schedule, page: MyHoursPage(me: me)),
           if (me.isAdmin) ...[
             FrameTab(label: 'Access', help: 'access', icon: Icons.key_outlined, selectedIcon: Icons.key, page: TeamPage(me: me)),
             FrameTab(label: 'Company', help: 'company', icon: Icons.business_outlined, selectedIcon: Icons.business, page: CompanyPage(tenantId: me.tenantId)),

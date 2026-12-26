@@ -34,6 +34,7 @@ Authorization: Bearer efhr_<key id>_<secret>
 | `POST /v1/employees` | Yes | Send a person. They arrive as a draft |
 | `GET /v1/employees/{id}` | Yes | Where a person stands |
 | `GET /v1/employees?externalRef=` | Yes | The same, by your own id |
+| `PUT /v1/work` | Yes | [What somebody did](/api/work) on a day |
 
 ## What the API will never do
 

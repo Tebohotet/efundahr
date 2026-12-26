@@ -2,7 +2,13 @@
 // It knows what our functions use, and like the real one it refuses a transaction that reads after writing.
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
+import { outbox, type Notice } from '../chat/notices';
 import { adminAuth, db } from '../lib/db';
+
+
+
+/** Messages that eFundaHR would put in the chat. */
+export const notices: Notice[] = [];
 
 type Data = Record<string, any>;
 const store = new Map<string, { data: Data; version: number }>();
@@ -92,6 +98,7 @@ function commit(queue: (() => void)[]) {
 
 /** Points the real `db`, `adminAuth` and Storage objects at memory. */
 export function useFakes(): void {
+  outbox.post = async (n) => void notices.push(n);
   Object.assign(db, {
     doc: ref,
     collection,
@@ -143,6 +150,7 @@ export function reset(): void {
   store.clear();
   files.clear();
   users.clear();
+  notices.length = 0;
 }
 export const read = (path: string): Data | undefined => store.get(path)?.data;
 export const seed = (path: string, data: Data): void => put(path, resolve(data));

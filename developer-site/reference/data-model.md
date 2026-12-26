@@ -28,6 +28,7 @@ All times are server times. "Server only" means the rules refuse every read and 
 | `bank` | `{status, name, last4, note}`, group `bank` |
 | `checks`, `checkExpires`, `checkNotes`, `docs` | One entry per paper. Same shape as Ilapha, read by `DocRecord.fromMaps`. Group `document` |
 | `loginUid`, `invitedAt` | The login of this employee |
+| `time` | `{clock, proof, sundays}`: how the hours are kept |
 | `appRefs` | `{app: externalRef}`: other apps where the same person has a role |
 
 ### `payDetails/{employeeId}`
@@ -55,6 +56,10 @@ Read by administrators, payroll and approvers.
 ### `emp201/{YYYY-MM}`
 
 Read by administrators, payroll, approvers and viewers. `status` (group `emp201`), `dueDate`, `runs` (what each pay run added), `payeCents`, `sdlCents`, `uifCents`, `liabilityCents`, `eti`, `payablePayeCents`, `payableCents`, `paidCents`, `paidOn`, `reference`, `version`.
+
+### `times/{id}`, `shifts/{employeeId}_{date}`, `workDone/{employeeId}_{date}`
+
+Read by the employee; supervisors use `hoursReview`. See [Hours](/overview/hours).
 
 ### `payslips/{runId}_{employeeId}`
 
@@ -85,6 +90,10 @@ Server only. Which business and app a key belongs to, and the hash of its secret
 ## `chats/{id}` and the other `chat…` collections
 
 Of the chat package: see [Chat](/overview/chat#what-is-stored). `chats/{id}/members` has the same name as the members of a business, so check the path.
+
+## `inviteLinks/{hash}`
+
+Server only. `tenantId`, `employeeId`, `by`, `expiresAt`. The id is the hash of the link, so the link itself is nowhere.
 
 ## `appLogs/{id}`
 

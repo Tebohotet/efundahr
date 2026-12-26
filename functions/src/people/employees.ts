@@ -1,5 +1,6 @@
 import { FieldValue } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { tellRecord } from '../chat/notices';
 import { audit, auditIn } from '../lib/audit';
 import { db } from '../lib/db';
 import { requireAuth, requireEditor, requireMember } from '../lib/guards';
@@ -63,6 +64,7 @@ export const setEmployeeStatus = onCall(async (req) => {
     });
     auditIn(tx, tenantId, { action: 'employee.status', actorUid: by, targetId: ref.id, details: { from: e.status, to } });
   });
+  if (to === 'active') await tellRecord(tenantId, ref.id, by, 'Everything is in order. You are active, and can be in a pay run.', 'Active');
   return { ok: true };
 });
 

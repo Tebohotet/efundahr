@@ -30,6 +30,9 @@ Not legal advice. A privacy lawyer must review the agreements before real people
 7. **People type their own private numbers.** They cannot read them back, and after the ID was checked they cannot change them.
 8. **An API key can invite people**, so a leaked key can make a login. That login sees one empty record and can chat with administrators and payroll, but cannot be paid without the checks of two people. Stop a leaked key at once.
 
+9. **An invitation link opens only an empty record**, once, for 7 days. The server keeps a hash. Whoever used it still needs the checks of two people before they can be paid, and the administrators see the email address.
+10. **Location is never used for hours.**
+
 ## Still to decide
 
 - How long to keep records of people who left, and of applicants who were not hired

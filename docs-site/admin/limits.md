@@ -14,11 +14,11 @@ Read this before you decide to use it, and tell your accountant.
 
 ## People
 
-- There is no leave, no time clock and no roster. Hours are typed in the pay run.
+- There is no leave yet. [Hours](/payroll/hours) has a list of what it does not do.
 - There are no job applications, offers or contracts to sign yet.
 - An ID number is checked for typing mistakes, not with Home Affairs. A bank account is compared with the letter by a person, not with the bank.
 - There is no import of many people from a file.
-- There are no reminders outside the app: no email or message when something waits.
+- There are no reminders outside the app: there is a message in the chat, but no email or notification when the app is closed.
 
 ## The app
 

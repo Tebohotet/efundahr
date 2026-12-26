@@ -23,7 +23,8 @@ To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
 - [ ] Step 2f: IRP5 and EMP501, before May 2027
 - [x] Step 3a: invitation, people fill in their own details, what is left before they can be paid
 - [ ] Step 3b: "Is this person paid?" in eFundaSA, CatholicSA and Ilapha (Teboho allows changes in all three). Needs `efundahr-dev`
-- [ ] Step 3c: hours: shifts, clocking, proof of work from the helpdesk, approved hours into the pay run
+- [x] Step 3c: hours: shifts, clocking, proof of work from the helpdesk, approved hours into the pay run
+- [x] Invitation as a link for WhatsApp; cards in the chat when something waits
 - [ ] Step 4: jobs: public advert, application, panel, interview, offer, contract (needs a decision on `efunda_sign`)
 - [ ] Step 5: totals of Ilapha drivers for the record; Ilapha keeps calculating and paying the commission
 - [ ] Step 6: tenders, suppliers and payment requests
@@ -77,10 +78,15 @@ To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
   same person can also start a business of their own (Teboho, 2026-12-26).
 - **D32. Being logged in is not proof of work, and a streak never decides pay.** The app shows the difference between planned,
   clocked and done. A person approves the hours, and the employee can dispute them.
+- **D33. An invitation can be a link** (Teboho: people use WhatsApp). It opens only an empty record, once, for 7 days, and the
+  administrators see which email address was used. Signing in still needs an email address. Signing in with a phone number is
+  possible in Firebase, but every SMS costs money: not built.
+- **D34. The chat tells, the page decides.** Cards say what waits; approving is done where the figures are.
+- **D35. Overtime starts after 9 hours a day or the ordinary hours of the week**, and hours are rounded up for the worker.
 
 ## Waiting on
 
 - Lawyer: worker status of e-hailing drivers under the proposed labour law changes, the notice of the chat, how long to keep records, the operator agreement, worker types for drivers and clergy
-- A payroll practitioner to check the step 2 calculations
+- A payroll practitioner to check the step 2 calculations and the overtime rules of step 3c
 - Which bank CatholicSA, eFundaSA and Ilapha pay from (each sets it under Company), and a test there
 - Whether each business pays more than R500 000 in wages a year (SDL)

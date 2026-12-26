@@ -72,7 +72,7 @@
       "summary": "Details, papers, bank details, ID and tax numbers, pay and payslips of one person.",
       "steps": [
         "Fill in the details, with the email address, and the pay.",
-        "Choose Invite to fill in their details, so that the person adds the ID number, papers and bank details. Or add them yourself.",
+        "Choose Invite to fill in their details, and send a link on WhatsApp or an email. The person adds the ID number, papers and bank details. Or add them yourself.",
         "Open each paper with the eye, then accept it or say why not.",
         "Another administrator compares the bank details with the bank letter.",
         "When everything is in order, choose Change to Active."
@@ -145,7 +145,8 @@
       "tips": [
         "A salary changed or somebody new became Active? Choose Refresh.",
         "A red text next to a name must be solved first. Other texts only ask you to look.",
-        "Payslips are made when the run is approved."
+        "Payslips are made when the run is approved.",
+        "People who clock: approved time is filled in by itself. Hours that you type replace it."
       ],
       "limits": [
         "Whoever worked on a run cannot approve it, unless there is nobody else.",
@@ -293,7 +294,8 @@
       "tips": [
         "Employees can write to administrators and payroll. Everybody else can write to each other.",
         "Do not send ID numbers, bank details or papers here. Add them to the record of the person.",
-        "You do not know whom to ask? Choose Get help."
+        "You do not know whom to ask? Choose Get help.",
+        "eFundaHR writes here too, when a paper, bank details, hours or a pay run needs somebody. Tap the card to open the page."
       ],
       "limits": [
         "Messages are deleted after 90 days.",
@@ -399,6 +401,69 @@
         "It is a list to read. It is changed in the code, in devlog.json."
       ],
       "link": null
+    },
+    "join": {
+      "title": "Your invitation",
+      "summary": "Your employer asks you to fill in your own details, so that you can be paid.",
+      "steps": [
+        "Check that you know this business.",
+        "Type an email address that you can read, and choose Continue.",
+        "Sign in with that address: with Google, or choose Use email and password instead and then Set or forgot password?.",
+        "Open Fill in my details."
+      ],
+      "tips": [
+        "No email address? Make one first, for example at Google. It is free."
+      ],
+      "limits": [
+        "The link works once, for 7 days. Ask for a new one when it stopped.",
+        "eFundaHR never asks for your bank PIN or password."
+      ],
+      "link": "/getting-started/signing-in"
+    },
+    "myHours": {
+      "title": "My hours",
+      "summary": "Clock in when you start and out when you stop. Your supervisor approves the time.",
+      "steps": [
+        "Choose Clock in when you start.",
+        "Choose Take a break and Back to work.",
+        "Choose Clock out when you stop.",
+        "Forgot it? Choose Add missing time and say why."
+      ],
+      "tips": [
+        "Not accepted, or changed? Open the time to see the reason. Choose I do not agree when it is wrong.",
+        "Paid per hour: approved time is in the next pay run. With a salary it is only a check.",
+        "Shifts in a row are a well done. They never change your pay."
+      ],
+      "limits": [
+        "You cannot approve your own time.",
+        "Time that is already in a pay run cannot change. Add the missing time as a new line.",
+        "It needs internet. No internet? Add the time later.",
+        "The app does not see where you are."
+      ],
+      "link": "/getting-started/my-hours"
+    },
+    "hours": {
+      "title": "Hours of everybody",
+      "summary": "One week: what was planned, what was clocked and what was really done.",
+      "steps": [
+        "Payroll: choose Plan shifts.",
+        "Read the questions. They work both ways: somebody clocked without any work, or worked without clocking.",
+        "Ask the person before you change anything.",
+        "Choose Approve, Change or Not accepted. Approve ... without questions does the rest together.",
+        "Look at older weeks that still wait."
+      ],
+      "tips": [
+        "A day without recorded work may have been a quiet day. Somebody who was there must be paid.",
+        "Switch on Hours for a person on the record, under VII.",
+        "Approved too late for a pay run? It is in the next one."
+      ],
+      "limits": [
+        "The app never takes off time by itself.",
+        "You cannot approve your own time, or time that you typed.",
+        "Leave is not in the app yet. Remove the shifts of those days.",
+        "A public holiday that somebody did not work is not paid by itself. Add those hours in the pay run."
+      ],
+      "link": "/payroll/hours"
     }
   },
   "courses": [
@@ -407,9 +472,11 @@
       "title": "eFundaHR for employees",
       "description": "Sign in, open your payslip, add papers and ask for help.",
       "lessons": [
+        "join",
         "signIn",
         "myRecord",
         "payslip",
+        "myHours",
         "chat",
         "getHelp"
       ]
@@ -424,6 +491,7 @@
         "people",
         "employee",
         "access",
+        "hours",
         "company",
         "activityLog",
         "connectedApps",
@@ -439,6 +507,7 @@
       "lessons": [
         "signIn",
         "overview",
+        "hours",
         "people",
         "payRuns",
         "payRun",
@@ -454,6 +523,7 @@
       "description": "Check a pay run, and approve it or send it back.",
       "lessons": [
         "signIn",
+        "hours",
         "payRuns",
         "payRun",
         "chat"

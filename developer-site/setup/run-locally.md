@@ -37,6 +37,7 @@ cd ../app && flutter run -d chrome --dart-define=USE_EMULATORS=true
 | `approver@demo.test` | Approver of pay runs |
 | `accountant@demo.test` | Accountant (viewer) |
 | `limpho@demo.test`, `thandi@demo.test` | Employees |
+| `johan@demo.test` | Employee, paid per hour, clocks in and out |
 | `staff@demo.test` | eFundaHR staff |
 
 The password for all of them is `Demo-Pass-2026`. They exist only in the emulator. Stopping it deletes everything.
