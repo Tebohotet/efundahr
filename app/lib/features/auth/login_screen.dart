@@ -160,6 +160,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       onPressed: _busy ? null : () => setState(() => _useEmail = !_useEmail),
                       child: Text(_useEmail ? 'Use Google Sign-In instead' : 'Use email and password instead'),
                     ),
+                  TextButton(onPressed: () => Navigator.of(context).pushNamed('/jobs'), child: const Text('Look for a job')),
                   TextButton(onPressed: () => launchUrl(Uri.parse(Env.docsUrl)), child: const Text('Help')),
                   const PoweredByBadge(),
                 ]),

@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/hours.dart';
+import '../models/jobs.dart';
 import '../models/models.dart';
 
 /// Everything the app reads. It never writes here: see HrApi.
@@ -68,6 +69,22 @@ class Repository {
 
   static Stream<List<Shift>> myShifts(String t, String e) =>
       _db.collection('tenants/$t/shifts').where('employeeId', isEqualTo: e).where('week', whereIn: _weeks(8, 4)).snapshots().map((s) => [for (final d in s.docs) Shift(d.data())]);
+
+  /// Open jobs of every business. Also for somebody who is not signed in.
+  static Stream<List<JobData>> publicJobs() => _db.collection('publicJobs').orderBy('closes').limit(500).snapshots().map((s) => [for (final d in s.docs) JobData(d.id, d.data())]);
+  static Stream<JobData?> publicJob(String id) => _db.doc('publicJobs/$id').snapshots().map((d) => d.exists ? JobData(d.id, d.data()!) : null);
+
+  static Stream<List<JobData>> myApplications(String uid) => _db.collection('applications').where('uid', isEqualTo: uid).snapshots().map((s) => [for (final d in s.docs) JobData(d.id, d.data())]);
+  static Stream<JobData?> application(String id) => myApplications(id.substring(id.indexOf('_') + 1)).map((all) => all.where((a) => a.id == id).firstOrNull);
+  static Stream<Map<String, dynamic>?> person(String uid) => _db.doc('people/$uid').snapshots().map((d) => d.data());
+
+  /// The jobs of a business: all for an administrator, otherwise where this person is on the panel. The newest first.
+  static Stream<List<JobData>> jobs(Member me) {
+    final all = _db.collection('tenants/${me.tenantId}/jobs');
+    return (me.isAdmin ? all : all.where('panel', arrayContains: me.uid))
+        .snapshots()
+        .map((s) => [for (final d in s.docs) JobData(d.id, d.data())]..sort((a, b) => b.text('number').compareTo(a.text('number'))));
+  }
 
   static Stream<List<Member>> members(String t) =>
       _db.collection('tenants/$t/members').orderBy('displayName').snapshots().map((s) => [for (final d in s.docs) Member.fromDoc(d)]);

@@ -1,14 +1,15 @@
 # Training your people
 
-The help in the app is also a set of short courses, one for each role:
+The help in the app is also a set of short courses, one for each role, and one for applicants:
 
 | Course | Lessons |
 | --- | --- |
 | Employees | 7 |
-| Administrators | 12 |
+| Administrators | 14 |
 | Payroll officers | 10 |
 | Approvers | 5 |
 | Accountants | 4 |
+| People who apply for a job | 3 |
 
 Every lesson is about one page of the app: what it is for, what to do, what is good to know and what is not possible.
 

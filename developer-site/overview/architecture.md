@@ -41,4 +41,4 @@ Firestore, Storage and functions are in `africa-south1` (Johannesburg).
 
 ## What comes next
 
-Payment requests (refunds and suppliers), then job applications. Each becomes a new folder in `functions/src` and `app/lib/features`, with its statuses added to the list.
+Tenders and payment requests (refunds and suppliers). Each becomes a new folder in `functions/src` and `app/lib/features`, with its statuses added to the list.

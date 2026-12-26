@@ -464,6 +464,100 @@
         "A public holiday that somebody did not work is not paid by itself. Add those hours in the pay run."
       ],
       "link": "/payroll/hours"
+    },
+    "publicJobs": {
+      "title": "Jobs",
+      "summary": "Every open job. You do not need an account to look.",
+      "steps": [
+        "Search for a job, a business or a town.",
+        "Open it and read what is asked.",
+        "Choose Apply.",
+        "Know somebody who fits? Choose Share on WhatsApp."
+      ],
+      "tips": [
+        "Applying is free. Somebody asks for money? Then it is a scam: report it."
+      ],
+      "limits": [
+        "You see open jobs only.",
+        "You get no message when a new job appears."
+      ],
+      "link": "/jobs/applying"
+    },
+    "apply": {
+      "title": "Apply",
+      "summary": "Your answers and documents for one job.",
+      "steps": [
+        "No account yet? Choose Make an account, and open the email.",
+        "Fill in the form and add the documents.",
+        "Choose Save for later, or Send application."
+      ],
+      "tips": [
+        "Your name, phone and town are filled in the next time.",
+        "Write about the points in the advert. That is what the panel looks at."
+      ],
+      "limits": [
+        "After sending you cannot change it. Use the chat to add something.",
+        "You can apply once for each job.",
+        "Do not write your ID number, health, religion or family situation."
+      ],
+      "link": "/jobs/applying"
+    },
+    "myApplications": {
+      "title": "My applications",
+      "summary": "Every job you applied for, at every business.",
+      "steps": [
+        "Interview: choose I will be there, or Another time.",
+        "Offer: read it well, and choose Accept or Refuse before the last day.",
+        "Accepted? Go to the first page and choose Fill in my details."
+      ],
+      "tips": [
+        "You get a message in the chat when something changes. You can answer there.",
+        "Your account stays yours, also when you work somewhere else."
+      ],
+      "limits": [
+        "Stop this application deletes your files at once. You cannot apply for the same job again.",
+        "You get no notification when the app is closed."
+      ],
+      "link": "/jobs/applying"
+    },
+    "jobs": {
+      "title": "Jobs of your business",
+      "summary": "Adverts, and the panels that look at the applications.",
+      "steps": [
+        "Administrators: choose New and fill in the job. Choose at least two people for the panel.",
+        "Read it again, then choose Publish.",
+        "Panel: open the job where you are asked to score."
+      ],
+      "tips": [
+        "Write in the points what really matters for the work. Everybody is scored on the same points.",
+        "Say what it pays. You get better applications."
+      ],
+      "limits": [
+        "The points and the documents cannot change after publishing.",
+        "Tenders are not here yet."
+      ],
+      "link": "/jobs/hiring"
+    },
+    "job": {
+      "title": "One job",
+      "summary": "From application to offer.",
+      "steps": [
+        "Panel: open the files and choose Score. Do you know the applicant? Say so.",
+        "Administrators: tick applicants, then Shortlist or Not successful.",
+        "Choose Plan interview. For a video meeting, paste a link of Google Meet or Teams.",
+        "Choose Make an offer. When the person accepts, the employee record is made.",
+        "Then upload the signed contract, and fill in the pay."
+      ],
+      "tips": [
+        "You see the scores of others after your own, so that nobody follows the first one.",
+        "The reason stays in the business. An applicant may ask why, so write something you can explain."
+      ],
+      "limits": [
+        "Nobody makes an offer without the score of somebody else.",
+        "There is no video in the app itself.",
+        "eFundaHR does not check references, qualifications or criminal records."
+      ],
+      "link": "/jobs/hiring"
     }
   },
   "courses": [
@@ -497,6 +591,8 @@
         "connectedApps",
         "chat",
         "helpdesk",
+        "jobs",
+        "job",
         "chatReports"
       ]
     },
@@ -538,6 +634,16 @@
         "overview",
         "emp201",
         "chat"
+      ]
+    },
+    {
+      "id": "applicant",
+      "title": "Applying for a job with eFundaHR",
+      "description": "Find a job, apply, and answer an interview or an offer.",
+      "lessons": [
+        "publicJobs",
+        "apply",
+        "myApplications"
       ]
     }
   ]

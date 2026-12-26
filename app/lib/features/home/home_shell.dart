@@ -3,12 +3,14 @@ import 'package:efunda_style/efunda_style.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/repository.dart';
+import '../../models/jobs.dart';
 import '../../models/models.dart';
 import '../../widgets/account_menu.dart';
 import '../../widgets/common.dart';
 import '../company/company_page.dart';
 import '../connections/connections_page.dart';
 import '../hours/my_hours_page.dart';
+import '../jobs/job_pages.dart';
 import '../payroll/pay_runs_page.dart';
 import '../people/employee_page.dart';
 import '../people/employees_page.dart';
@@ -49,6 +51,8 @@ class HomeShell extends StatelessWidget {
               ProfileMenuItem(label: 'Activity log', icon: Icons.history, onTap: () => open(AuditPage(tenantId: me.tenantId))),
               ProfileMenuItem(label: 'Connected apps', icon: Icons.hub_outlined, onTap: () => open(ConnectionsPage(tenantId: me.tenantId))),
             ],
+            ProfileMenuItem(label: jobsLabel(me), icon: Icons.work_outline, onTap: () => open(JobsPage(me: me))),
+            ProfileMenuItem(label: 'My applications', icon: Icons.assignment_ind_outlined, onTap: () => Navigator.of(context).pushNamed('/applications')),
             ProfileMenuItem(label: 'Chat', icon: Icons.chat_bubble_outline, onTap: () => Navigator.of(context).pushNamed('/chat')),
             if (onSwitch != null) ProfileMenuItem(label: 'Switch business', icon: Icons.swap_horiz, onTap: onSwitch!),
           ]),

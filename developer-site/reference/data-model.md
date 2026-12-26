@@ -95,6 +95,10 @@ Of the chat package: see [Chat](/overview/chat#what-is-stored). `chats/{id}/memb
 
 Server only. `tenantId`, `employeeId`, `by`, `expiresAt`. The id is the hash of the link, so the link itself is nowhere.
 
+## `publicJobs`, `applications`, `people`, `limits`
+
+And `tenants/{t}/jobs`. See [Jobs](/overview/jobs).
+
 ## `appLogs/{id}`
 
 Errors from the app. See [Logs and audit](/reference/logs).

@@ -2,6 +2,7 @@
 // that opens the right page. The decision is always taken on that page, never in the chat: there you see what you approve,
 // and the activity log is written.
 //   record: one chat for every person, with the person and the administrators
+//   application: one chat for every application, with the applicant and the administrators
 //   payrun: one chat for every pay run, with the people who prepared it and the people who may approve it
 import { chatAppApi } from 'efunda_chat_functions';
 import { FieldValue } from 'firebase-admin/firestore';
@@ -10,7 +11,7 @@ import { db } from '../lib/db';
 import { adminsOf, chatOptions } from './chat';
 
 export interface Notice {
-  kind: 'record' | 'payrun';
+  kind: 'record' | 'payrun' | 'application';
   tenantId: string;
   id: string;
   title: string;
@@ -59,6 +60,13 @@ export async function tellRecord(tenantId: string, employeeId: string, by: strin
     kind: 'record', tenantId, id: employeeId, title: `${e.firstName} ${e.lastName}`, by, text, status, ...(page ? { page } : {}),
     members: [...(e.loginUid ? [e.loginUid as string] : []), ...(await adminsOf(tenantId)), ...others],
   });
+}
+
+/** In the chat about one application: the applicant and the administrators. The panel does not see it. */
+export async function tellApplication(tenantId: string, applicationId: string, by: string, text: string, status: string): Promise<void> {
+  const a = (await db.doc(`applications/${applicationId}`).get()).data();
+  if (!a) return;
+  await send({ kind: 'application', tenantId, id: applicationId, title: `${a.firstName} ${a.lastName}: ${a.jobTitle}`.slice(0, 80), by, text, status, members: [a.uid as string, ...(await adminsOf(tenantId))] });
 }
 
 /** In the chat about one pay run. */

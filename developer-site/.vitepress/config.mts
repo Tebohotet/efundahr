@@ -26,6 +26,7 @@ export default defineConfig({
         items: [
           { text: 'Architecture', link: '/overview/architecture' },
           { text: 'Payroll', link: '/overview/payroll' },
+          { text: 'Jobs', link: '/overview/jobs' },
           { text: 'Hours', link: '/overview/hours' },
           { text: 'Bank files', link: '/overview/bank-files' },
           { text: 'EMP201', link: '/overview/emp201' },

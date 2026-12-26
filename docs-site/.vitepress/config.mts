@@ -13,6 +13,7 @@ export default defineConfig({
     nav: [
       { text: 'Getting Started', link: '/getting-started/signing-in' },
       { text: 'People', link: '/people/adding-people' },
+      { text: 'Jobs', link: '/jobs/applying' },
       { text: 'Payroll', link: '/payroll/pay-runs' },
       { text: 'Help & Chat', link: '/chat/help-panel' },
       { text: 'Administrators', link: '/admin/access-and-roles' },
@@ -36,6 +37,13 @@ export default defineConfig({
           { text: 'Papers', link: '/people/papers' },
           { text: 'Bank details', link: '/people/bank-details' },
           { text: 'ID and tax numbers', link: '/people/id-and-tax-numbers' },
+        ],
+      },
+      {
+        text: 'Jobs',
+        items: [
+          { text: 'Applying for a job', link: '/jobs/applying' },
+          { text: 'Finding somebody', link: '/jobs/hiring' },
         ],
       },
       {

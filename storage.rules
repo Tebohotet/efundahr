@@ -21,6 +21,16 @@ service firebase.storage {
       allow read, update, delete: if false;
     }
 
+    // Files of an application, for an open job, added by the applicant. Opened through openApplicationPaper.
+    match /applications/{job}/{person}/{file} {
+      allow create: if resource == null && request.auth != null && request.auth.uid == person
+        && firestore.exists(/databases/(default)/documents/publicJobs/$(job))
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/jpeg|image/png|application/pdf')
+        && file.matches('^(cv|qualification|licence|other)-[0-9]{10,16}[.](pdf|jpg|png)$');
+      allow read, update, delete: if false;
+    }
+
     // efunda_chat:begin  (copied from efunda_chat_functions/rules)
     // Chat photos, voice notes, videos and files: chats/{conversationId}/{messageId}/{file}. Members upload their own
     // file; the chatSend function removes camera, GPS and location details and marks it scan: clean.

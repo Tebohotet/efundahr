@@ -15,6 +15,8 @@ Not legal advice. A privacy lawyer must review the agreements before real people
 | Audit log | Administrator | |
 | Chats | The people in the chat | |
 | Reported messages | Nobody | Administrator, not about themselves |
+| Applications | The applicant | Administrator, the panel of that job |
+| Scores and reasons | Nobody | Administrator, the panel after their own score |
 | API key hashes | Nobody | |
 
 ## Rules we do not break
@@ -35,7 +37,7 @@ Not legal advice. A privacy lawyer must review the agreements before real people
 
 ## Still to decide
 
-- How long to keep records of people who left, and of applicants who were not hired
+- How long to keep records of people who left. Applications are deleted after one year: a lawyer must confirm it
 - The operator agreement between eFundaHR and each business
 - Whether checks on criminal records will be done, and by which authorised company
 - App Check (stops other programs from calling the functions): switch it on before going live

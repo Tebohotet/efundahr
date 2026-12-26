@@ -71,3 +71,14 @@ test('chat files: only the people in the chat add one, and it is read after the 
   await assertFails(getBytes(ref(env.authenticatedContext('hr').storage(), p)));
   await assertFails(getBytes(ref(env.authenticatedContext('pay').storage(), p)));
 });
+
+test('files of an application: only your own, only for an open job, and nobody reads them from the app', async () => {
+  await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'publicJobs/j1'), { title: 'Teacher' }));
+  const p = `applications/j1/stranger/${paper('cv')}`;
+  await assertFails(up('hr', p));
+  await assertSucceeds(up('stranger', p));
+  await assertFails(up('stranger', p));
+  await assertFails(up('stranger', `applications/closed/stranger/${paper('cv')}`));
+  await assertFails(up('stranger', `applications/j1/stranger/${paper('id')}`));
+  for (const u of ['stranger', 'hr']) await assertFails(getBytes(ref(env.authenticatedContext(u).storage(), p)));
+});

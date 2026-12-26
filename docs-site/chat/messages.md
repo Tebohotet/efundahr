@@ -36,6 +36,7 @@ eFundaHR writes in the chat when somebody has to do something. Tap the card to o
 | Chat | Who is in it | Messages about |
 | --- | --- | --- |
 | The name of a person | The person and the administrators | Papers, bank details, hours, becoming active |
+| Name: title of a job | The applicant and the administrators | A new application, interview, offer |
 | Pay run PR0001 | Who prepared it, approvers and administrators | Waiting, approved, sent back |
 
 You can answer there too, and send a document. Papers that must be checked still go on the record. Approving is always done on the page, so that you see what you approve.

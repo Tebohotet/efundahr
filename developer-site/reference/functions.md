@@ -23,6 +23,13 @@ The app calls these with `HrApi.call(name, data)`. All of them check the role fi
 | `decideBank` | Admin, not the one who saved | Needs the `version` that was looked at |
 | `savePayingAccount` | Admin | The account the business pays from, and the [bank file layout](/overview/bank-files) |
 | `savePayDetails` | Admin | Salary or rate, tax, fixed deductions |
+| `saveJob`, `setJobStatus` | Admin | Adverts. See [Jobs](/overview/jobs) |
+| `makeAccount` | Anybody | An account for an applicant |
+| `saveApplication`, `withdrawApplication`, `answerInterview`, `answerOffer` | The applicant | Their own application |
+| `jobReview`, `saveReview` | Admin, panel | Applications and scores |
+| `openApplicationPaper` | Applicant, admin, panel | A file. Logged for the business |
+| `decideApplications`, `planInterview`, `makeOffer` | Admin, not with a conflict | Shortlist, interview, offer |
+| `tidyJobsNightly` | Every night | Closes adverts, deletes old applications |
 | `saveTimeSettings` | Admin | Who clocks. See [Hours](/overview/hours) |
 | `clock`, `objectToTime` | Own | In, break, back, out; and not agreeing |
 | `saveTime` | Admin, own | Time that was not clocked |

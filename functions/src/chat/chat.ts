@@ -31,7 +31,7 @@ const isOpen = async (tenantId: string): Promise<boolean> => {
 /** The business a chat belongs to. Chats about a record or a pay run (notices.ts) have "tenant/id" as their id. */
 function tenantOf(context: { kind?: unknown; id?: unknown } | null | undefined): string {
   const cid = String(context?.id ?? '');
-  return context?.kind === 'record' || context?.kind === 'payrun' ? cid.split('/')[0] : cid;
+  return context?.kind === 'record' || context?.kind === 'payrun' || context?.kind === 'application' ? cid.split('/')[0] : cid;
 }
 const answers = (roles: Role[]) => roles.includes('admin') || roles.includes('payroll');
 const onlyEmployee = (roles: Role[]) => roles.every((r) => r === 'employee');
@@ -52,8 +52,10 @@ async function canSend({ from, conversation }: { from: string; conversation: Doc
   const refuse = (reason: string) => ({ ok: false as const, reason });
   // Requests stay possible, also for a suspended business.
   const kind = conversation.context?.kind;
-  if (kind !== 'business' && kind !== 'record' && kind !== 'payrun') return { ok: true as const };
+  if (kind !== 'business' && kind !== 'record' && kind !== 'payrun' && kind !== 'application') return { ok: true as const };
   const tenantId = tenantOf(conversation.context);
+  // An applicant is not a member of the business, and writes only about their own application.
+  if (kind === 'application' && (await db.doc(`applications/${String(conversation.context.id).split('/')[1]}`).get()).data()?.uid === from) return { ok: true as const };
   if (!(await memberOf(tenantId, from))) return refuse('You have no access to this business any more.');
   if (!(await isOpen(tenantId))) return refuse('This business is suspended. Use Get help.');
   if (kind !== 'business') return { ok: true as const };
@@ -103,6 +105,12 @@ async function isModerator({ uid, conversation }: { uid: string; conversation: D
   return (await memberOf(tenantOf(c), uid))?.roles.includes('admin') === true;
 }
 
+/** Somebody without a business, such as an applicant. */
+async function personName(uid: string): Promise<string> {
+  const p = (await db.doc(`people/${uid}`).get()).data();
+  return p ? `${p.firstName} ${p.lastName}` : 'Someone';
+}
+
 export const chatOptions: ChatServerOptions = {
   app: 'efundahr',
   region: REGION,
@@ -113,7 +121,7 @@ export const chatOptions: ChatServerOptions = {
   canTalk,
   canSend,
   isModerator,
-  displayName: async (_db, uid) => (await businessesOf(uid))[0]?.m.displayName || ((await isStaff(uid)) ? APP_TEAM_NAME : 'Someone'),
+  displayName: async (_db, uid) => (await businessesOf(uid))[0]?.m.displayName || ((await isStaff(uid)) ? APP_TEAM_NAME : await personName(uid)),
   // No push notifications yet: nothing is saved about devices.
   pushTokens: async () => [],
   removePushTokens: async () => {},

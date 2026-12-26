@@ -25,7 +25,8 @@ To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
 - [ ] Step 3b: "Is this person paid?" in eFundaSA, CatholicSA and Ilapha (Teboho allows changes in all three). Needs `efundahr-dev`
 - [x] Step 3c: hours: shifts, clocking, proof of work from the helpdesk, approved hours into the pay run
 - [x] Invitation as a link for WhatsApp; cards in the chat when something waits
-- [ ] Step 4: jobs: public advert, application, panel, interview, offer, contract (needs a decision on `efunda_sign`)
+- [x] Step 4: jobs: public advert, application, panel, interview, offer, employee record
+- [ ] Step 4b: leave. Step 4c: sign the contract in the app (needs a decision on `efunda_sign`)
 - [ ] Step 5: totals of Ilapha drivers for the record; Ilapha keeps calculating and paying the commission
 - [ ] Step 6: tenders, suppliers and payment requests
 
@@ -83,10 +84,15 @@ To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
   possible in Firebase, but every SMS costs money: not built.
 - **D34. The chat tells, the page decides.** Cards say what waits; approving is done where the figures are.
 - **D35. Overtime starts after 9 hours a day or the ordinary hours of the week**, and hours are rounded up for the worker.
+- **D36. Sign-up stays off; `makeAccount` makes accounts without a password.** Anybody can apply, and every account still
+  belongs to somebody who can read the mailbox.
+- **D37. The panel scores alone first, and a conflict of interest is final** for that applicant.
+- **D38. Applications are deleted after one year**, and at once when the applicant stops. A lawyer must confirm the year.
+- **D39. Interviews by video use a link** (Meet, Teams), because the shared chat has no calls yet.
 
 ## Waiting on
 
-- Lawyer: worker status of e-hailing drivers under the proposed labour law changes, the notice of the chat, how long to keep records, the operator agreement, worker types for drivers and clergy
+- Lawyer: how long to keep applications, worker status of e-hailing drivers under the proposed labour law changes, the notice of the chat, how long to keep records, the operator agreement, worker types for drivers and clergy
 - A payroll practitioner to check the step 2 calculations and the overtime rules of step 3c
 - Which bank CatholicSA, eFundaSA and Ilapha pay from (each sets it under Company), and a test there
 - Whether each business pays more than R500 000 in wages a year (SDL)

@@ -67,7 +67,10 @@ class _SignedInRootState extends State<SignedInRoot> {
         ],
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (mine.isEmpty && !staff)
-            Message('You are signed in as ${widget.user.email}, but no business has given you access yet. Ask your administrator to add this email address.'),
+            Message('You are signed in as ${widget.user.email}. No business has given you access yet. Do you work somewhere? Then ask your administrator to add this email address.'),
+          AdminMenuCard(icon: Icons.work_outline, title: 'Look for a job', subtitle: 'All open jobs', onTap: () => Navigator.of(context).pushNamed('/jobs')),
+          AdminMenuCard(icon: Icons.assignment_ind_outlined, title: 'My applications', subtitle: 'Answers, interviews and offers', onTap: () => Navigator.of(context).pushNamed('/applications')),
+          const SizedBox(height: 16),
           if (mine.isNotEmpty) const SectionLabel(numeral: 'I', title: 'Your businesses'),
           for (final m in mine)
             Loaded<Tenant?>(

@@ -95,7 +95,7 @@ Future<bool> confirm(BuildContext context, String title, String text, String act
 
 /// One input of a [FormDialog].
 class FieldSpec {
-  const FieldSpec(this.key, this.label, {this.options, this.required = false, this.hint, this.isDate = false, this.multi = false});
+  const FieldSpec(this.key, this.label, {this.options, this.required = false, this.hint, this.isDate = false, this.multi = false, this.lines = 1});
 
   final String key;
   final String label;
@@ -106,6 +106,9 @@ class FieldSpec {
   final String? hint;
   final bool isDate;
   final bool multi;
+
+  /// Higher than 1: a box for a longer text.
+  final int lines;
 }
 
 /// A dialog made from a list of fields. It stays open when the server refuses, so nothing typed is lost.
@@ -213,6 +216,7 @@ class _FormDialogState extends State<FormDialog> {
     }
     return TextFormField(
       controller: _text[f.key],
+      maxLines: f.lines,
       enabled: !_busy,
       decoration: f.isDate
           ? decoration.copyWith(

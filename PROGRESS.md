@@ -4,10 +4,29 @@ Nothing counts as working until you have tried it in the running app.
 
 ✅ tested by an automated test · 🟡 built, try it by hand · ⚠️ known gap
 
+## Step 4: jobs, from advert to employee (2026-12-26)
+
+- 🟡 Expected: 109 server tests, 21 rules tests, 20 app tests, 7 tests of the look
+
+### Then try
+
+Stop the emulators, start them again and run `npm run seed`: there is an open job, and Zandi has no business.
+
+- 🟡 Without signing in: **Look for a job** on the sign-in page. Open the demo job.
+- 🟡 `zandi@demo.test`: **Look for a job**, **Apply**, add a CV, send it.
+- 🟡 `boss@demo.test`: account menu, **Jobs**: score Zandi. `approver@demo.test`: **Job panels**: no scores of others before your own.
+- 🟡 `hr@demo.test`: shortlist, plan an interview, make an offer. Before somebody scored, the offer is refused.
+- 🟡 `zandi`: the chat has every step. **Another time**, then **I will be there**, then **Accept**.
+- 🟡 `zandi` goes to the first page: **Before you can be paid**. `hr` sees Zandi under People as Onboarding, and the job is Filled.
+- 🟡 Make a new job as `hr`, publish it and share it on WhatsApp.
+- 🟡 Make a new account from **Apply**. The link to set a password is in window 1.
+- ⚠️ No tenders, no video in the app, no signing of contracts.
+- ⚠️ A lawyer must confirm that one year is right for keeping applications.
+
 ## Step 3c: hours, links for WhatsApp, workflow in the chat (2026-12-26)
 
 - ✅ 100 server tests and 19 rules tests on Teboho's computer (2026-12-26)
-- 🟡 Expected: 17 app tests. One found a button that was too wide for a narrow phone; it now has its own line
+- ✅ 17 app tests. One found a button that was too wide for a narrow phone; it now has its own line
 
 ### Then try
 

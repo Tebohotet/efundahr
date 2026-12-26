@@ -4,9 +4,9 @@ Every part has its own tests. GitHub runs all of them before a deploy.
 
 | What | Where | Needs | Tests |
 | --- | --- | --- | --- |
-| Server functions and rules | `functions` | Node | 100 |
-| Security rules (Firestore, Storage) | `firestore-tests` | Node and Java | 19 |
-| App | `app` | Flutter | 17 |
+| Server functions and rules | `functions` | Node | 109 |
+| Security rules (Firestore, Storage) | `firestore-tests` | Node and Java | 21 |
+| App | `app` | Flutter | 20 |
 | Look of the app | `packages/efunda_style` | Flutter | 7 |
 | Documentation sites | `docs-site`, `developer-site` | Node | 1 check, then the build |
 
@@ -54,6 +54,14 @@ They call the real functions with a small database in memory (`src/testing/fakeD
 - **EMP201:** pay runs of all frequencies add up per month, the due date before weekends and Easter, the incentive and its limits, a pay run after the declaration, and a month without pay.
 - **Wrong input:** explained, never guessed. A tax year without rates is refused.
 
+### Jobs
+
+- An advert is public only while it is open, and the points stay the same.
+- Applying needs the papers and consent, once, before the closing date.
+- The panel scores alone first. Somebody with a conflict sees and decides nothing.
+- Nobody appoints alone. Accepting makes one employee record, and lost access does not come back.
+- Stopping deletes the files at once, and old applications are deleted with scores and reasons.
+
 ### Hours
 
 - Public holidays of 2026, night shifts, overtime for a day and a week, Sundays.
@@ -78,6 +86,7 @@ They try to go around the app and talk to the database directly.
 - An employee reads only their own payslips and year totals.
 - The accountant reads the declarations to SARS, but no people or pay runs.
 - Nobody changes anything directly, administrators included. The activity log cannot be changed or deleted.
+- Adverts are for everybody; an application only for the applicant; scores for nobody. Files only for an open job.
 - An employee reads only their own time, shifts and work, and changes nothing. Invitation links are for the server.
 - Only the people in a chat read it or add a file to it. Nobody writes a message or replaces a file. A chat record never gives access to a business.
 - Papers can be added, but not read, replaced or deleted.

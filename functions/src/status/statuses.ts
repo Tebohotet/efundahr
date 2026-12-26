@@ -57,6 +57,23 @@ export const STATUSES = {
     rejected: { label: 'Not accepted', tone: 'red', help: 'Does not count, with a reason. The employee can object.', next: ['waiting', 'disputed'] },
     disputed: { label: 'Objection', tone: 'red', help: 'The employee does not agree. A supervisor must look again.', next: ['approved', 'rejected'] },
   },
+  job: {
+    draft: { label: 'Draft', tone: 'outline', help: 'Only you see it.', next: ['open', 'cancelled'] },
+    open: { label: 'Open', tone: 'sage', help: 'Everybody can see it and apply until the closing date.', next: ['closed', 'filled', 'cancelled'] },
+    closed: { label: 'Closed', tone: 'brass', help: 'Nobody can apply any more. The panel looks at the applications.', next: ['open', 'filled', 'cancelled'] },
+    filled: { label: 'Filled', tone: 'outline', help: 'Somebody accepted the offer.', next: [] },
+    cancelled: { label: 'Cancelled', tone: 'red', help: 'Nobody will be appointed.', next: [] },
+  },
+  application: {
+    draft: { label: 'Not sent yet', tone: 'outline', help: 'The applicant is still busy. The business cannot see it.', next: ['submitted', 'withdrawn'] },
+    submitted: { label: 'Sent', tone: 'brass', help: 'The panel must look at it.', next: ['shortlisted', 'interview', 'unsuccessful', 'withdrawn'] },
+    shortlisted: { label: 'On the shortlist', tone: 'sage', help: 'One of the best applications.', next: ['interview', 'offered', 'unsuccessful', 'withdrawn'] },
+    interview: { label: 'Interview', tone: 'brass', help: 'Invited for an interview.', next: ['interview', 'offered', 'unsuccessful', 'withdrawn'] },
+    offered: { label: 'Offer', tone: 'brass', help: 'The applicant must answer the offer.', next: ['hired', 'unsuccessful', 'withdrawn'] },
+    hired: { label: 'Accepted', tone: 'sage', help: 'Accepted the offer. The record of the employee is made.', next: [] },
+    unsuccessful: { label: 'Not successful', tone: 'outline', help: 'Somebody else was chosen, or the application did not fit.', next: [] },
+    withdrawn: { label: 'Withdrawn', tone: 'outline', help: 'The applicant stopped. The files are deleted.', next: [] },
+  },
   emp201: {
     open: { label: 'To send', tone: 'brass', help: 'Not declared to SARS yet. More pay runs can still be added to this month.', next: ['declared', 'paid'] },
     declared: { label: 'Sent, to pay', tone: 'brass', help: 'Sent on eFiling. SARS must still be paid.', next: ['paid', 'changed', 'declared'] },

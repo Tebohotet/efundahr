@@ -71,7 +71,7 @@ function collection(path: string, filters: ((d: Data) => boolean)[] = [], max = 
   };
   return {
     doc: (i?: string) => ref(`${path}/${i ?? autoId()}`), get: async () => run(), run,
-    where: (f: string, op: string, v: any) => collection(path, [...filters, (d) => (op === '==' ? d[f] === v : (d[f] ?? []).includes(v))], max),
+    where: (f: string, op: string, v: any) => collection(path, [...filters, (d) => (op === '==' ? d[f] === v : op === '<=' ? d[f] != null && d[f] <= v : (d[f] ?? []).includes(v))], max),
     limit: (n: number) => collection(path, filters, n),
   };
 }

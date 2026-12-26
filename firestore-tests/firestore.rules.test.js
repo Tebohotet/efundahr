@@ -46,6 +46,11 @@ beforeEach(async () => {
     await setDoc(doc(db, `tenants/${T}/auditLog/a1`), { action: 'x', actorUid: 'hr' });
     await setDoc(doc(db, `tenants/${T}/apiKeys/k1`), { name: 'Ilapha' });
     for (const c of ['times', 'shifts', 'workDone']) for (const e of ['e1', 'e2']) await setDoc(doc(db, `tenants/${T}/${c}/${e}`), { employeeId: e, week: '2026-11-02' });
+    await setDoc(doc(db, 'publicJobs/j1'), { title: 'Teacher', closes: '2027-01-31' });
+    await setDoc(doc(db, `tenants/${T}/jobs/j1`), { title: 'Teacher', panel: ['pay'] });
+    await setDoc(doc(db, `tenants/${T}/jobs/j1/reviews/limpho_pay`), { scores: [5] });
+    for (const u of ['limpho', 'outsider']) await setDoc(doc(db, `applications/j1_${u}`), { uid: u, tenantId: T, jobId: 'j1' });
+    await setDoc(doc(db, 'people/limpho'), { firstName: 'Limpho' });
     await setDoc(doc(db, 'inviteLinks/h1'), { tenantId: T, employeeId: 'e1' });
     await setDoc(doc(db, 'chats/c1'), { members: ['limpho', 'hr'], context: { kind: 'business', id: T } });
     await setDoc(doc(db, 'chats/c1/messages/m1'), { from: 'hr', text: 'Hello', removed: false });
@@ -159,6 +164,22 @@ test('hours: only your own, nobody changes them, and links are for the server', 
     await assertFails(updateDoc(doc(as('hr'), `tenants/${T}/${c}/e1`), { minutes: 600 }));
   }
   await assertFails(getDoc(doc(as('hr'), 'inviteLinks/h1')));
+});
+
+test('jobs: adverts for everybody, an application only for the applicant, scores for nobody', async () => {
+  const visitor = env.unauthenticatedContext().firestore();
+  await assertSucceeds(getDocs(collection(visitor, 'publicJobs')));
+  await assertFails(setDoc(doc(as('hr'), 'publicJobs/j2'), { title: 'Fake' }));
+  await assertSucceeds(getDocs(query(collection(as('limpho'), 'applications'), where('uid', '==', 'limpho'))));
+  await assertFails(getDocs(collection(as('hr'), 'applications')));
+  for (const u of ['hr', 'pay', 'limpho']) await assertFails(getDoc(doc(as(u), 'applications/j1_outsider')));
+  await assertFails(updateDoc(doc(as('limpho'), 'applications/j1_limpho'), { status: 'hired' }));
+  await assertSucceeds(getDocs(collection(as('hr'), `tenants/${T}/jobs`)));
+  await assertSucceeds(getDocs(query(collection(as('pay'), `tenants/${T}/jobs`), where('panel', 'array-contains', 'pay'))));
+  for (const u of ['approver', 'limpho', 'outsider']) await assertFails(getDoc(doc(as(u), `tenants/${T}/jobs/j1`)));
+  for (const u of ['hr', 'pay', 'limpho']) await assertFails(getDoc(doc(as(u), `tenants/${T}/jobs/j1/reviews/limpho_pay`)));
+  await assertSucceeds(getDoc(doc(as('limpho'), 'people/limpho')));
+  await assertFails(getDoc(doc(as('hr'), 'people/limpho')));
 });
 
 test('chats: only the people in one read it, not other administrators or staff, and nobody writes a message', async () => {

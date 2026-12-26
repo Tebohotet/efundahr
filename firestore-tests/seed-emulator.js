@@ -3,7 +3,8 @@
 //
 // Demo logins (password for all: Demo-Pass-2026):
 //   staff@demo.test (eFundaHR staff), hr@demo.test and boss@demo.test (administrators), payroll@demo.test,
-//   limpho@demo.test and thandi@demo.test (employees; Thandi gets payslips), johan@demo.test (per hour, clocks in and out), approver@demo.test (approver),
+//   limpho@demo.test and thandi@demo.test (employees; Thandi gets payslips), johan@demo.test (per hour, clocks in and out),
+//   zandi@demo.test (no business: applies for the demo job), approver@demo.test (approver),
 //   accountant@demo.test (viewer)
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
@@ -66,6 +67,14 @@ for (const n of [0, 1, 2, 3, 4, 7, 8, 9, 10, 11]) {
   await t.collection('shifts').doc(`johan_${date}`).set({ employeeId: 'johan', name: 'Johan Demo', date, week: day(monday + (n < 7 ? 0 : 7)), start: '08:00', end: '16:30', breakMinutes: 30 });
 }
 
+// An open job, and somebody without a business who can apply.
+const zandi = await ensureUser('zandi@demo.test', 'Zandi Demo');
+await db.doc(`people/${zandi}`).set({ firstName: 'Zandi', lastName: 'Demo', phone: '+27820000000', city: 'Saldanha' });
+const advert = {
+  number: 'J0001', title: 'Teacher grade 7', department: 'Primary school', location: 'Vredenburg', contract: 'permanent', description: 'Teach grade 7, and help with sport twice a week.',
+  requirements: 'A teaching qualification, and patience.', pay: 'From R 18 500 a month', closes: day(14), positions: 1, papers: ['cv'],
+};
+
 const people = [
   ['hr@demo.test', 'Nomsa HR', ['admin']],
   ['boss@demo.test', 'Pieter Boss', ['admin', 'approver']],
@@ -81,4 +90,10 @@ for (const [email, displayName, roles, extra = {}] of people) {
   await t.collection('members').doc(uid).set({ uid, email, displayName, roles, status: 'active', addedAt: now, ...extra });
   if (extra.employeeId) await t.collection('employees').doc(extra.employeeId).update({ loginUid: uid });
 }
+const uidOf = async (email) => (await auth.getUserByEmail(email)).uid;
+await t.collection('jobs').doc('demojob').set({
+  ...advert, workerType: 'employee', status: 'open', hired: 0, criteria: ['Experience', 'Works well with children'], panel: [await uidOf('boss@demo.test'), await uidOf('approver@demo.test')], createdAt: now,
+});
+await db.doc('publicJobs/demojob').set({ ...advert, tenantId: 'sunrise', business: 'Sunrise Academy' });
+await t.collection('system').doc('counters').set({ jobs: 1 }, { merge: true });
 console.log('Ready. Sign in as hr@demo.test with Demo-Pass-2026.');

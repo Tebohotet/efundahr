@@ -3,8 +3,11 @@ import 'dart:io';
 
 import 'package:efundahr/features/chat/chat_panel.dart';
 import 'package:efundahr/features/chat/chat_setup.dart';
+import 'package:efundahr/features/home/routes.dart';
 import 'package:efundahr/features/hours/hours_page.dart';
 import 'package:efundahr/features/hours/my_hours_page.dart';
+import 'package:efundahr/features/jobs/job_pages.dart';
+import 'package:efundahr/features/jobs/my_applications.dart';
 import 'package:efundahr/features/payroll/emp201_pages.dart';
 import 'package:efundahr/features/payroll/pay_run_page.dart';
 import 'package:efundahr/features/payroll/payslips.dart';
@@ -12,6 +15,7 @@ import 'package:efundahr/features/people/invite_link.dart';
 import 'package:efundahr/features/people/next_steps.dart';
 import 'package:efundahr/models/help_book.dart';
 import 'package:efundahr/models/hours.dart';
+import 'package:efundahr/models/jobs.dart';
 import 'package:efundahr/models/models.dart';
 import 'package:efundahr/models/open_items.dart';
 import 'package:efundahr/models/status_book.dart';
@@ -137,7 +141,10 @@ void main() {
       expect(HrChat.route(RouteSettings(name: path)), isNotNull, reason: path);
     }
     expect(HrChat.route(const RouteSettings(name: '/')), isNull);
-    expect(HrChat.route(const RouteSettings(name: '/join/abc')), isNotNull);
+    for (final path in ['/join/abc', '/jobs', '/jobs/abc', '/applications', '/chat']) {
+      expect(appRoute(RouteSettings(name: path)), isNotNull, reason: path);
+    }
+    expect(appRoute(const RouteSettings(name: '/')), isNull);
   });
 
   testWidgets('new message: search a person and choose', (tester) async {
@@ -241,5 +248,48 @@ void main() {
     expect('$u', startsWith('https://wa.me/27821234567?text=Hello'));
     expect(u.queryParameters['text'], contains('https://x.test/#/join/abc'));
     expect(u.queryParameters['text'], contains('Sunrise & Co'));
+  });
+
+  testWidgets('an applicant on a phone: the interview, and the offer', (tester) async {
+    tester.view.physicalSize = const Size(340, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Future<void> show(Map<String, dynamic> d) => tester.pumpWidget(MaterialApp(
+          theme: efundaTheme(),
+          home: Scaffold(body: SingleChildScrollView(child: ApplicationCard(JobData('j_u', {'jobTitle': 'Teacher', 'business': 'Sunrise', ...d})))),
+        ));
+    await show({'status': 'interview', 'interview': {'at': at('2026-12-14', '14:30'), 'minutes': 45, 'how': 'online', 'where': 'https://meet.test/x', 'answer': 'asked', 'note': null}});
+    expect(find.text('Mon 2026-12-14 at 14:30, about 45 minutes'), findsOneWidget);
+    expect(find.text('I will be there'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await show({'status': 'offered', 'offer': {'startDate': '2027-01-11', 'pay': 'R 18 500 a month', 'contract': 'permanent', 'answerBy': '2026-12-18', 'note': null}});
+    expect(find.text('Permanent'), findsOneWidget);
+    expect(find.text('Refuse'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('scoring: every point needs a score, and knowing somebody is enough to stay out', (tester) async {
+    await tester.pumpWidget(MaterialApp(theme: efundaTheme(), home: const Scaffold(body: ScoreDialog(ids: {}, name: 'Zandi', criteria: ['Experience', 'Languages']))));
+    bool canSave() => tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Save')).onPressed != null;
+    expect(canSave(), isFalse);
+    await tester.tap(find.widgetWithText(ChoiceChip, '4').first);
+    await tester.pump();
+    expect(canSave(), isFalse);
+    await tester.tap(find.text('I know this person'));
+    await tester.pump();
+    expect(canSave(), isTrue);
+    expect(find.text('Languages'), findsNothing);
+  });
+
+  testWidgets('an applicant for the panel: no scores of others before your own, and nothing at all after a conflict', (tester) async {
+    Future<void> show(Map<String, dynamic> a) => tester.pumpWidget(MaterialApp(
+          theme: efundaTheme(),
+          home: Scaffold(body: SingleChildScrollView(child: ApplicantCard(a: {'name': 'Zandi', 'status': 'submitted', ...a}, chosen: false, onPaper: (_) {}, onScore: () {}))),
+        ));
+    await show({'why': 'I love to teach.', 'papers': [{'kind': 'cv', 'name': 'cv.pdf'}], 'scored': 2, 'own': null, 'reviews': const [], 'mayWork': true});
+    expect(find.textContaining('You see the scores after your own'), findsOneWidget);
+    expect(find.text('CV'), findsOneWidget);
+    await show({'conflict': true});
+    expect(find.text('Score'), findsNothing);
   });
 }

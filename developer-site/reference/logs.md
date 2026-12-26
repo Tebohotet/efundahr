@@ -23,6 +23,8 @@ This differs from CatholicSA on purpose. There a super admin can clear the audit
 | `employee.create`, `employee.update`, `employee.status` | number and app; names of changed fields; from, to |
 | `employee.invite`, `employee.link` | roles, whether the login is new; the app |
 | `employee.link.make`, `employee.link.use` | an invitation as a link |
+| `job.save`, `job.status` | title; from, to |
+| `application.view`, `application.score`, `application.decide`, `application.interview`, `application.offer`, `application.offer.answer` | kind of file, conflict, status, dates. Never a score or a reason |
 | `time.settings`, `time.save`, `time.decide`, `time.object`, `time.shifts` | days and minutes, never the reason |
 | `employee.private.save`, `employee.private.view` | whether the ID changed, whether there is a tax number |
 | `document.upload`, `document.view`, `document.decide` | kind, result |

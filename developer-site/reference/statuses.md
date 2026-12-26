@@ -82,6 +82,33 @@ Group name in code: `time`
 | `rejected` | Not accepted | Does not count, with a reason. The employee can object. | `waiting`, `disputed` |
 | `disputed` | Objection | The employee does not agree. A supervisor must look again. | `approved`, `rejected` |
 
+## job
+
+Group name in code: `job`
+
+| Status | Shown as | Meaning | Can become |
+| --- | --- | --- | --- |
+| `draft` | Draft | Only you see it. | `open`, `cancelled` |
+| `open` | Open | Everybody can see it and apply until the closing date. | `closed`, `filled`, `cancelled` |
+| `closed` | Closed | Nobody can apply any more. The panel looks at the applications. | `open`, `filled`, `cancelled` |
+| `filled` | Filled | Somebody accepted the offer. | nothing (final) |
+| `cancelled` | Cancelled | Nobody will be appointed. | nothing (final) |
+
+## application
+
+Group name in code: `application`
+
+| Status | Shown as | Meaning | Can become |
+| --- | --- | --- | --- |
+| `draft` | Not sent yet | The applicant is still busy. The business cannot see it. | `submitted`, `withdrawn` |
+| `submitted` | Sent | The panel must look at it. | `shortlisted`, `interview`, `unsuccessful`, `withdrawn` |
+| `shortlisted` | On the shortlist | One of the best applications. | `interview`, `offered`, `unsuccessful`, `withdrawn` |
+| `interview` | Interview | Invited for an interview. | `offered`, `unsuccessful`, `withdrawn` |
+| `offered` | Offer | The applicant must answer the offer. | `hired`, `unsuccessful`, `withdrawn` |
+| `hired` | Accepted | Accepted the offer. The record of the employee is made. | nothing (final) |
+| `unsuccessful` | Not successful | Somebody else was chosen, or the application did not fit. | nothing (final) |
+| `withdrawn` | Withdrawn | The applicant stopped. The files are deleted. | nothing (final) |
+
 ## emp201
 
 Group name in code: `emp201`

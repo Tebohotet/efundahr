@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'config/env.dart';
 import 'features/auth/login_screen.dart';
 import 'features/chat/chat_setup.dart';
+import 'features/home/routes.dart';
 import 'features/home/signed_in_root.dart';
 import 'models/help_book.dart';
 import 'models/status_book.dart';
@@ -36,7 +37,7 @@ class EFundaHrApp extends StatelessWidget {
         title: 'eFundaHR',
         debugShowCheckedModeBanner: false,
         theme: efundaTheme(),
-        onGenerateRoute: HrChat.route,
+        onGenerateRoute: appRoute,
         home: StreamBuilder<User?>(
           stream: FirebaseAuth.instance.authStateChanges(),
           builder: (context, snap) {

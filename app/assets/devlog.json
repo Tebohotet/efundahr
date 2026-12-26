@@ -10,9 +10,16 @@
     "summary": "Request, papers, payee check, approval and proof of payment. Starts with refunds from Ilapha."
   },
   {
-    "title": "Job applications, offers and contracts",
+    "title": "Tenders and suppliers",
     "status": "next",
-    "summary": "From vacancy to signed contract, then straight into onboarding."
+    "summary": "A business applies instead of a person: company papers, a quote, scores on price and quality after the closing date, then payment requests."
+  },
+  {
+    "date": "2026-12-26",
+    "title": "Jobs: from advert to employee",
+    "status": "testing",
+    "summary": "Public adverts that everybody can see and share, applications with files, a panel that scores alone first, interviews, offers, and an employee record as soon as somebody accepts.",
+    "nextSteps": "Try it with three people on the emulators. A lawyer must confirm how long applications are kept."
   },
   {
     "date": "2026-12-26",

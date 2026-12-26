@@ -31,7 +31,7 @@ An app with more than one company in it must do the same.
 
 ## Messages from eFundaHR
 
-`functions/src/chat/notices.ts` posts a card when somebody has to do something. There is one chat for each person (`record`) and one for each pay run (`payrun`); their id is `{tenantId}/{id}`.
+`functions/src/chat/notices.ts` posts a card when somebody has to do something. There is one chat for each person (`record`), each application (`application`, with the applicant) and each pay run (`payrun`); their id is `{tenantId}/{id}`.
 
 - The change is saved first. When the message fails, it is only written to the server log.
 - Who is no administrator any more is taken out of the chat with the next message.

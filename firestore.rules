@@ -92,12 +92,26 @@ service cloud.firestore {
         allow read: if hasRole(t, ['admin']);
         allow write: if false;
       }
+      // Adverts: administrators, and the panel of that job. Scores and reasons only through functions.
+      match /jobs/{j} {
+        allow read: if hasRole(t, ['admin']) || (isMember(t) && uid() in resource.data.panel);
+        allow write: if false;
+        match /{inside=**} { allow read, write: if false; }
+      }
       match /externalRefs/{r} { allow read, write: if false; }
       match /system/{d} { allow read, write: if false; }
     }
 
     match /apiKeyHashes/{k} { allow read, write: if false; }
     match /inviteLinks/{h} { allow read, write: if false; }
+    match /limits/{h} { allow read, write: if false; }
+
+    // Open jobs: for everybody, also without an account. The server puts them here and takes them away.
+    match /publicJobs/{j} { allow read: if true; allow write: if false; }
+    // An application: only the applicant. The panel reads it through jobReview, which hides what they may not see yet.
+    match /applications/{a} { allow read: if signedIn() && resource.data.uid == uid(); allow write: if false; }
+    // Name, phone and town of a person, to fill in the next application. Belongs to the person, not to a business.
+    match /people/{p} { allow read: if signedIn() && p == uid(); allow write: if false; }
 
     // "Which businesses am I in?": a person may list only their own membership records, across all businesses.
     match /{path=**}/members/{memberUid} {
