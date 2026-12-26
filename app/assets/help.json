@@ -17,7 +17,11 @@
         "To apply for a job or to bid you can make an account. For work at a business an administrator adds you.",
         "Google does not work in the Windows app. Use your email and password there."
       ],
-      "link": "/getting-started/signing-in"
+      "link": "/getting-started/signing-in",
+      "go": [
+        "publicJobs",
+        "publicTenders"
+      ]
     },
     "businesses": {
       "title": "Choosing a business",
@@ -33,12 +37,22 @@
       "limits": [
         "People, pay and chats of one business can never be seen from another."
       ],
-      "link": "/getting-started/signing-in"
+      "link": "/getting-started/signing-in",
+      "go": [
+        "myApplications",
+        "myBids",
+        "myMoney",
+        "publicJobs",
+        "publicTenders",
+        "staffBusinesses",
+        "prices"
+      ]
     },
     "overview": {
       "title": "Overview",
       "summary": "Your first page. It shows what needs attention. What you see depends on your role.",
       "steps": [
+        "Administrators: choose Advertise a job, Post a tender or Ask for quick quotes to start one.",
         "Administrators and payroll: open the people under Waiting for a check.",
         "Administrators and payroll: open the months under SARS: still to do.",
         "Employees: open your latest payslip.",
@@ -50,7 +64,17 @@
       "limits": [
         "You get no email or message when something waits. Look here regularly."
       ],
-      "link": "/people/statuses"
+      "link": "/people/statuses",
+      "go": [
+        "people",
+        "jobs",
+        "tenders",
+        "quotes",
+        "payRuns",
+        "payments",
+        "plan",
+        "myRecord"
+      ]
     },
     "people": {
       "title": "People",
@@ -68,7 +92,13 @@
         "You cannot delete a person. Change the status to Left, and later to Archived.",
         "You cannot add many people at once from a file."
       ],
-      "link": "/people/adding-people"
+      "link": "/people/adding-people",
+      "go": [
+        "jobs",
+        "access",
+        "payRuns",
+        "hours"
+      ]
     },
     "employee": {
       "title": "The record of a person",
@@ -91,7 +121,13 @@
         "eFundaHR does not check an ID with Home Affairs or an account with the bank. It checks for typing mistakes only.",
         "There is no reminder when a work permit is about to end."
       ],
-      "link": "/people/statuses"
+      "link": "/people/statuses",
+      "go": [
+        "people",
+        "hours",
+        "payRuns",
+        "access"
+      ]
     },
     "myRecord": {
       "title": "My record",
@@ -113,7 +149,12 @@
         "You cannot see your saved ID and tax numbers, or change them after your ID was checked.",
         "You cannot ask for leave here yet."
       ],
-      "link": "/getting-started/my-record"
+      "link": "/getting-started/my-record",
+      "go": [
+        "myHours",
+        "myApplications",
+        "chat"
+      ]
     },
     "payRuns": {
       "title": "Pay runs",
@@ -133,7 +174,13 @@
         "eFundaHR never sends money.",
         "There are no IRP5 certificates or EMP501 yet."
       ],
-      "link": "/payroll/pay-runs"
+      "link": "/payroll/pay-runs",
+      "go": [
+        "hours",
+        "people",
+        "emp201",
+        "payments"
+      ]
     },
     "payRun": {
       "title": "One pay run",
@@ -157,7 +204,12 @@
         "Days for somebody who starts or leaves are calendar days. Type another amount if you count working days.",
         "The incentive for young workers (ETI), donations and lump sums are not calculated."
       ],
-      "link": "/payroll/pay-runs"
+      "link": "/payroll/pay-runs",
+      "go": [
+        "payRuns",
+        "hours",
+        "people"
+      ]
     },
     "payslip": {
       "title": "Payslip",
@@ -174,7 +226,12 @@
         "A payslip never changes. A mistake is corrected on the next one.",
         "The tax of the last pay can go down to R0, not lower. The rest comes from SARS after the tax return."
       ],
-      "link": "/payroll/payslips"
+      "link": "/payroll/payslips",
+      "go": [
+        "myRecord",
+        "myHours",
+        "payRuns"
+      ]
     },
     "sars": {
       "title": "SARS",
@@ -191,7 +248,12 @@
       "limits": [
         "You get no reminder outside the app."
       ],
-      "link": "/payroll/emp201"
+      "link": "/payroll/emp201",
+      "go": [
+        "payRuns",
+        "emp201",
+        "people"
+      ]
     },
     "emp201": {
       "title": "EMP201 of one month",
@@ -211,7 +273,12 @@
         "ETI is not calculated. You type the amount.",
         "Penalties, interest and pay from before eFundaHR are not included."
       ],
-      "link": "/payroll/emp201"
+      "link": "/payroll/emp201",
+      "go": [
+        "payRuns",
+        "people",
+        "company"
+      ]
     },
     "access": {
       "title": "Access and roles",
@@ -231,7 +298,12 @@
         "You cannot change your own access.",
         "Roles are fixed. You cannot make a role of your own."
       ],
-      "link": "/admin/access-and-roles"
+      "link": "/admin/access-and-roles",
+      "go": [
+        "people",
+        "company",
+        "activityLog"
+      ]
     },
     "company": {
       "title": "Company",
@@ -251,7 +323,12 @@
         "A business has one account to pay from.",
         "You cannot add your own logo."
       ],
-      "link": "/admin/company-details"
+      "link": "/admin/company-details",
+      "go": [
+        "plan",
+        "access",
+        "connectedApps"
+      ]
     },
     "activityLog": {
       "title": "Activity log",
@@ -268,7 +345,11 @@
         "Nobody can change or delete a line.",
         "It shows the last 200 lines. There is no filter or export yet."
       ],
-      "link": "/security/activity-log"
+      "link": "/security/activity-log",
+      "go": [
+        "access",
+        "company"
+      ]
     },
     "connectedApps": {
       "title": "Connected apps",
@@ -286,7 +367,12 @@
         "Another app never sees ID, tax or bank numbers or papers.",
         "It gets no message when a status changes. It has to ask."
       ],
-      "link": "/admin/connected-apps"
+      "link": "/admin/connected-apps",
+      "go": [
+        "company",
+        "people",
+        "activityLog"
+      ]
     },
     "chat": {
       "title": "Chat",
@@ -309,7 +395,11 @@
         "You get no notification when the app is closed.",
         "A photo can be 10 MB, a document 20 MB, and a message 4 000 characters."
       ],
-      "link": "/chat/messages"
+      "link": "/chat/messages",
+      "go": [
+        "overview",
+        "businesses"
+      ]
     },
     "getHelp": {
       "title": "Get help",
@@ -328,7 +418,11 @@
         "When the administrator waits for your answer for 7 days, the request is marked as solved. Write again to open it.",
         "There is no telephone number, and no promised time for an answer."
       ],
-      "link": "/chat/getting-help"
+      "link": "/chat/getting-help",
+      "go": [
+        "chat",
+        "overview"
+      ]
     },
     "helpdesk": {
       "title": "Helpdesk",
@@ -346,7 +440,11 @@
         "Somebody with access to more than one business: the request goes to the first of them.",
         "You get no notification when the app is closed."
       ],
-      "link": "/chat/for-administrators"
+      "link": "/chat/for-administrators",
+      "go": [
+        "chat",
+        "overview"
+      ]
     },
     "chatReports": {
       "title": "Reported messages",
@@ -364,7 +462,11 @@
         "If the only administrator is reported, nobody sees the report. Keep at least two administrators.",
         "eFundaHR staff do not see your reports."
       ],
-      "link": "/chat/for-administrators"
+      "link": "/chat/for-administrators",
+      "go": [
+        "chat",
+        "activityLog"
+      ]
     },
     "staffBusinesses": {
       "title": "Businesses (eFundaHR staff)",
@@ -380,7 +482,12 @@
         "Staff cannot see the people, pay or chats of a business.",
         "A business cannot be deleted here."
       ],
-      "link": null
+      "link": null,
+      "go": [
+        "prices",
+        "errorLogs",
+        "businesses"
+      ]
     },
     "errorLogs": {
       "title": "Error logs (eFundaHR staff)",
@@ -394,7 +501,12 @@
       "limits": [
         "Errors of the server are in Google Cloud, not here."
       ],
-      "link": null
+      "link": null,
+      "go": [
+        "developerHub",
+        "staffBusinesses",
+        "businesses"
+      ]
     },
     "developerHub": {
       "title": "Developer Hub (eFundaHR staff)",
@@ -405,7 +517,12 @@
       "limits": [
         "It is a list to read. It is changed in the code, in devlog.json."
       ],
-      "link": null
+      "link": null,
+      "go": [
+        "errorLogs",
+        "staffBusinesses",
+        "businesses"
+      ]
     },
     "join": {
       "title": "Your invitation",
@@ -423,7 +540,11 @@
         "The link works once, for 7 days. Ask for a new one when it stopped.",
         "eFundaHR never asks for your bank PIN or password."
       ],
-      "link": "/getting-started/signing-in"
+      "link": "/getting-started/signing-in",
+      "go": [
+        "publicJobs",
+        "publicTenders"
+      ]
     },
     "myHours": {
       "title": "My hours",
@@ -446,7 +567,11 @@
         "It needs internet. No internet? Add the time later.",
         "The app does not see where you are."
       ],
-      "link": "/getting-started/my-hours"
+      "link": "/getting-started/my-hours",
+      "go": [
+        "myRecord",
+        "myTrips"
+      ]
     },
     "hours": {
       "title": "Hours of everybody",
@@ -469,7 +594,11 @@
         "Leave is not in the app yet. Remove the shifts of those days.",
         "A public holiday that somebody did not work is not paid by itself. Add those hours in the pay run."
       ],
-      "link": "/payroll/hours"
+      "link": "/payroll/hours",
+      "go": [
+        "people",
+        "payRuns"
+      ]
     },
     "publicJobs": {
       "title": "Jobs",
@@ -487,7 +616,12 @@
         "You see open jobs only.",
         "You get no message when a new job appears."
       ],
-      "link": "/jobs/applying"
+      "link": "/jobs/applying",
+      "go": [
+        "myApplications",
+        "publicTenders",
+        "jobs"
+      ]
     },
     "apply": {
       "title": "Apply",
@@ -506,7 +640,11 @@
         "You can apply once for each job.",
         "Do not write your ID number, health, religion or family situation."
       ],
-      "link": "/jobs/applying"
+      "link": "/jobs/applying",
+      "go": [
+        "publicJobs",
+        "myApplications"
+      ]
     },
     "myApplications": {
       "title": "My applications",
@@ -524,7 +662,12 @@
         "Stop this application deletes your files at once. You cannot apply for the same job again.",
         "You get no notification when the app is closed."
       ],
-      "link": "/jobs/applying"
+      "link": "/jobs/applying",
+      "go": [
+        "publicJobs",
+        "myBids",
+        "chat"
+      ]
     },
     "jobs": {
       "title": "Jobs of your business",
@@ -542,7 +685,12 @@
         "The points and the documents cannot change after publishing.",
         "The panel gets no message: tell them that they can start."
       ],
-      "link": "/jobs/hiring"
+      "link": "/jobs/hiring",
+      "go": [
+        "publicJobs",
+        "people",
+        "access"
+      ]
     },
     "job": {
       "title": "One job",
@@ -563,7 +711,12 @@
         "There is no video in the app itself.",
         "eFundaHR does not check references, qualifications or criminal records."
       ],
-      "link": "/jobs/hiring"
+      "link": "/jobs/hiring",
+      "go": [
+        "jobs",
+        "publicJobs",
+        "people"
+      ]
     },
     "publicTenders": {
       "title": "Tenders",
@@ -580,7 +733,13 @@
         "You see open tenders only.",
         "You get no message when a new tender appears."
       ],
-      "link": "/tenders/bidding"
+      "link": "/tenders/bidding",
+      "go": [
+        "myBids",
+        "myMoney",
+        "publicJobs",
+        "tenders"
+      ]
     },
     "publicTender": {
       "title": "One tender",
@@ -598,7 +757,11 @@
         "You can ask a question only after you chose I plan to bid.",
         "Everybody sees the answers, but not who asked."
       ],
-      "link": "/tenders/bidding"
+      "link": "/tenders/bidding",
+      "go": [
+        "publicTenders",
+        "myBids"
+      ]
     },
     "bid": {
       "title": "Your bid",
@@ -619,7 +782,11 @@
         "One file for each kind of document, up to 10 MB, only PDF, JPG or PNG.",
         "One account bids once for each tender."
       ],
-      "link": "/tenders/bidding"
+      "link": "/tenders/bidding",
+      "go": [
+        "publicTenders",
+        "myBids"
+      ]
     },
     "myBids": {
       "title": "My bids",
@@ -638,7 +805,11 @@
         "After the closing time you cannot change or take back a bid.",
         "You do not see the prices of others."
       ],
-      "link": "/tenders/bidding"
+      "link": "/tenders/bidding",
+      "go": [
+        "myMoney",
+        "publicTenders"
+      ]
     },
     "tenders": {
       "title": "Tenders of your business",
@@ -657,7 +828,13 @@
         "The rules of government tenders are not built in.",
         "eFundaHR sends no emails to suppliers: share the link."
       ],
-      "link": "/tenders/asking"
+      "link": "/tenders/asking",
+      "go": [
+        "quotes",
+        "publicTenders",
+        "contracts",
+        "payees"
+      ]
     },
     "tender": {
       "title": "One tender",
@@ -678,7 +855,12 @@
         "An award cannot be undone.",
         "There is no contract or order to sign. The supplier is ready under Payments."
       ],
-      "link": "/tenders/asking"
+      "link": "/tenders/asking",
+      "go": [
+        "tenders",
+        "publicTenders",
+        "contracts"
+      ]
     },
     "payments": {
       "title": "Payments",
@@ -699,7 +881,12 @@
         "Say It is paid yourself: eFundaHR cannot see your bank account.",
         "Salaries are not here. They are under Pay runs."
       ],
-      "link": "/payments/paying"
+      "link": "/payments/paying",
+      "go": [
+        "contracts",
+        "payees",
+        "payRuns"
+      ]
     },
     "payment": {
       "title": "One payment",
@@ -719,7 +906,12 @@
         "The same invoice number of one supplier is refused.",
         "A payment for confirmed work cannot change. Cancel it, and look at the work again."
       ],
-      "link": "/payments/paying"
+      "link": "/payments/paying",
+      "go": [
+        "payments",
+        "payees",
+        "contracts"
+      ]
     },
     "payees": {
       "title": "Suppliers and people",
@@ -735,7 +927,12 @@
       "limits": [
         "Employees are not here. They are under People."
       ],
-      "link": "/payments/suppliers"
+      "link": "/payments/suppliers",
+      "go": [
+        "payments",
+        "contracts",
+        "tenders"
+      ]
     },
     "payee": {
       "title": "One supplier or person",
@@ -753,7 +950,11 @@
         "A link works once, for 14 days, and only while there are no accepted bank details.",
         "eFundaHR does not ask the bank whose account it is."
       ],
-      "link": "/payments/suppliers"
+      "link": "/payments/suppliers",
+      "go": [
+        "payees",
+        "payments"
+      ]
     },
     "bankLink": {
       "title": "Money for you",
@@ -769,7 +970,11 @@
       "limits": [
         "The link works once. Typed a wrong number? Tell the business."
       ],
-      "link": "/payments/getting-money"
+      "link": "/payments/getting-money",
+      "go": [
+        "publicJobs",
+        "publicTenders"
+      ]
     },
     "startBusiness": {
       "title": "Start with your business",
@@ -788,7 +993,11 @@
         "You can start 3 businesses with one account.",
         "Do not start one when your business already uses eFundaHR: ask your administrator for access."
       ],
-      "link": "/getting-started/your-business"
+      "link": "/getting-started/your-business",
+      "go": [
+        "publicJobs",
+        "publicTenders"
+      ]
     },
     "plan": {
       "title": "Plan and invoices",
@@ -808,7 +1017,11 @@
         "Not paid four weeks after the invoice? Then everything becomes read-only until you pay.",
         "An invoice that was made does not change any more."
       ],
-      "link": "/admin/plan"
+      "link": "/admin/plan",
+      "go": [
+        "company",
+        "access"
+      ]
     },
     "prices": {
       "title": "Prices",
@@ -827,7 +1040,11 @@
         "New prices for businesses with a plan start at least 30 days later. Tell them yourself.",
         "There are no discounts or prices for one business."
       ],
-      "link": "/admin/plan"
+      "link": "/admin/plan",
+      "go": [
+        "staffBusinesses",
+        "businesses"
+      ]
     },
     "staffPlan": {
       "title": "Plan of a business",
@@ -843,7 +1060,11 @@
       "limits": [
         "You see how many people a business has on an invoice, never who."
       ],
-      "link": "/admin/plan"
+      "link": "/admin/plan",
+      "go": [
+        "staffBusinesses",
+        "prices"
+      ]
     },
     "contracts": {
       "title": "Contracts and work",
@@ -860,7 +1081,12 @@
         "A supplier without a login does not see it here. You write down their work.",
         "Nobody signs in the app. Add the signed paper."
       ],
-      "link": "/payments/contracts"
+      "link": "/payments/contracts",
+      "go": [
+        "payments",
+        "payees",
+        "tenders"
+      ]
     },
     "contract": {
       "title": "One contract",
@@ -879,7 +1105,12 @@
         "Who wrote down the work does not confirm it.",
         "The same month cannot be sent twice, and a job never costs more than its price."
       ],
-      "link": "/payments/contracts"
+      "link": "/payments/contracts",
+      "go": [
+        "contracts",
+        "payments",
+        "payees"
+      ]
     },
     "myMoney": {
       "title": "Contracts and money",
@@ -898,7 +1129,11 @@
         "You can send work until 60 days after the end of the contract.",
         "Paid means that the business confirmed it. It can take a day or two before you see the money."
       ],
-      "link": "/payments/for-suppliers"
+      "link": "/payments/for-suppliers",
+      "go": [
+        "myBids",
+        "publicTenders"
+      ]
     },
     "transport": {
       "title": "Transport",
@@ -918,7 +1153,12 @@
         "You do not see where the car is.",
         "Where people live is erased after 90 days."
       ],
-      "link": "/transport/planning"
+      "link": "/transport/planning",
+      "go": [
+        "fleet",
+        "people",
+        "hours"
+      ]
     },
     "trip": {
       "title": "Planning a trip",
@@ -939,7 +1179,11 @@
         "Not more people than seats.",
         "A changed trip must be accepted again."
       ],
-      "link": "/transport/planning"
+      "link": "/transport/planning",
+      "go": [
+        "transport",
+        "fleet"
+      ]
     },
     "fleet": {
       "title": "Drivers and vehicles",
@@ -957,7 +1201,11 @@
         "Papers are not checked at the traffic department.",
         "An administrator or procurement officer adds them, not the driver."
       ],
-      "link": "/transport/drivers-and-vehicles"
+      "link": "/transport/drivers-and-vehicles",
+      "go": [
+        "transport",
+        "payees"
+      ]
     },
     "fleetItem": {
       "title": "Papers of a driver or vehicle",
@@ -974,7 +1222,11 @@
         "A driving licence, licence disc and insurance are always needed.",
         "Only an administrator can choose Not needed, with the reason."
       ],
-      "link": "/transport/drivers-and-vehicles"
+      "link": "/transport/drivers-and-vehicles",
+      "go": [
+        "fleet",
+        "transport"
+      ]
     },
     "myTrips": {
       "title": "My trips",
@@ -993,7 +1245,11 @@
         "It needs internet.",
         "The addresses are only for driving. Do not share them."
       ],
-      "link": "/transport/for-drivers"
+      "link": "/transport/for-drivers",
+      "go": [
+        "myMoney",
+        "myRecord"
+      ]
     },
     "quotes": {
       "title": "Quick quotes",
@@ -1010,7 +1266,12 @@
       "limits": [
         "Above the limit you cannot choose a price. An administrator sets the limit."
       ],
-      "link": "/tenders/quick-quotes"
+      "link": "/tenders/quick-quotes",
+      "go": [
+        "tenders",
+        "payees",
+        "contracts"
+      ]
     },
     "quote": {
       "title": "One quick quote",
@@ -1030,7 +1291,12 @@
         "After it nobody can answer or change a price.",
         "Who chooses a supplier cannot approve the payment."
       ],
-      "link": "/tenders/quick-quotes"
+      "link": "/tenders/quick-quotes",
+      "go": [
+        "quotes",
+        "tenders",
+        "payees"
+      ]
     },
     "quoteLink": {
       "title": "Give a price",
@@ -1048,7 +1314,11 @@
         "You do not see who else was asked.",
         "You cannot add a document. Send it to the business."
       ],
-      "link": "/tenders/quick-quotes"
+      "link": "/tenders/quick-quotes",
+      "go": [
+        "publicTenders",
+        "publicJobs"
+      ]
     }
   },
   "courses": [

@@ -11,11 +11,14 @@ All help is in one file: `app/assets/help.json`. The app, the check of these sit
   "steps": ["Choose Download PDF to save, print or send it."],
   "tips": ["A question about the amount? Ask payroll in the chat."],
   "limits": ["A payslip never changes."],
-  "link": "/payroll/payslips"
+  "link": "/payroll/payslips",
+  "go": ["myRecord", "myHours", "payRuns"]
 }
 ```
 
 `steps`, `tips` and `limits` may be left out. `link` is a page of the user guide, or `null`.
+
+`go` lists the other pages that belong to this one. They are places in `app/lib/features/home/places.dart`, and the panel shows only the ones this person may open. The person icon uses the same list. **Ask for help** is always added.
 
 How to write it:
 
@@ -24,7 +27,7 @@ How to write it:
 - write under `limits` what people will look for and not find
 - plain text only, without Markdown
 
-`npm run build` in `docs-site` stops when a page of the app has no help, when a text is not used, or when a link does not exist.
+`npm run build` in `docs-site` stops when a page of the app has no help, when a text is not used, or when a link or a place does not exist.
 
 ## Courses
 

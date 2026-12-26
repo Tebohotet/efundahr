@@ -9,7 +9,6 @@ import '../../models/tenders.dart';
 import '../../services/hr_api.dart';
 import '../../services/save_file.dart';
 import '../../services/uploads.dart';
-import '../../widgets/account_menu.dart';
 import '../../widgets/common.dart';
 import '../jobs/public_jobs.dart';
 import '../people/invite_link.dart';
@@ -73,7 +72,6 @@ class PublicTenderPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AdminSectionHost(
         title: 'Tender',
-        actions: const [PersonMenu()],
         help: 'publicTender',
         child: Loaded<JobData?>(
           source: 'PublicTenderPage',

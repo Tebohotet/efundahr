@@ -5,7 +5,7 @@ import 'theme.dart';
 /// The help of one page. Write it as data (JSON), so that the app, the documentation and a training course can use the
 /// same text.
 class HelpTopic {
-  const HelpTopic({required this.title, required this.summary, this.steps = const [], this.tips = const [], this.limits = const [], this.link});
+  const HelpTopic({required this.title, required this.summary, this.steps = const [], this.tips = const [], this.limits = const [], this.link, this.go = const []});
 
   HelpTopic.fromJson(Map<String, dynamic> j)
       : title = j['title'] as String,
@@ -13,7 +13,8 @@ class HelpTopic {
         steps = [...(j['steps'] as List? ?? const []).cast<String>()],
         tips = [...(j['tips'] as List? ?? const []).cast<String>()],
         limits = [...(j['limits'] as List? ?? const []).cast<String>()],
-        link = j['link'] as String?;
+        link = j['link'] as String?,
+        go = [...(j['go'] as List? ?? const []).cast<String>()];
 
   final String title;
 
@@ -29,12 +30,24 @@ class HelpTopic {
 
   /// The page about it on the documentation site.
   final String? link;
+
+  /// Other pages of the app that belong to this one. The app turns these names into [HelpLink]s.
+  final List<String> go;
 }
 
-/// Shows a [HelpTopic] in a narrow panel.
+/// The way to another page of the app: its icon and its name.
+class HelpLink {
+  const HelpLink({required this.label, required this.icon, required this.onTap});
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+}
+
+/// Shows a [HelpTopic] in a narrow panel: what the page is for, the way to other pages, and what to do.
 class HelpView extends StatelessWidget {
-  const HelpView(this.topic, {super.key, this.onOpenLink});
+  const HelpView(this.topic, {super.key, this.onOpenLink, this.links = const []});
   final HelpTopic topic;
+  final List<HelpLink> links;
   final void Function(String link)? onOpenLink;
 
   @override
@@ -51,22 +64,40 @@ class HelpView extends StatelessWidget {
             Expanded(child: Text(text, style: body)),
           ]),
         );
+    // Centered, with the icon before the name, like CatholicSA.
+    Widget go(IconData icon, String label, VoidCallback onTap, {Color color = AppColors.stone}) => InkWell(
+          onTap: () {
+            // On a small window the help lies over the page: close it first.
+            if (ModalRoute.of(context) is PopupRoute) Navigator.of(context).pop();
+            onTap();
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(icon, size: 18, color: color),
+              const SizedBox(width: 8),
+              Flexible(child: Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13))),
+            ]),
+          ),
+        );
     return SelectionArea(
       child: ListView(padding: const EdgeInsets.all(16), children: [
-        Text(topic.title, style: const TextStyle(fontFamily: appSerif, fontSize: 19, color: AppColors.stoneDark)),
+        Text(topic.title, textAlign: TextAlign.center, style: const TextStyle(fontFamily: appSerif, fontSize: 19, color: AppColors.stoneDark)),
         const SizedBox(height: 6),
-        Text(topic.summary, style: body),
+        Text(topic.summary, textAlign: TextAlign.center, style: body),
+        if (links.isNotEmpty) const Divider(height: 24),
+        for (final l in links) go(l.icon, l.label, l.onTap),
+        if (topic.link != null && onOpenLink != null) ...[
+          const Divider(height: 24),
+          go(Icons.menu_book_outlined, 'About this page (docs)', () => onOpenLink!(topic.link!), color: AppColors.brass),
+        ],
+        if (topic.steps.isNotEmpty || topic.tips.isNotEmpty || topic.limits.isNotEmpty) const Divider(height: 24),
         if (topic.steps.isNotEmpty) title('What to do'),
         for (final (i, s) in topic.steps.indexed) line('${i + 1}.', s),
         if (topic.tips.isNotEmpty) title('Good to know'),
         for (final t in topic.tips) line('•', t),
         if (topic.limits.isNotEmpty) title('Not possible'),
         for (final t in topic.limits) line('×', t),
-        if (topic.link != null && onOpenLink != null)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(onPressed: () => onOpenLink!(topic.link!), icon: const Icon(Icons.menu_book_outlined, size: 18), label: const Text('Read more')),
-          ),
       ]),
     );
   }

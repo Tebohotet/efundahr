@@ -29,12 +29,20 @@ class StaffMenu extends StatelessWidget {
         icon: Icons.bug_report_outlined,
         title: 'Error logs',
         subtitle: 'Every crash and error the app caught.',
-        onTap: () => open(const AdminSectionHost(title: 'Error logs', help: 'errorLogs', child: LogsView(load: FirestoreLogSink.recent, clear: FirestoreLogSink.clear))),
+        onTap: () => open(const ErrorLogsPage()),
       ),
       AdminMenuCard(icon: Icons.checklist, title: 'Developer Hub', subtitle: 'What is built, what is being tested and what comes next.', onTap: () => open(const DeveloperHubPage())),
       AdminMenuCard(icon: Icons.code, title: 'Developer documentation', subtitle: 'Architecture, API and setup.', onTap: () => launchUrl(Uri.parse(Env.developerUrl))),
     ]);
   }
+}
+
+class ErrorLogsPage extends StatelessWidget {
+  const ErrorLogsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      const AdminSectionHost(title: 'Error logs', help: 'errorLogs', child: LogsView(load: FirestoreLogSink.recent, clear: FirestoreLogSink.clear));
 }
 
 class BusinessesPage extends StatelessWidget {

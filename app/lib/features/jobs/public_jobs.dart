@@ -66,7 +66,6 @@ class PublicJobPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AdminSectionHost(
         title: 'Job',
-        actions: const [PersonMenu()],
         help: 'publicJobs',
         child: Loaded<JobData?>(
           source: 'PublicJobPage',
@@ -114,7 +113,6 @@ class ApplyPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AdminSectionHost(
         title: 'Apply',
-        actions: const [PersonMenu()],
         subtitle: '${job.text('title')} · ${job.text('business')}',
         help: 'apply',
         child: StreamBuilder<User?>(

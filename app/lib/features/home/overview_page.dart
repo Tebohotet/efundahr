@@ -6,19 +6,22 @@ import '../../models/jobs.dart';
 import '../../models/models.dart';
 import '../../models/status_book.dart';
 import '../../widgets/common.dart';
+import '../jobs/job_pages.dart';
 import '../payments/payment_pages.dart';
 import '../payroll/emp201_pages.dart';
 import '../payroll/payslips.dart';
 import '../people/employee_page.dart';
 import '../people/next_steps.dart';
+import '../tenders/quote_pages.dart';
+import '../tenders/tender_pages.dart';
 
 /// How many people have each status, and what waits for a check.
 class OverviewPage extends StatelessWidget {
-  const OverviewPage({super.key, required this.me, this.hr = true, this.payments = false});
+  const OverviewPage({super.key, required this.me, this.hr = true, this.payments = false, this.tenders = false});
   final Member me;
 
   /// Which parts of the platform are on.
-  final bool hr, payments;
+  final bool hr, payments, tenders;
 
   @override
   Widget build(BuildContext context) {
@@ -62,8 +65,13 @@ class OverviewPage extends StatelessWidget {
         final waiting = all.where((e) => e.waiting && e.status != 'archived').toList();
         return CenteredContent(
           child: ListView(padding: const EdgeInsets.all(20), children: [
+            if (me.isAdmin) ...[
+              const SectionLabel(numeral: 'I', title: 'What do you want to do?'),
+              StartCards(me: me, tenders: tenders),
+              const SizedBox(height: 28),
+            ],
             if (payments) PaymentsCard(me: me),
-            const SectionLabel(numeral: 'I', title: 'People'),
+            SectionLabel(numeral: me.isAdmin ? 'II' : 'I', title: 'People'),
             Wrap(spacing: 12, runSpacing: 12, children: [
               for (final s in StatusBook.keys('employee'))
                 if (s != 'archived')
@@ -79,7 +87,7 @@ class OverviewPage extends StatelessWidget {
                   ),
             ]),
             const SizedBox(height: 28),
-            const SectionLabel(numeral: 'II', title: 'Waiting for a check'),
+            SectionLabel(numeral: me.isAdmin ? 'III' : 'II', title: 'Waiting for a check'),
             if (waiting.isEmpty) const Text('Nothing is waiting.'),
             for (final e in waiting)
               AdminMenuCard(
@@ -92,11 +100,41 @@ class OverviewPage extends StatelessWidget {
                 onTap: () => EmployeePage.open(context, me, e.id),
               ),
             const SizedBox(height: 28),
-            Emp201Section(me: me, numeral: 'III', todoOnly: true),
+            Emp201Section(me: me, numeral: me.isAdmin ? 'IV' : 'III', todoOnly: true),
           ]),
         );
       },
     );
+  }
+}
+
+/// What an administrator starts most often. Each card opens the form straight away.
+class StartCards extends StatelessWidget {
+  const StartCards({super.key, required this.me, required this.tenders});
+  final Member me;
+
+  /// Is the part Tenders on?
+  final bool tenders;
+
+  @override
+  Widget build(BuildContext context) {
+    void open(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+    return Column(children: [
+      AdminMenuCard(icon: Icons.work_outline, title: 'Advertise a job', subtitle: 'Fill it in, read it again, then publish it', onTap: () => JobsPage.edit(context, me)),
+      if (tenders) ...[
+        AdminMenuCard(
+          icon: Icons.gavel,
+          title: 'Post a tender',
+          subtitle: 'Something big: any supplier can send a price',
+          onTap: () async {
+            final r = await editTender(context, me);
+            if (r != null && context.mounted) open(TenderPage(me: me, tenderId: r['tenderId'] as String));
+          },
+        ),
+        AdminMenuCard(icon: Icons.request_quote_outlined, title: 'Ask for quick quotes', subtitle: 'Something small: ask a few suppliers, on WhatsApp', onTap: () => open(QuotesPage(me: me))),
+      ] else
+        AdminMenuCard(icon: Icons.gavel, title: 'Post a tender', subtitle: 'Tenders are off for your business. Switch them on under Company, Parts you use', onTap: () => AppFrame.open('company')),
+    ]);
   }
 }
 

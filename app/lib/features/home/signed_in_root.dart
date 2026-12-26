@@ -10,6 +10,7 @@ import '../../widgets/common.dart';
 import '../chat/chat_setup.dart';
 import '../staff/staff_page.dart';
 import 'home_shell.dart';
+import 'places.dart';
 import 'public_frame.dart';
 
 /// Finds the businesses this person belongs to: one opens straight away, more than one shows a choice.
@@ -44,6 +45,8 @@ class _SignedInRootState extends State<SignedInRoot> {
                     if (mine.length == 1 && !staff.data!) _chosen = mine.first.tenantId;
                     final open = mine.where((m) => m.tenantId == _chosen).firstOrNull;
                     HrChat.me = open;
+                    HrPlaces.staff = staff.data!;
+                    if (open == null) HrPlaces.business = null;
                     if (open == null) return _choose(mine, staff.data!);
                     return HomeShell(
                       key: ValueKey('${open.tenantId} ${open.roles} ${open.employeeId}'),

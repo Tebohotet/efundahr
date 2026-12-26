@@ -7,7 +7,6 @@ import '../../data/repository.dart';
 import '../../models/hours.dart';
 import '../../models/jobs.dart';
 import '../../models/status_book.dart';
-import '../../widgets/account_menu.dart';
 import '../../widgets/common.dart';
 
 /// /applications: everything somebody applied for, at every business.
@@ -17,7 +16,6 @@ class MyApplicationsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AdminSectionHost(
         title: 'My applications',
-        actions: const [PersonMenu()],
         help: 'myApplications',
         child: StreamBuilder<User?>(
           stream: FirebaseAuth.instance.authStateChanges(),

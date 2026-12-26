@@ -35,6 +35,8 @@ Use `StatusPill('employee', status)` for a status: the text, colour and explanat
 
 `AppPageHeader` is that header by itself, for pages opened on top. It shows a back arrow when there is somewhere to go back to.
 
+`AdminSectionHost` is the page on top, with everything in it: the header, the person icon (`AppBrand.account`, set once in `main()`), Help, Chat, and the bar of the frame it was opened from. A page with a `Scaffold` of its own goes in `WithFrameBar`. `AppFrame.open('people')` goes to the tab with that help.
+
 ## Help and chat at the sides
 
 `SidePanels` puts Help on the left and Chat on the right of every page. `AppFrame` and `AdminSectionHost` have it inside. See [Help and chat in another app](/plug-and-play/help-and-chat).

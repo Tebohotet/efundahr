@@ -169,6 +169,8 @@ class Tenant {
 }
 
 class Member {
+  const Member({required this.uid, required this.tenantId, required this.displayName, required this.roles, this.email = '', this.status = 'active', this.employeeId});
+
   Member.fromDoc(DocumentSnapshot<Map<String, dynamic>> d)
       : uid = d.id,
         tenantId = d.reference.parent.parent!.id,

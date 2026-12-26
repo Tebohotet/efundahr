@@ -6,7 +6,6 @@ import '../../models/hours.dart';
 import '../../models/jobs.dart';
 import '../../models/status_book.dart';
 import '../../services/hr_api.dart';
-import '../../widgets/account_menu.dart';
 import '../../widgets/common.dart';
 import '../jobs/public_jobs.dart';
 import 'trip_card.dart';
@@ -93,7 +92,6 @@ class MyTripsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AdminSectionHost(
         title: 'My trips',
-        actions: const [PersonMenu()],
         help: 'myTrips',
         child: StreamBuilder<User?>(
           stream: FirebaseAuth.instance.authStateChanges(),

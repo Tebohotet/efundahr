@@ -64,6 +64,12 @@ for (const [k, t] of Object.entries(topics)) {
   if (!used.has(k)) problems.push(`help.json: no page uses "${k}".`);
   if (t.link && !existsSync(join(root, 'docs-site', `${t.link}.md`))) problems.push(`help.json: "${k}" links to ${t.link}, but there is no such page.`);
 }
+// The links in the help panel are places of the app (app/lib/features/home/places.dart).
+const places = new Set([...read('app/lib/features/home/places.dart').matchAll(/\bPlace(?:\.tab)?\('(\w+)'/g)].map((m) => m[1]));
+for (const [k, t] of Object.entries(topics)) {
+  if (!t.go?.length) problems.push(`help.json: "${k}" has no "go", the links to other pages.`);
+  for (const id of t.go ?? []) if (!places.has(id)) problems.push(`help.json: "${k}" goes to "${id}", but there is no such place in places.dart.`);
+}
 for (const c of courses) for (const k of c.lessons) if (!topics[k]) problems.push(`help.json: course "${c.id}" has a lesson "${k}" that does not exist.`);
 
 if (problems.length) {

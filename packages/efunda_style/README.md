@@ -13,7 +13,8 @@ The CatholicSA look as a package. The names are the same as in CatholicSA (`lib/
 | `SectionLabel` | "I. Section title" with a rule |
 | `Pill` | Small tag: `brass`, `sage`, `outline`, `red` |
 | `AdminMenuCard`, `AdminSectionHost` | Admin menu row, and a page with the stone header |
-| `SidePanels`, `HelpTopic`, `HelpView` | Help on the left and chat on the right of every page |
+| `WithFrameBar` | The same bar on a page opened on top. `AdminSectionHost` has it already |
+| `SidePanels`, `HelpTopic`, `HelpLink`, `HelpView` | Help on the left and chat on the right of every page |
 | `CenteredContent`, `PaperCard` | Page width and a parchment panel |
 
 Another app can use it straight from this repo:

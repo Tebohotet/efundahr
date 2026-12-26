@@ -6,6 +6,7 @@ import 'package:efundahr/features/chat/chat_panel.dart';
 import 'package:efundahr/features/chat/chat_setup.dart';
 import 'package:efundahr/features/billing/plan_page.dart';
 import 'package:efundahr/features/billing/start_business.dart';
+import 'package:efundahr/features/home/places.dart';
 import 'package:efundahr/features/home/routes.dart';
 import 'package:efundahr/features/hours/hours_page.dart';
 import 'package:efundahr/features/hours/my_hours_page.dart';
@@ -151,6 +152,24 @@ void main() {
       expect(find.text(topic.title), findsWidgets, reason: key);
       expect(tester.takeException(), isNull, reason: key);
     }
+  });
+
+  test('every person has places to go to, by role, and never one twice', () {
+    Member me(List<String> roles, {String? employeeId}) => Member(uid: 'u1', tenantId: 't1', displayName: 'Zandi Demo', roles: roles, employeeId: employeeId);
+    List<String> ids({required bool signedIn}) => [for (final p in HrPlaces.allFor(signedIn: signedIn)) p.id];
+    addTearDown(() => HrPlaces.business = null);
+    const all = ['hr', 'procurement', 'payments', 'transport'];
+
+    HrPlaces.business = businessPlaces(me(const ['admin', 'employee'], employeeId: 'e1'), all);
+    expect(ids(signedIn: true), containsAll(<String>['overview', 'jobs', 'tenders', 'quotes', 'payments', 'transport', 'myTrips', 'plan', 'chat']));
+    expect(ids(signedIn: true).toSet().length, ids(signedIn: true).length);
+
+    HrPlaces.business = businessPlaces(me(const ['employee'], employeeId: 'e1'), all);
+    expect(ids(signedIn: true), contains('myRecord'));
+    for (final closed in ['people', 'payRuns', 'plan', 'access', 'payments', 'quotes', 'staffBusinesses']) {
+      expect(ids(signedIn: true), isNot(contains(closed)), reason: closed);
+    }
+    expect(ids(signedIn: false), ['signIn', 'publicJobs', 'publicTenders']);
   });
 
   test('every address of the chat has help, and other addresses are not of the chat', () {

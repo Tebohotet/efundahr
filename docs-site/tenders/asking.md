@@ -6,7 +6,7 @@ Only something small? A [quick quote](/tenders/quick-quotes) is faster.
 
 ## 1. The tender
 
-Choose **New**.
+Choose **New**, or **Post a tender** on **Overview**.
 
 - **Points for quality:** one on each line, like "Experience: 30". The price has what is left of 100.
 - **Who can bid:** everybody, or only suppliers you invite. eFundaHR sends no emails to them: share the link yourself.

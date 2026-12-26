@@ -11,9 +11,11 @@ import '../../models/models.dart';
 import '../../models/payments.dart';
 import '../../models/tenders.dart';
 import '../../models/transport.dart';
+import '../../widgets/account_menu.dart';
 import '../../widgets/common.dart';
 import '../billing/plan_page.dart';
 import '../hours/hours_page.dart';
+import '../home/places.dart';
 import '../hours/my_hours_page.dart';
 import '../jobs/job_pages.dart';
 import '../payments/contract_pages.dart';
@@ -75,7 +77,7 @@ class HrChat {
 
   static Widget? help(BuildContext context, String key) {
     final topic = HelpBook.of(key);
-    return topic == null ? null : HelpView(topic, onOpenLink: (link) => launchUrl(Uri.parse('${Env.docsUrl}$link')));
+    return topic == null ? null : HelpView(topic, links: HrPlaces.links(context, topic.go, not: key), onOpenLink: (link) => launchUrl(Uri.parse('${Env.docsUrl}$link')));
   }
 
   /// The pages of the chat, for MaterialApp.onGenerateRoute.
@@ -88,7 +90,7 @@ class HrChat {
         final page = ChatRoutes.page(uri);
         // A photo or document fills the whole window.
         if (uri.pathSegments.contains('media')) return page;
-        return SidePanels(help: helpKey(uri), chat: false, top: 124 + MediaQuery.paddingOf(context).top, child: page);
+        return WithFrameBar(child: SidePanels(help: helpKey(uri), chat: false, top: 124 + MediaQuery.paddingOf(context).top, child: page));
       },
     );
   }
@@ -102,7 +104,7 @@ class HrChat {
 
   static Widget _header(BuildContext context, ChatHeader h) => IconButtonTheme(
         data: IconButtonThemeData(style: IconButton.styleFrom(foregroundColor: Colors.white, minimumSize: const Size(44, 44))),
-        child: AppPageHeader(title: h.title, subtitle: h.subtitle, actions: h.actions),
+        child: AppPageHeader(title: h.title, subtitle: h.subtitle, actions: [...h.actions, const PersonMenu()]),
       );
 }
 

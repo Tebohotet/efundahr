@@ -60,19 +60,21 @@ class AdminSectionHost extends StatelessWidget {
   final bool chat;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        backgroundColor: AppColors.paper,
-        body: SafeArea(
-          child: Column(children: [
-            AppPageHeader(title: title, subtitle: subtitle, actions: actions),
-            Expanded(
-              child: SidePanels(
-                help: help,
-                chat: chat,
-                child: CenteredContent(child: scroll ? SingleChildScrollView(padding: const EdgeInsets.all(20), child: child) : child),
+  Widget build(BuildContext context) => WithFrameBar(
+        child: Scaffold(
+          backgroundColor: AppColors.paper,
+          body: SafeArea(
+            child: Column(children: [
+              AppPageHeader(title: title, subtitle: subtitle, actions: [...?actions, if (AppBrand.account != null) AppBrand.account!()]),
+              Expanded(
+                child: SidePanels(
+                  help: help,
+                  chat: chat,
+                  child: CenteredContent(child: scroll ? SingleChildScrollView(padding: const EdgeInsets.all(20), child: child) : child),
+                ),
               ),
-            ),
-          ]),
+            ]),
+          ),
         ),
       );
 }

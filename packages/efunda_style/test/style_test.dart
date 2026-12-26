@@ -54,6 +54,53 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a page opened on top keeps the bar and the person icon, and the bar goes back to a tab', (tester) async {
+    AppBrand.account = () => const Text('me');
+    addTearDown(() => AppBrand.account = null);
+    late BuildContext page;
+    await _show(
+      tester,
+      800,
+      AppFrame(tabs: [
+        FrameTab(label: 'Overview', help: 'overview', icon: Icons.dashboard_outlined, selectedIcon: Icons.dashboard, page: Builder(builder: (c) {
+          page = c;
+          return const Text('Page one');
+        })),
+        const FrameTab(label: 'People', help: 'people', icon: Icons.badge_outlined, selectedIcon: Icons.badge, page: Text('Page two')),
+      ]),
+    );
+    Future<void> open() async {
+      Navigator.of(page).push(MaterialPageRoute<void>(builder: (_) => const AdminSectionHost(title: 'Money', child: Text('on top'))));
+      await tester.pumpAndSettle();
+      expect(find.text('on top'), findsOneWidget);
+    }
+
+    await open();
+    expect(find.text('me'), findsOneWidget);
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('People')));
+    await tester.pumpAndSettle();
+    expect([find.text('on top').evaluate().length, find.text('Page two').evaluate().length], [0, 1]);
+    await open();
+    expect([AppFrame.open('nothing'), AppFrame.open('overview')], [false, true]);
+    await tester.pumpAndSettle();
+    expect([find.text('on top').evaluate().length, find.text('Page one').evaluate().length], [0, 1]);
+  });
+
+  testWidgets('the links in the help have an icon and a name, and close the help on a phone', (tester) async {
+    var went = 0;
+    SidePanels.setup = SidePanelsSetup(
+      help: (_, topic) => HelpView(const HelpTopic(title: 'Jobs', summary: 'All jobs.'), links: [HelpLink(label: 'My account', icon: Icons.person_outline, onTap: () => went++)]),
+    );
+    addTearDown(() => SidePanels.setup = null);
+    await _show(tester, 320, const AdminSectionHost(title: 'Work', help: 'jobs', child: Text('the page')));
+    await tester.tap(find.text('Help'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.person_outline), findsOneWidget);
+    await tester.tap(find.text('My account'));
+    await tester.pumpAndSettle();
+    expect([went, find.text('All jobs.').evaluate().length], [1, 0]);
+  });
+
   testWidgets('a page opened on top has a back arrow, the first page has none', (tester) async {
     await _show(
       tester,

@@ -8,10 +8,11 @@ Every page has **Help** on the left and **Chat** on the right, the same as in Ca
 ## What is in Help
 
 - what the page is for
+- the way to other pages, each with its icon and its name
+- **About this page (docs)**, which opens this guide
 - **What to do**, step by step
 - **Good to know**
 - **Not possible:** what the page cannot do, so you do not have to look for it
-- **Read more**, which opens this guide
 
 Before you sign in there is only Help.
 

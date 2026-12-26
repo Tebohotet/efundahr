@@ -12,6 +12,7 @@ import 'models/help_book.dart';
 import 'models/status_book.dart';
 import 'services/app_log_sink.dart';
 import 'services/firebase_bootstrap.dart';
+import 'widgets/account_menu.dart';
 
 /// Shown in error logs. Keep in step with pubspec.yaml.
 const appVersion = '0.1.0';
@@ -20,6 +21,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   AppBrand.name = 'eFundaHR';
   AppBrand.icon = Icons.person;
+  AppBrand.account = () => const PersonMenu();
   await StatusBook.load();
   await HelpBook.load();
   await initFirebase();

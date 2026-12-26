@@ -1,10 +1,10 @@
 # Finding somebody
 
-From the advert to the first pay run, without typing anything twice. You find it in the account menu, the person icon at the top right: **Jobs**.
+From the advert to the first pay run, without typing anything twice. Administrators start on **Overview** with **Advertise a job**. All jobs are under the person icon at the top right: **Jobs**.
 
 ## 1. The advert
 
-An administrator chooses **New**.
+An administrator chooses **Advertise a job**, or **New** on the page **Jobs**.
 
 - **What the panel scores:** 1 to 8 points, such as "Experience" or "Works well with children". They cannot change after publishing, so everybody is judged in the same way.
 - **Panel:** choose at least two people. They need access to your business.

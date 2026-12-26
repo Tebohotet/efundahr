@@ -6,6 +6,13 @@
   },
   {
     "date": "2026-12-26",
+    "title": "The bar, the person icon and links in Help on every page",
+    "status": "testing",
+    "summary": "Pages opened from another page keep the bar at the bottom. Help has links to the pages that belong to it. Overview starts with a job, a tender or quick quotes.",
+    "nextSteps": "Walk through the pages on a phone and on a computer."
+  },
+  {
+    "date": "2026-12-26",
     "title": "Quick quotes",
     "status": "testing",
     "summary": "Ask a few suppliers for a price with a link on WhatsApp. They need no account, nobody sees a price before the comparison, and there is a limit above which it must be a tender.",

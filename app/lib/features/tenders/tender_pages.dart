@@ -42,6 +42,20 @@ class _TendersViewState extends State<TendersView> {
   late Future<Map<String, dynamic>> _load = _get();
   Future<Map<String, dynamic>> _get() => HrApi.call('listTenders', {'tenantId': widget.me.tenantId});
 
+  void _again() => setState(() => _load = _get());
+
+  @override
+  void initState() {
+    super.initState();
+    _saved.addListener(_again);
+  }
+
+  @override
+  void dispose() {
+    _saved.removeListener(_again);
+    super.dispose();
+  }
+
   Future<void> _open(String tenderId) async {
     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TenderPage(me: widget.me, tenderId: tenderId)));
     if (mounted) setState(() => _load = _get());
@@ -91,6 +105,9 @@ class _TendersViewState extends State<TendersView> {
       );
 }
 
+/// Changes when a tender was saved, also from another page, so that an open list loads again.
+final _saved = ValueNotifier<int>(0);
+
 /// Makes or changes a tender. Returns the answer of the server.
 Future<Map<String, dynamic>?> editTender(BuildContext context, Member me, [JobData? t]) async {
   final Map<String, String> people;
@@ -103,7 +120,7 @@ Future<Map<String, dynamic>?> editTender(BuildContext context, Member me, [JobDa
     return null;
   }
   if (!context.mounted) return null;
-  return FormDialog.show(
+  final saved = await FormDialog.show(
     context,
     FormDialog(
       title: t == null ? 'New tender' : 'Change the tender',
@@ -138,6 +155,8 @@ Future<Map<String, dynamic>?> editTender(BuildContext context, Member me, [JobDa
             },
     ),
   );
+  if (saved != null) _saved.value++;
+  return saved;
 }
 
 /// One tender, from the draft to the award. What somebody may see is decided by the server (tenderReview).

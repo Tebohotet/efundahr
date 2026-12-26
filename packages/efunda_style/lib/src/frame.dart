@@ -9,6 +9,9 @@ class AppBrand {
   const AppBrand._();
   static String name = 'eFundaSA';
   static IconData icon = Icons.apartment;
+
+  /// The person icon that every page opened on top gets at the end of its header. Null: none.
+  static Widget Function()? account;
 }
 
 /// The wordmark: icon and name in the heading font (CatholicSA's AppLogo).
@@ -117,6 +120,23 @@ class AppFrame extends StatefulWidget {
   /// Optional strip under the header, e.g. "This business is suspended".
   final Widget? banner;
 
+  // The frames that exist now, the last one opened at the end. The pages on top of a frame show its bar, see [WithFrameBar].
+  static final _frames = <_AppFrameState>[];
+  static final _changed = ValueNotifier<int>(0);
+  static void _tell() => WidgetsBinding.instance.addPostFrameCallback((_) => _changed.value++);
+
+  /// Goes to the tab with this [FrameTab.help], and closes the pages on top of it. False when there is no such tab.
+  static bool open(String help) {
+    for (final f in _frames.reversed) {
+      final i = f.widget.tabs.indexWhere((t) => t.help == help);
+      if (i >= 0) {
+        f._goTo(i);
+        return true;
+      }
+    }
+    return false;
+  }
+
   @override
   State<AppFrame> createState() => _AppFrameState();
 }
@@ -131,22 +151,49 @@ class _AppFrameState extends State<AppFrame> {
         _opened.add(i);
       });
 
+  void _choose(int i) => widget.tabs[i].onOpen == null ? _open(i) : widget.tabs[i].onOpen!();
+
+  /// From a page on top of this frame.
+  void _goTo(int i) {
+    final route = ModalRoute.of(context);
+    Navigator.of(context).popUntil((r) => r == route || r.isFirst);
+    _choose(i);
+  }
+
+  int get _now => _index.clamp(0, widget.tabs.length - 1);
+
+  Widget _bar(ValueChanged<int> onChoose) => NavigationBar(
+        selectedIndex: _now,
+        onDestinationSelected: onChoose,
+        destinations: [for (final t in widget.tabs) NavigationDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selectedIcon), label: t.label)],
+      );
+
   @override
   void initState() {
     super.initState();
     widget.toFirst?.addListener(_first);
+    AppFrame._frames.add(this);
+    AppFrame._tell();
+  }
+
+  @override
+  void didUpdateWidget(AppFrame old) {
+    super.didUpdateWidget(old);
+    AppFrame._tell();
   }
 
   @override
   void dispose() {
     widget.toFirst?.removeListener(_first);
+    AppFrame._frames.remove(this);
+    AppFrame._tell();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final tabs = widget.tabs;
-    final now = _index.clamp(0, tabs.length - 1);
+    final now = _now;
     return Scaffold(
       backgroundColor: AppColors.paper,
       body: Column(children: [
@@ -168,13 +215,38 @@ class _AppFrameState extends State<AppFrame> {
           ),
         ),
       ]),
-      bottomNavigationBar: tabs.length < 2
-          ? null
-          : NavigationBar(
-              selectedIndex: now,
-              onDestinationSelected: (i) => tabs[i].onOpen == null ? _open(i) : tabs[i].onOpen!(),
-              destinations: [for (final t in tabs) NavigationDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selectedIcon), label: t.label)],
-            ),
+      bottomNavigationBar: tabs.length < 2 ? null : _bar(_choose),
     );
   }
+}
+
+/// A page on top of the [AppFrame], with the same bar at the bottom as the frame it was opened from. [AdminSectionHost]
+/// has it already; a page with a Scaffold of its own goes in here. Without a frame, or with one tab, there is no bar.
+class WithFrameBar extends StatefulWidget {
+  const WithFrameBar({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<WithFrameBar> createState() => _WithFrameBarState();
+}
+
+class _WithFrameBarState extends State<WithFrameBar> {
+  _AppFrameState? _frame;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+        valueListenable: AppFrame._changed,
+        builder: (context, _, __) {
+          // Keeps its own frame. After opening an address directly, the frame comes later than the page.
+          if (_frame?.mounted != true) _frame = AppFrame._frames.lastOrNull;
+          final frame = _frame;
+          // Out of the way while somebody types on a phone.
+          final bar = frame != null && frame.widget.tabs.length > 1 && MediaQuery.viewInsetsOf(context).bottom == 0;
+          // The page stays at the same place in the tree, so it keeps its state when the bar comes and goes.
+          return Column(children: [
+            Expanded(child: MediaQuery.removePadding(context: context, removeBottom: bar, child: widget.child)),
+            if (bar) frame._bar(frame._goTo),
+          ]);
+        },
+      );
 }
