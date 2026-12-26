@@ -59,8 +59,14 @@ The administrator of your app may see the same words, but never what is on the p
 
 ## 4. When the role ends
 
-eFundaHR does not know that somebody lost a role in your app. The administrator must change the status to **Left** in eFundaHR, or the person stays in the pay run. Say so in your app when a paid role is taken away.
+Send `PUT /v1/ended` with `{"externalRef": "<uid>", "role": "Secretary"}` when somebody has **no paid role left** in your app.
+
+The administrators of the business get a message and a red line on the record. They decide: change the status to **Left**, or keep the person. Until then the person stays in the pay run, so say so in your app too. Sending it twice gives one message. Sending the person again with `POST` takes the line away.
 
 ## 5. Tell people
 
 Your app's privacy notice must say that the details go to eFundaHR and why. ID papers do not move across: Ilapha keeps only a hash of the ID number, so the person gives it again in eFundaHR.
+
+## An example that works
+
+CatholicSA does all of this in `functions/hr.js`. Each parish can have its own key, so the keys are in a collection that only its server can read. The app checks a new key with `GET /v1/business` and shows the name of the business before anybody is sent.

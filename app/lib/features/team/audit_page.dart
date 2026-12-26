@@ -75,6 +75,7 @@ const auditLabels = {
   'quote.choose': 'Price chosen',
   'quote.cancel': 'Quick quote cancelled',
   'quote.limit': 'Limit of quick quotes changed',
+  'employee.role.ended': 'Role ended in another app',
   'driver.save': 'Driver saved',
   'vehicle.save': 'Vehicle saved',
   'fleet.status': 'Driver or vehicle blocked or allowed',

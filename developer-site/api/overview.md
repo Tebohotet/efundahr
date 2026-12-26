@@ -31,9 +31,11 @@ Authorization: Bearer efhr_<key id>_<secret>
 | --- | --- | --- |
 | `GET /v1/health` | No | `{"ok": true}` when the service runs |
 | `GET /v1/statuses` | No | Every status with its label, meaning and next steps |
+| `GET /v1/business` | Yes | The name of the business of the key. Use it to test a key |
 | `POST /v1/employees` | Yes | Send a person. They arrive as a draft |
 | `GET /v1/employees/{id}` | Yes | Where a person stands |
 | `GET /v1/employees?externalRef=` | Yes | The same, by your own id |
+| `PUT /v1/ended` | Yes | [A role ended](/api/connecting-an-app#_4-when-the-role-ends) in your app |
 | `PUT /v1/work` | Yes | [What somebody did](/api/work) on a day |
 
 ## What the API will never do

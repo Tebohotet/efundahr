@@ -94,6 +94,15 @@ class EmployeeView extends StatelessWidget {
               ]),
               const SizedBox(height: 4),
               Text(StatusBook.of('employee', e.status).help),
+              if (me.isAdmin && e.data['roleEnded'] is Map)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    'The role "${(e.data['roleEnded'] as Map)['role']}" ended in ${sourceApps[(e.data['roleEnded'] as Map)['app']] ?? 'another app'} on ${(e.data['roleEnded'] as Map)['on']}. '
+                    'Does the work stop too? Then change the status to Left. Does this person stay? Then choose Edit and Save, and this line goes away.',
+                    style: const TextStyle(color: AppColors.red, fontWeight: FontWeight.w600),
+                  ),
+                ),
               if (me.isAdmin && StatusBook.of('employee', e.status).next.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),

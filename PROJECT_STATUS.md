@@ -22,7 +22,8 @@ To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
 - [ ] Notifications of the chat (Firebase Messaging)
 - [ ] Step 2f: IRP5 and EMP501, before May 2027
 - [x] Step 3a: invitation, people fill in their own details, what is left before they can be paid
-- [ ] Step 3b: "Is this person paid?" in eFundaSA, CatholicSA and Ilapha (Teboho allows changes in all three). Needs `efundahr-dev`
+- [x] Step 3b, CatholicSA: "Is this person paid?" with a key for each parish or for CatholicSA itself, and `PUT /v1/ended`
+- [ ] Step 3b, eFundaSA and Ilapha: the same (Teboho allows changes in both)
 - [x] Step 3c: hours: shifts, clocking, proof of work from the helpdesk, approved hours into the pay run
 - [x] Invitation as a link for WhatsApp; cards in the chat when something waits
 - [x] Step 4: jobs: public advert, application, panel, interview, offer, employee record

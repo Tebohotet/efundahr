@@ -4,6 +4,13 @@ Nothing counts as working until you have tried it in the running app.
 
 ✅ tested by an automated test · 🟡 built, try it by hand · ⚠️ known gap
 
+## CatholicSA connected (2026-12-26)
+
+- 🟡 Expected on your computer: 163 server, 30 rules, 36 app, 8 look
+- 🟡 After the deploy of both apps to dev: connect a parish in CatholicSA, say that somebody is paid, and see the draft here under People.
+- 🟡 Take the role away in CatholicSA: a red line on the record here, and a message.
+- ⚠️ The live CatholicSA cannot connect before there is a live eFundaHR (`efundahr-prod`).
+
 ## Step 8c: quick quotes (2026-12-26)
 
 - 🟡 Expected on your computer: 162 server, 30 rules, 36 app, 8 look

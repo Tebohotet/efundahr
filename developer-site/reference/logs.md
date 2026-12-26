@@ -23,6 +23,7 @@ This differs from CatholicSA on purpose. There a super admin can clear the audit
 | `employee.create`, `employee.update`, `employee.status` | number and app; names of changed fields; from, to |
 | `employee.invite`, `employee.link` | roles, whether the login is new; the app |
 | `employee.link.make`, `employee.link.use` | an invitation as a link |
+| `employee.role.ended` | the app and the role |
 | `job.save`, `job.status` | title; from, to |
 | `application.view`, `application.score`, `application.decide`, `application.interview`, `application.offer`, `application.offer.answer` | kind of file, conflict, status, dates. Never a score or a reason |
 | `tenant.modules` | modules |

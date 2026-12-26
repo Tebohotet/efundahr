@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import * as f from './index';
 import { route } from './api/api';
-import { call, files, list, read, reset, seed, useFakes } from './testing/fakeDb';
+import { call, files, list, notices, read, reset, seed, useFakes } from './testing/fakeDb';
 
 const T = 't1';
 const code = (c: string) => (e: { code?: string }) => e.code === c;
@@ -159,6 +159,26 @@ test('API: keys, retries, no ID numbers, and one app cannot see another app\'s p
   await call(f.revokeApiKey, 'hr', { tenantId: T, keyId });
   await assert.rejects(post(key, body), code('unauthenticated'));
   assert.equal((await route('GET', '/v1/health', {}, undefined, null)).status, 200);
+});
+
+test('API: the key tells its business, and a role that ended asks an administrator but changes no status', async () => {
+  const { key } = await call(f.createApiKey, 'hr', { tenantId: T, name: 'CatholicSA', app: 'catholicsa' });
+  const send = (method: string, path: string, body: unknown = null) => route(method, path, {}, `Bearer ${key}`, body);
+  assert.deepEqual((await send('GET', '/v1/business')).body, { name: 'Sunrise', app: 'catholicsa' });
+  await assert.rejects(route('GET', '/v1/business', {}, 'Bearer efhr_x_y', null), code('unauthenticated'));
+  const body = { ...person, externalRef: 'u1' };
+  const id = ((await send('POST', '/v1/employees', body)).body as { id: string }).id;
+  const e = () => read(`tenants/${T}/employees/${id}`)!;
+  await assert.rejects(send('PUT', '/v1/ended', { externalRef: 'nobody', role: 'Secretary' }), code('not-found'));
+  await assert.rejects(send('PUT', '/v1/ended', { externalRef: 'u1', role: 'Secretary', status: 'left' }), /Not accepted/);
+  const before = notices.length;
+  for (let i = 0; i < 2; i++) assert.equal((await send('PUT', '/v1/ended', { externalRef: 'u1', role: 'Secretary' })).status, 200);
+  assert.deepEqual([e().status, e().roleEnded.role, notices.length - before], ['draft', 'Secretary', 1]);
+  await send('POST', '/v1/employees', body);
+  assert.equal(e().roleEnded, null);
+  await send('PUT', '/v1/ended', { externalRef: 'u1', role: 'Secretary' });
+  await call(f.saveEmployee, 'hr', { tenantId: T, employeeId: id, ...person });
+  assert.equal(e().roleEnded, null);
 });
 
 test('an invitation: the person gets a login for their own record only, and can be invited again', async () => {

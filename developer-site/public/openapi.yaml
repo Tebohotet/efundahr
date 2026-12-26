@@ -74,6 +74,30 @@ paths:
       responses:
         "200": { $ref: "#/components/responses/Payment" }
         default: { $ref: "#/components/responses/Error" }
+  /business:
+    get:
+      summary: Which business does this key belong to?
+      responses:
+        "200": { description: The business, content: { application/json: { schema: { type: object, properties: { name: { type: string }, app: { type: string } } } } } }
+        "401": { $ref: "#/components/responses/Error" }
+  /ended:
+    put:
+      summary: The last role of a person in your app ended
+      description: Asks the administrators whether the person left. It never changes the status.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [externalRef, role]
+              properties:
+                externalRef: { type: string, maxLength: 128 }
+                role: { type: string, minLength: 2, maxLength: 80, example: Secretary }
+      responses:
+        "200": { $ref: "#/components/responses/Employee" }
+        default: { $ref: "#/components/responses/Error" }
   /work:
     put:
       summary: What somebody did on a day in your app

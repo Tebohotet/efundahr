@@ -14,6 +14,7 @@ import { optDate, str } from '../lib/validate';
 import { requireModule } from '../lib/modules';
 import { createEmployeeIn, employeeFields } from '../people/createEmployee';
 import { refundFromApp, refundView } from '../payments/refunds';
+import { tellRecord } from '../chat/notices';
 import { invite, mayInvite } from '../people/invite';
 import { readiness } from '../rules/employee';
 import { STATUSES } from '../status/statuses';
@@ -78,7 +79,12 @@ async function createEmployee(c: Caller, body: unknown): Promise<Reply> {
   // Sending the same externalRef again returns the first record, so a retry never makes a second employee.
   const { employeeId, created } = await db.runTransaction(async (tx) => {
     const seen = (await tx.get(link)).data();
-    if (seen) return { employeeId: seen.employeeId as string, created: false };
+    if (seen) {
+      const e = db.doc(`tenants/${c.tenantId}/employees/${seen.employeeId}`);
+      // A role again, after the last one ended.
+      if ((await tx.get(e)).data()?.roleEnded?.app === c.app) tx.update(e, { roleEnded: null });
+      return { employeeId: seen.employeeId as string, created: false };
+    }
     if (known) {
       const e = db.doc(`tenants/${c.tenantId}/employees/${known}`);
       const now = (await tx.get(e)).data();
@@ -126,12 +132,39 @@ async function putWork(c: Caller, body: unknown): Promise<Reply> {
   return { status: 200, body: { ok: true } };
 }
 
+/** The last role of somebody ended in the other app. That app cannot decide that somebody left, so administrators are asked. */
+async function roleEnded(c: Caller, body: unknown): Promise<Reply> {
+  const p = (typeof body === 'object' && body !== null ? body : {}) as Record<string, unknown>;
+  const unknown = Object.keys(p).filter((k) => !['externalRef', 'role'].includes(k));
+  if (unknown.length) throw new HttpsError('invalid-argument', `Not accepted: ${unknown.join(', ')}.`);
+  const role = str(p.role, 'role', 2, 80);
+  await requireOpenTenant(c.tenantId);
+  const seen = (await refDoc(c, str(p.externalRef, 'externalRef', 1, 128)).get()).data();
+  if (!seen) throw new HttpsError('not-found', 'Employee not found.');
+  const ref = db.doc(`tenants/${c.tenantId}/employees/${seen.employeeId}`);
+  const tell = await db.runTransaction(async (tx) => {
+    const e = (await tx.get(ref)).data();
+    if (!e || e.status === 'left' || e.status === 'archived' || e.roleEnded?.app === c.app) return false;
+    tx.update(ref, { roleEnded: { app: c.app, role, on: todaySA() } });
+    auditIn(tx, c.tenantId, { action: 'employee.role.ended', actorUid: `api:${c.keyId}`, targetId: ref.id, details: { app: c.app, role } });
+    return true;
+  });
+  if (tell) await tellRecord(c.tenantId, ref.id, `api:${c.keyId}`, `The role "${role}" ended in another app. Does the work stop too? Then an administrator changes the status to Left. Until then the person stays in the pay run.`, 'Look');
+  return { status: 200, body: await publicView(c, ref.id) };
+}
+
 export async function route(method: string, path: string, query: Record<string, unknown>, auth: unknown, body: unknown): Promise<Reply> {
   const parts = path.split('/').filter(Boolean);
   if (parts[0] !== 'v1') throw new HttpsError('not-found', 'Unknown address. Every address starts with /v1.');
   const [, area, item, extra] = parts;
   if (method === 'GET' && area === 'health' && !item) return { status: 200, body: { ok: true } };
   if (method === 'GET' && area === 'statuses' && !item) return { status: 200, body: STATUSES };
+  // For the other app: is this key right, and for which business?
+  if (method === 'GET' && area === 'business' && !item) {
+    const c = await callerOf(auth);
+    return { status: 200, body: { name: (await requireOpenTenant(c.tenantId)).name, app: c.app } };
+  }
+  if (method === 'PUT' && area === 'ended' && !item) return roleEnded(await callerOf(auth), body);
   if (method === 'PUT' && area === 'work' && !item) return putWork(await callerOf(auth), body);
   if (area === 'payments' && !extra) {
     const c = await callerOf(auth);

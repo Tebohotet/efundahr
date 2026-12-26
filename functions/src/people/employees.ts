@@ -31,8 +31,9 @@ export const saveEmployee = onCall(async (req) => {
     const e = (await tx.get(ref)).data();
     if (!e) throw new HttpsError('not-found', 'Employee not found.');
     const changed = Object.entries(fields).filter(([k, v]) => (e[k] ?? null) !== v).map(([k]) => k);
-    if (changed.length === 0) return;
-    tx.update(ref, { ...fields, updatedAt: FieldValue.serverTimestamp(), updatedBy: by });
+    if (changed.length === 0 && !e.roleEnded) return;
+    // Saving the details means: an administrator looked, and this person stays.
+    tx.update(ref, { ...fields, ...(e.roleEnded ? { roleEnded: null } : {}), updatedAt: FieldValue.serverTimestamp(), updatedBy: by });
     auditIn(tx, tenantId, { action: 'employee.update', actorUid: by, targetId: ref.id, details: { changed } });
   });
   return { employeeId: ref.id };
@@ -61,7 +62,7 @@ export const setEmployeeStatus = onCall(async (req) => {
     }
     if (to === 'left' && e.startDate && endDate! < e.startDate) throw new HttpsError('invalid-argument', 'The last day is before the start date.');
     tx.update(ref, {
-      status: to, statusReason: reason, statusAt: FieldValue.serverTimestamp(), statusBy: by, updatedAt: FieldValue.serverTimestamp(),
+      status: to, statusReason: reason, ...(e.roleEnded ? { roleEnded: null } : {}), statusAt: FieldValue.serverTimestamp(), statusBy: by, updatedAt: FieldValue.serverTimestamp(),
       ...(to === 'left' ? { endDate } : to === 'onboarding' ? { endDate: null } : {}),
     });
     auditIn(tx, tenantId, { action: 'employee.status', actorUid: by, targetId: ref.id, details: { from: e.status, to } });
