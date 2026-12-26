@@ -19,6 +19,12 @@ const auth = getAuth();
 const db = getFirestore();
 const now = FieldValue.serverTimestamp();
 
+// Without this, a forgotten first window gives a page of red text.
+await fetch(`http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}/`).catch(() => {
+  console.error('\nThe emulators are not running. Open another Git Bash window, keep it open, and type there:\n\n  cd /c/eFundaSA/efundahr/firestore-tests && npm run emulators\n\nWait for "All emulators ready". Then come back here and try again.\n');
+  process.exit(1);
+});
+
 async function ensureUser(email, displayName) {
   try {
     return (await auth.getUserByEmail(email)).uid;
@@ -167,7 +173,7 @@ await t.collection('system').doc('counters').set({ tenders: 2, contracts: 1 }, {
 await t.collection('system').doc('counters').set({ payees: 3, payments: 2 }, { merge: true });
 
 // Made-up prices, so that a business can start by itself, and one invoice of eFundaHR for Sunrise Academy.
-const seller = { name: 'eFundaSA (demo)', address: '9 Demo Street, Vredenburg', regNo: null, vatNo: null, bank: 'Demo Bank 0000000000, branch 000000' };
+const seller = { name: 'eFundaSA (demo)', address: '9 Demo Street, Vredenburg', regNo: null, vatNo: null, bank: 'Demo Bank 0000000000, branch 000000', email: 'accounts@example.com', phone: '+27820000009' };
 await db.doc('platform/prices').set({ current: { companyCents: 500_00, modules: { hr: 0, procurement: 0, payments: 0 }, perPersonCents: 0 }, next: null, signup: true, termsUrl: 'https://example.com/terms', vat: false });
 await db.doc('platform/seller').set(seller);
 await db.doc('platform/counters').set({ invoices: 1 });

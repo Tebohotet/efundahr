@@ -6,7 +6,7 @@ import { audit, auditIn } from '../lib/audit';
 import { db } from '../lib/db';
 import { checkUpload, readFile } from '../lib/files';
 import { requireAuth, requireMember } from '../lib/guards';
-import { sheet } from '../lib/sheet';
+import { BUSINESS, datesIn, dayText, openSheet, partyLines } from '../lib/sheet';
 import { id, str } from '../lib/validate';
 import { rands } from '../payroll/pdfText';
 import { begin, payeeRef, type Params, type PayeeDoc, type StoredFile } from './payees';
@@ -14,19 +14,18 @@ import { payments, type PaymentDoc } from './payments';
 import { supplierUid } from './rules';
 
 type Business = { name: string; legalName?: string | null; address?: string | null; regNo?: string | null; vatNo?: string | null };
-export function slipPdf(x: PaymentDoc, t: Business, payee: Pick<PayeeDoc, 'name' | 'address' | 'regNo' | 'vatNo'>): Promise<Buffer> {
-  return sheet(`${x.number} payment slip`, t.name, (s) => {
-    s.head({ ...t, name: t.legalName ?? t.name, address: t.address ?? null, regNo: t.regNo ?? null, vatNo: t.vatNo ?? null }, 'PAYMENT SLIP', `${x.number}\nPaid on ${x.paidOn}`);
-    s.party('Paid to', payee);
-    s.title('This was paid');
-    s.row('Invoice or reference', x.reference);
-    if (x.contract) s.row('Contract', x.contract);
-    if (x.paidTo) s.row('To account', `${x.paidTo.bank} ****${x.paidTo.last4}`);
-    if (x.fileId) s.row('Bank file', x.fileId);
-    s.row('Amount', rands(x.amountCents), true);
-    s.text(`For: ${x.reason}`);
-    s.text('The business confirmed in eFundaHR that its bank paid this. This slip does not come from a bank, and is no tax invoice. Money can take a day or two to arrive.');
-  });
+export async function slipPdf(x: PaymentDoc, t: Business, payee: Pick<PayeeDoc, 'name' | 'address' | 'regNo' | 'vatNo'>): Promise<Buffer> {
+  const from = { ...t, name: t.legalName ?? t.name };
+  const s = await openSheet({ title: `Payment slip ${x.number}`, author: from.name, theme: BUSINESS, footer: `${from.name}  ·  Made with eFundaHR` });
+  s.head(from, 'Payment slip', [['Number', x.number], ['Paid on', dayText(x.paidOn!)]], { text: 'PAID', good: true });
+  s.blocks([
+    { label: 'Paid to', name: payee.name, lines: partyLines(payee) },
+    { label: 'Into account', name: x.paidTo ? x.paidTo.bank : 'The account of the supplier', lines: [...(x.paidTo ? [`Account ending in ${x.paidTo.last4}`] : []), ...(x.fileId ? [`Bank file ${x.fileId}`] : [])] },
+  ]);
+  s.table([{ label: 'For', width: 235 }, { label: 'Invoice or reference', width: 150 }, { label: 'Amount', width: 110.28, right: true }], [{ cells: [datesIn(x.reason, true), x.reference, rands(x.amountCents)] }]);
+  s.totals([['Paid', rands(x.amountCents)]]);
+  s.note('The business confirmed in eFundaHR that its bank paid this. This slip does not come from a bank, and is no tax invoice. The money can take a day or two to arrive.');
+  return s.done();
 }
 
 /** The slip, or with [proof] a document of the bank. For the business, and for the supplier who got the money. */

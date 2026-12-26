@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/repository.dart';
 import '../../models/billing.dart';
+import '../../models/hours.dart';
 import '../../models/jobs.dart';
 import '../../models/models.dart';
 import '../../models/status_book.dart';
@@ -112,7 +113,7 @@ class _PlanPageState extends State<PlanPage> {
                 ),
               ],
               const SizedBox(height: 24),
-              const SectionLabel(numeral: 'II', title: 'Invoices'),
+              SectionLabel(numeral: 'II', title: 'Invoices', trailing: OutlinedButton(onPressed: () => getStatement(context, widget.me.tenantId), child: const Text('Statement'))),
               Loaded<List<JobData>>(
                 source: 'PlanPage',
                 stream: Repository.invoices(widget.me.tenantId),
@@ -126,6 +127,24 @@ class _PlanPageState extends State<PlanPage> {
           },
         ),
       );
+}
+
+/// Every invoice and payment in a period, as a PDF. For the business and for eFundaHR staff.
+Future<void> getStatement(BuildContext context, String tenantId) async {
+  final today = saDate(DateTime.now().millisecondsSinceEpoch);
+  final f = await FormDialog.show(
+    context,
+    FormDialog(
+      title: 'Statement',
+      intro: 'All invoices and payments in this time, and what is still to pay.',
+      fields: const [FieldSpec('from', 'From', required: true, isDate: true), FieldSpec('to', 'Until', required: true, isDate: true)],
+      function: 'openStatement',
+      data: {'tenantId': tenantId},
+      initial: {'from': '${int.parse(today.substring(0, 4)) - 1}-${today.substring(5, 7)}-01', 'to': today},
+      action: 'Download',
+    ),
+  );
+  if (f != null && context.mounted) await saveFile(context, f);
 }
 
 class InvoiceCard extends StatelessWidget {

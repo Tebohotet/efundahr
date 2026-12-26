@@ -110,6 +110,8 @@ To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
   the contract. A payment beside a contract is possible, with a red line, because life is not always in a contract.
 - **D52. Our payment slip says that it is not from a bank.** The proof of the bank is added next to it.
 - **D53. One price for each business, R500 a month for now** (Teboho, 2026-12-26). Extras for parts or people stay possible, at 0.
+- **D54. Our own documents have the brand of eFundaSA; payslips and payment slips have the name of the business** in the colours
+  of the app, because they come from that business.
 
 ## Waiting on
 

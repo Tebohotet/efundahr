@@ -13,10 +13,11 @@ import { db } from '../lib/db';
 import { requireAuth, requireMember, requirePlatformAdmin } from '../lib/guards';
 import { cleanModules, MODULES, modulesOf, type Module } from '../lib/modules';
 import { todaySA } from '../lib/time';
-import { id, ok, oneOf, optDate, optStr, str } from '../lib/validate';
+import { id, ok, oneOf, optDate, optEmail, optPhone, optStr, str } from '../lib/validate';
 import { moneyFrom } from '../payroll/money';
-import { invoicePdf } from './invoicePdf';
+import { invoicePdf, statementPdf } from './invoicePdf';
 import { PAYSTACK_SECRET_KEY, provider } from './paystack';
+import { statementOf } from './statement';
 import { DUE_DAYS, GRACE_DAYS, linesFor, nextMonth, NOTICE_DAYS, pricesOn, totalOf, TRIAL_DAYS, vatIn, type InvoiceLine, type PriceDoc, type Prices } from './plans';
 
 type Params = Record<string, unknown>;
@@ -37,6 +38,9 @@ export interface Seller {
   regNo: string | null;
   vatNo: string | null;
   bank: string;
+  /** Missing on invoices from before we printed them. */
+  email?: string | null;
+  phone?: string | null;
 }
 export interface InvoiceDoc {
   number: string;
@@ -303,6 +307,26 @@ export const openInvoice = onCall(async (req) => {
   return { name: `${number}.pdf`, type: 'application/pdf', data: (await invoicePdf(x)).toString('base64') };
 });
 
+/** Every invoice and payment in a period, also while the business is read-only. */
+export const openStatement = onCall(async (req) => {
+  const uid = requireAuth(req);
+  const p = (req.data ?? {}) as Params;
+  const tenantId = id(p.tenantId, 'tenantId');
+  if (req.auth?.token.platformAdmin !== true) await requireMember(tenantId, uid, ['admin', 'viewer']);
+  const today = todaySA();
+  const [from, until] = [optDate(p.from, 'From'), optDate(p.to, 'Until')];
+  if (!from || !until || from > until) throw new HttpsError('invalid-argument', 'Give the first and the last day. The last day comes after the first.');
+  // Nobody knows yet what is paid after today.
+  const to = until > today ? today : until;
+  if (from > to) throw new HttpsError('invalid-argument', 'The first day is in the future.');
+  const [t, seller, all] = await Promise.all([tenantRef(tenantId).get(), sellerRef().get(), invoices(tenantId).get()]);
+  if (!t.exists || !seller.exists) throw new HttpsError('failed-precondition', 'There are no invoices yet.');
+  const b = t.data()!;
+  const x = statementOf(all.docs.map((d) => d.data() as InvoiceDoc), from, to);
+  const pdf = await statementPdf(x, seller.data() as Seller, { name: b.legalName ?? b.name, address: b.address, regNo: b.regNo, vatNo: b.vatNo });
+  return { name: `Statement_${from}_${to}.pdf`, type: 'application/pdf', data: pdf.toString('base64'), closingCents: x.closingCents };
+});
+
 // ---- eFundaHR staff ----
 
 export const savePrices = onCall(async (req) => {
@@ -314,7 +338,7 @@ export const savePrices = onCall(async (req) => {
     return v;
   };
   const prices: Prices = { companyCents: cents('company', 'The price for each business'), modules: Object.fromEntries(MODULES.map((m) => [m, cents(m, 'A price')])) as Record<Module, number>, perPersonCents: cents('perPerson', 'The price for each person') };
-  const seller: Seller = { name: str(p.sellerName, 'Our name', 2, 150), address: str(p.sellerAddress, 'Our address', 5, 300), regNo: optStr(p.sellerRegNo, 'Registration number', 20), vatNo: optStr(p.sellerVatNo, 'VAT number', 20), bank: str(p.sellerBank, 'Our bank account', 10, 300) };
+  const seller: Seller = { name: str(p.sellerName, 'Our name', 2, 150), address: str(p.sellerAddress, 'Our address', 5, 300), regNo: optStr(p.sellerRegNo, 'Registration number', 20), vatNo: optStr(p.sellerVatNo, 'VAT number', 20), bank: str(p.sellerBank, 'Our bank account', 10, 300), email: optEmail(p.sellerEmail), phone: optPhone(p.sellerPhone) };
   if (seller.vatNo && !/^4\d{9}$/.test(seller.vatNo)) throw new HttpsError('invalid-argument', 'A VAT number is 4 followed by 9 digits.');
   const signup = oneOf(p.signup, 'Sign-up', ['yes', 'no']) === 'yes';
   const termsUrl = optStr(p.termsUrl, 'The terms', 300);

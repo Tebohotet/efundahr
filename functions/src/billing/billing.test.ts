@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, mock, test } from 'node:test';
 import * as f from '../index';
 import { momentOf } from '../hours/time';
+import type { InvoiceDoc } from './billing';
+import { statementOf } from './statement';
 import { call, list, notices, read, reset, seed, useFakes } from '../testing/fakeDb';
 import { hookFrom, runBilling } from './billing';
 import { provider } from './paystack';
@@ -15,7 +17,7 @@ const as = (uid: string, fn: unknown, data = {}, verified = true) => call(fn, ui
 const staff = (fn: unknown, data = {}) => call(fn, 'staff1', data, { platformAdmin: true });
 const PRICES = {
   company: '0', hr: '200', procurement: '150', payments: '0', perPerson: '10', signup: 'yes', termsUrl: 'https://x.test/terms',
-  sellerName: 'eFundaSA (Pty) Ltd', sellerAddress: '1 Demo Street', sellerBank: 'FNB 62000000000, branch 250655',
+  sellerName: 'eFundaSA (Pty) Ltd', sellerAddress: '1 Demo Street', sellerBank: 'FNB 62000000000, branch 250655', sellerEmail: 'Accounts@x.test', sellerPhone: '082 123 4567',
 };
 const NEW = { name: 'Bakery', adminName: 'Anna', modules: ['hr', 'procurement'], agree: true };
 const tenant = (t: string) => read(`tenants/${t}`)!;
@@ -181,4 +183,30 @@ test('staff: charge a business or not, an EFT, and a mistake', async () => {
   await assert.rejects(staff(f.closeInvoice, { tenantId: 'old', invoiceId: 'EF00001', what: 'paid' }), /not open/);
   await staff(f.setBilling, { tenantId: 'old', charge: 'no' });
   assert.equal(tenant('old').billing, null);
+});
+
+test('a statement: what was open before, invoices before payments, no cancelled invoice, and what is late', () => {
+  const inv = (number: string, issuedOn: string, status: 'open' | 'paid' | 'void', paidOn: string | null = null) =>
+    ({ number, issuedOn, dueOn: `${issuedOn.slice(0, 8)}15`, from: issuedOn, to: issuedOn, status, paidOn, totalCents: 500_00 }) as unknown as InvoiceDoc;
+  const all = [inv('E1', '2026-10-01', 'open'), inv('E2', '2026-11-01', 'paid', '2026-11-01'), inv('E3', '2026-11-02', 'void'), inv('E4', '2026-12-01', 'paid', '2027-01-05')];
+  const x = statementOf(all, '2026-11-01', '2026-12-10');
+  assert.equal(x.openingCents, 500_00);
+  assert.deepEqual(x.rows.map((r) => [r.number, r.chargeCents, r.paidCents, r.balanceCents]), [['E2', 500_00, 0, 1000_00], ['E2', 0, 500_00, 500_00], ['E4', 500_00, 0, 1000_00]]);
+  assert.deepEqual([x.closingCents, x.lateCents], [1000_00, 500_00]);
+  assert.deepEqual([statementOf(all, '2027-01-01', '2027-01-31').closingCents, statementOf([], '2027-01-01', '2027-01-31').closingCents], [500_00, 0]);
+});
+
+test('our documents: a PDF for the administrator and staff, not for another business', async () => {
+  const t = await start();
+  await night('2026-12-31');
+  assert.equal(invoicesOf(t)[0].seller.email, 'accounts@x.test');
+  const period = { tenantId: t, from: '2026-12-01', to: '2027-12-31' };
+  const pdf = await as('anna', f.openStatement, period);
+  assert.ok(Buffer.from(pdf.data, 'base64').toString('latin1').startsWith('%PDF-'));
+  // Nobody knows what is paid after today.
+  assert.deepEqual([pdf.name, pdf.closingCents], ['Statement_2026-12-01_2026-12-31.pdf', invoicesOf(t)[0].totalCents]);
+  assert.ok((await staff(f.openStatement, period)).data);
+  await assert.rejects(as('ben', f.openStatement, period), code('permission-denied'));
+  await assert.rejects(as('anna', f.openStatement, { ...period, from: '2027-12-31', to: '2026-12-01' }), /last day comes after/);
+  await assert.rejects(as('anna', f.openStatement, { ...period, from: '2027-02-01' }), /in the future/);
 });

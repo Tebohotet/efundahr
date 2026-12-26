@@ -34,6 +34,17 @@ No price is in the code. Staff fill them in under **Prices**. Until then nothing
 4. **Starting needs a proven email address.** Otherwise somebody could start with the address of somebody else.
 5. **An invoice never changes.** A mistake is cancelled, and a new one is made.
 
+## The PDFs
+
+`functions/src/lib/sheet.ts` has the look of every PDF: the head, blocks, tables, totals and the foot of each page. It has two looks:
+
+| Look | For | Colours |
+| --- | --- | --- |
+| `EFUNDASA` | Our invoices and statements | The brand of eFundaSA, with the logo from `functions/assets` |
+| `BUSINESS` | Payslips and payment slips | The eFundaHR app, with the name of the business |
+
+The brand comes from `developer-site/design/brand-and-logo.md` in the efundasa repo. Change it there first. A business cannot add its own logo yet.
+
 ## Another provider
 
 `paystack.ts` has the interface `PaymentProvider`: `start` gives a page, `look` says whether it is paid. PayGate can be a second file with the same two functions.

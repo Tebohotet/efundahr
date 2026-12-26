@@ -60,7 +60,7 @@ The app calls these with `HrApi.call(name, data)`. All of them check the role fi
 | `openMoneyFile` | Admin, buyer; invoices also approver, payroll | A document. Logged |
 | `startBusiness` | Signed in, with a proven email address | A trial of 30 days. See [Plans and fees](/overview/billing) |
 | `billingOverview`, `payInvoice`, `checkInvoice`, `setSubscription` | Admin | Also while the business is read-only |
-| `openInvoice` | Admin, viewer, staff | The PDF |
+| `openInvoice`, `openStatement` | Admin, viewer, staff | The PDF of an invoice, or of a period |
 | `savePrices`, `setBilling`, `closeInvoice` | eFundaHR staff | Prices, who pays, an EFT |
 | `paystackHook` | Paystack | Only a reason to ask Paystack |
 | `billingNightly` | Every night | Invoices, and read-only |

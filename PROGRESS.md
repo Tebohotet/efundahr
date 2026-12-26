@@ -4,9 +4,16 @@ Nothing counts as working until you have tried it in the running app.
 
 ✅ tested by an automated test · 🟡 built, try it by hand · ⚠️ known gap
 
+## New look of the documents, and statements (2026-12-26)
+
+- ✅ 151 server tests here. 🟡 Expected on your computer: 151 server, 28 rules, 29 app, 7 look
+- 🟡 `hr@demo.test`: **Plan and invoices**, **Download** and **Statement**: the brand of eFundaSA.
+- 🟡 `thandi@demo.test`: a payslip. `payroll@demo.test`: a payment slip. Both have the name of the business.
+- ⚠️ A business cannot add its own logo yet.
+
 ## Step 8a: contracts, finished work, proof of payment, one price (2026-12-26)
 
-- ✅ 149 server tests here. 🟡 Expected on your computer: 149 server, 28 rules, 29 app, 7 look
+- ✅ 149 server tests, 28 rules tests and 29 app tests on Teboho's computer (2026-12-26)
 
 ### Then try
 

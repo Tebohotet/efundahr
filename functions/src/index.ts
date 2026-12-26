@@ -22,7 +22,7 @@ export { cancelPayment, closePaymentFile, decidePayment, makePaymentFile, paymen
 export { addWorkFile, contractsNightly, decideWork, myContracts, openWorkFile, saveContract, saveWork, setContract } from './payments/contracts';
 export { addPaymentProof, openPaymentSlip } from './payments/slip';
 export { createPayLink, openPayLink, savePayLinkBank } from './payments/refunds';
-export { billingNightly, billingOverview, checkInvoice, closeInvoice, openInvoice, payInvoice, paystackHook, savePrices, setBilling, setSubscription, startBusiness } from './billing/billing';
+export { billingNightly, billingOverview, checkInvoice, closeInvoice, openInvoice, openStatement, payInvoice, paystackHook, savePrices, setBilling, setSubscription, startBusiness } from './billing/billing';
 export { countHelpdeskWork } from './hours/proof';
 export { openEmployeePrivate, saveEmployee, saveEmployeePrivate, setEmployeeStatus } from './people/employees';
 export { decideDocument, documentUploaded, openDocument } from './documents/documents';

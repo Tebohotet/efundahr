@@ -792,7 +792,7 @@
       "steps": [
         "Look at the next invoice, as it looks today.",
         "Choose Pay online, or pay by EFT with the invoice number as the reference.",
-        "Choose Download for the PDF.",
+        "Choose Download for the PDF of an invoice, or Statement for a whole year.",
         "Choose Stop using eFundaHR when you want to leave."
       ],
       "tips": [
@@ -811,7 +811,7 @@
       "summary": "For eFundaHR staff: what we charge.",
       "steps": [
         "Fill in one price for each business. Leave the extras at 0.",
-        "Fill in our details and our bank account.",
+        "Fill in our details, email, phone and bank account. They are printed on every invoice.",
         "Ask a lawyer for terms, and add the link.",
         "Set Businesses can start by themselves to Yes."
       ],

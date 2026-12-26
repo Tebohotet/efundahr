@@ -26,6 +26,10 @@ Read-only means that everybody can still read and download, also their payslips.
 
 Accountants with the role Viewer can get the invoices from an administrator with **Download**.
 
+## Invoices and statements
+
+**Download** on an invoice gives the PDF. **Statement** gives one PDF with every invoice and payment of the time that you choose, and what is still to pay. Fill in your legal name, address and VAT number under **Company**: they are printed on both.
+
 ## Stopping
 
 Choose **Stop using eFundaHR**. Everything works until the end of the month, and there is no new invoice. After that everybody can still read. Nothing is deleted, and **Start again** begins a new month.
