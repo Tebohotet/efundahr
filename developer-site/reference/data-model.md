@@ -107,6 +107,10 @@ And `tenants/{t}/invoices`, and the fields `billing` and `suspendedFor` of a bus
 
 All but the last are under `tenants/{t}`. See [Payments](/overview/payments).
 
+## `drivers`, `vehicles`, `trips`, `pickups`
+
+Under `tenants/{t}`. See [Staff transport](/overview/transport).
+
 ## `publicTenders`, `tenderInvites`, `bids`
 
 And `tenants/{t}/tenders`, and the field `modules` of a business. See [Tenders](/overview/tenders).

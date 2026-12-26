@@ -337,7 +337,8 @@ export const savePrices = onCall(async (req) => {
     if (v === null) throw new HttpsError('invalid-argument', `${label} looks like 250 or 249.50. Free is 0.`);
     return v;
   };
-  const prices: Prices = { companyCents: cents('company', 'The price for each business'), modules: Object.fromEntries(MODULES.map((m) => [m, cents(m, 'A price')])) as Record<Module, number>, perPersonCents: cents('perPerson', 'The price for each person') };
+  // A part that is newer than the app of the person who saves is free.
+  const prices: Prices = { companyCents: cents('company', 'The price for each business'), modules: Object.fromEntries(MODULES.map((m) => [m, p[m] === undefined ? 0 : cents(m, 'A price')])) as Record<Module, number>, perPersonCents: cents('perPerson', 'The price for each person') };
   const seller: Seller = { name: str(p.sellerName, 'Our name', 2, 150), address: str(p.sellerAddress, 'Our address', 5, 300), regNo: optStr(p.sellerRegNo, 'Registration number', 20), vatNo: optStr(p.sellerVatNo, 'VAT number', 20), bank: str(p.sellerBank, 'Our bank account', 10, 300), email: optEmail(p.sellerEmail), phone: optPhone(p.sellerPhone) };
   if (seller.vatNo && !/^4\d{9}$/.test(seller.vatNo)) throw new HttpsError('invalid-argument', 'A VAT number is 4 followed by 9 digits.');
   const signup = oneOf(p.signup, 'Sign-up', ['yes', 'no']) === 'yes';

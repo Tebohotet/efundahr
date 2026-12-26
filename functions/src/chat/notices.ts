@@ -8,6 +8,8 @@
 //   payee: one chat for every supplier or person who gets money, about the bank details. The supplier is not in it
 //   payment: one chat for every payment, with who prepared it and who may approve it
 //   contract: one chat for every contract, with administrators and procurement officers. The supplier hears it in the bid chat
+//   driver: one chat for every driver, with the driver (when they have a login) and who plans the transport
+//   vehicle: one chat for every vehicle, about its papers
 //   billing: one chat for the administrators about our own invoices
 //   payrun: one chat for every pay run, with the people who prepared it and the people who may approve it
 import { chatAppApi } from 'efunda_chat_functions';
@@ -17,7 +19,7 @@ import { db } from '../lib/db';
 import { adminsOf, chatOptions } from './chat';
 
 export interface Notice {
-  kind: 'record' | 'payrun' | 'application' | 'tender' | 'bid' | 'payee' | 'payment' | 'contract' | 'billing';
+  kind: 'record' | 'payrun' | 'application' | 'tender' | 'bid' | 'payee' | 'payment' | 'contract' | 'driver' | 'vehicle' | 'billing';
   tenantId: string;
   id: string;
   title: string;
@@ -124,6 +126,14 @@ export async function tellPayment(tenantId: string, paymentId: string, by: strin
 export async function tellContract(tenantId: string, contractId: string, by: string, text: string, status: string): Promise<void> {
   const c = (await db.doc(`tenants/${tenantId}/contracts/${contractId}`).get()).data();
   if (c) await send({ kind: 'contract', tenantId, id: contractId, title: `Contract ${c.number}: ${c.payeeName}`.slice(0, 80), by, text, status, members: await withRole(tenantId, ['admin', 'buyer']) });
+}
+
+/** About a driver, their papers and trips, or about a vehicle. */
+export async function tellFleet(tenantId: string, area: 'drivers' | 'vehicles', docId: string, by: string, text: string, status: string): Promise<void> {
+  const d = (await db.doc(`tenants/${tenantId}/${area}/${docId}`).get()).data();
+  if (!d) return;
+  const [kind, title] = area === 'drivers' ? (['driver', `Driver ${d.name}`] as const) : (['vehicle', `Vehicle ${d.registration}`] as const);
+  await send({ kind, tenantId, id: docId, title: title.slice(0, 80), by, text, status, members: [...(d.uid && d.status === 'active' ? [d.uid as string] : []), ...(await withRole(tenantId, ['admin', 'approver', 'buyer']))] });
 }
 
 /** About our own invoices, for the administrators. */

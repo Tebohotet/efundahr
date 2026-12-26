@@ -9,6 +9,7 @@ import '../../data/repository.dart';
 import '../../models/help_book.dart';
 import '../../models/models.dart';
 import '../../models/payments.dart';
+import '../../models/transport.dart';
 import '../../widgets/common.dart';
 import '../billing/plan_page.dart';
 import '../hours/hours_page.dart';
@@ -20,6 +21,7 @@ import '../payments/payment_pages.dart';
 import '../payroll/pay_run_page.dart';
 import '../people/employee_page.dart';
 import '../tenders/tender_pages.dart';
+import '../transport/fleet_pages.dart';
 import 'chat_panel.dart';
 
 /// Everything eFundaHR adds to the shared chat (efunda_chat) and to the side panels (efunda_style). The rules about who
@@ -38,7 +40,7 @@ class HrChat {
     headingFont: appSerif,
     header: ChatHeaderStyle(background: AppColors.stone, foreground: Colors.white),
     headerBuilder: _header,
-    style: ChatStyle(accent: AppColors.brass, contextIcons: {'business': Icons.business, 'record': Icons.badge_outlined, 'payrun': Icons.payments_outlined, 'application': Icons.work_outline, 'tender': Icons.gavel, 'bid': Icons.request_quote_outlined, 'payee': Icons.storefront_outlined, 'payment': Icons.account_balance_outlined, 'contract': Icons.handshake_outlined, 'billing': Icons.receipt_long_outlined, 'support': Icons.support_agent}),
+    style: ChatStyle(accent: AppColors.brass, contextIcons: {'business': Icons.business, 'record': Icons.badge_outlined, 'payrun': Icons.payments_outlined, 'application': Icons.work_outline, 'tender': Icons.gavel, 'bid': Icons.request_quote_outlined, 'payee': Icons.storefront_outlined, 'payment': Icons.account_balance_outlined, 'contract': Icons.handshake_outlined, 'driver': Icons.airport_shuttle_outlined, 'vehicle': Icons.airport_shuttle_outlined, 'billing': Icons.receipt_long_outlined, 'support': Icons.support_agent}),
     maxContentWidth: 900,
   );
 
@@ -106,7 +108,7 @@ class HrChat {
 Future<Object?>? openChatPage(BuildContext context, String path, {bool replace = false}) =>
     replace ? Navigator.of(context).pushReplacementNamed<Object?, Object?>(path) : Navigator.of(context).pushNamed<Object?>(path);
 
-/// Opens the page of a card in the chat: /open/{record|payrun|hours|application|tender|bid|payment|contract|payee|billing}/{business}/{id} (functions/src/chat/notices.ts).
+/// Opens the page of a card in the chat: /open/{record|payrun|hours|application|tender|bid|payment|contract|payee|driver|vehicle|billing}/{business}/{id} (functions/src/chat/notices.ts).
 void openChatCard(BuildContext context, String link) {
   final p = Uri.parse(link).pathSegments;
   final me = HrChat.me;
@@ -119,6 +121,11 @@ void openChatCard(BuildContext context, String link) {
   // The bidder too: {tender}_{uid of the bidder}.
   if (p[1] == 'bid' && p.length > 3 && p[3].endsWith('_${FirebaseAuth.instance.currentUser?.uid}')) {
     Navigator.of(context).pushNamed('/bids');
+    return;
+  }
+  // A driver is often of a transport company, and has no business here.
+  if (p[1] == 'driver' && (me == null || me.tenantId != p[2] || !seesTransport(me))) {
+    Navigator.of(context).pushNamed('/trips');
     return;
   }
   if (me == null || me.tenantId != p[2]) return say(context, 'This is about another business. Go back, open that business, and tap the card again.');
@@ -134,6 +141,7 @@ void openChatCard(BuildContext context, String link) {
   if (p[1] == 'payment' && seesPayments(me)) return page(PaymentPage(me: me, paymentId: p[3]));
   if (p[1] == 'contract' && seesPayments(me)) return page(ContractPage(me: me, contractId: p[3]));
   if (p[1] == 'payee' && seesPayees(me)) return page(PayeePage(me: me, payeeId: p[3]));
+  if ((p[1] == 'driver' || p[1] == 'vehicle') && seesTransport(me)) return page(FleetItemPage(me: me, area: '${p[1]}s', id: p[3]));
   if (p[1] == 'billing' && me.isAdmin) return page(PlanPage(me: me));
   say(context, 'You cannot open this page.');
 }

@@ -29,7 +29,7 @@ const isOpen = async (tenantId: string): Promise<boolean> => {
   return !!t && t.status !== 'suspended';
 };
 /** Chats that eFundaHR opens itself (notices.ts). */
-const TOPICS = ['record', 'payrun', 'application', 'tender', 'bid', 'payee', 'payment', 'contract', 'billing'];
+const TOPICS = ['record', 'payrun', 'application', 'tender', 'bid', 'payee', 'payment', 'contract', 'driver', 'vehicle', 'billing'];
 /** The business a chat belongs to. Chats about a record or a pay run (notices.ts) have "tenant/id" as their id. */
 function tenantOf(context: { kind?: unknown; id?: unknown } | null | undefined): string {
   const cid = String(context?.id ?? '');
@@ -63,6 +63,11 @@ async function canSend({ from, conversation }: { from: string; conversation: Doc
     const opened = b && (await db.doc(`tenants/${tenantId}/tenders/${b.tenderId}`).get()).data()?.openedAt;
     if (!opened) return refuse('The bids are closed, so the business is not in this chat yet. Ask a question on the page of the tender: everybody gets the answer.');
     if (b.uid === from) return { ok: true as const };
+  }
+  // A driver of a transport company is no member either.
+  if (kind === 'driver') {
+    const d = (await db.doc(`tenants/${tenantId}/drivers/${String(conversation.context.id).split('/')[1]}`).get()).data();
+    if (d?.uid === from && d.status === 'active') return (await isOpen(tenantId)) ? { ok: true as const } : refuse('This business is suspended.');
   }
   if (!(await memberOf(tenantId, from))) return refuse('You have no access to this business any more.');
   if (!(await isOpen(tenantId))) return refuse('This business is suspended. Use Get help.');
@@ -116,7 +121,7 @@ async function isModerator({ uid, conversation }: { uid: string; conversation: D
 /** Somebody without a business, such as an applicant. */
 async function personName(uid: string): Promise<string> {
   const p = (await db.doc(`people/${uid}`).get()).data();
-  return p?.firstName ? `${p.firstName} ${p.lastName}` : ((p?.company?.name as string | undefined) ?? 'Someone');
+  return p?.firstName ? `${p.firstName} ${p.lastName}` : ((p?.company?.name as string | undefined) ?? (p?.driverName as string | undefined) ?? 'Someone');
 }
 
 export const chatOptions: ChatServerOptions = {

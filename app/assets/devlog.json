@@ -1,13 +1,20 @@
 [
   {
+    "title": "Quick quotes",
+    "status": "next",
+    "summary": "Ask a few suppliers for a price for something small, without a whole tender."
+  },
+  {
     "title": "IRP5 certificates and EMP501",
     "status": "next",
     "summary": "The yearly tax certificates for employees and the reconciliation for SARS."
   },
   {
+    "date": "2026-12-26",
     "title": "Drivers, vehicles and staff transport",
-    "status": "next",
-    "summary": "Licences, permits and roadworthy papers of a transport company with their last day, and who is picked up when for every shift."
+    "status": "testing",
+    "summary": "Papers of drivers and vehicles with their last day, a roster of who is picked up when, drivers who accept and say who rode, and the number of finished trips next to the invoice of the transport company.",
+    "nextSteps": "Try it with approver, driver, johan and buyer on the emulators."
   },
   {
     "date": "2026-12-26",

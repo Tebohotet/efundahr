@@ -158,6 +158,27 @@ Group name in code: `work`
 | `confirmed` | Confirmed | It was done. There is a payment for it. | `waiting` |
 | `rejected` | Not confirmed | Not done, or not as agreed, with a reason. It can be sent again. | nothing (final) |
 
+## fleet
+
+Group name in code: `fleet`
+
+| Status | Shown as | Meaning | Can become |
+| --- | --- | --- | --- |
+| `active` | In use | Can be put on a trip when all papers are in order. | `blocked` |
+| `blocked` | Blocked | This driver or vehicle cannot be put on a trip. | `active` |
+
+## trip
+
+Group name in code: `trip`
+
+| Status | Shown as | Meaning | Can become |
+| --- | --- | --- | --- |
+| `planned` | Waiting for the driver | The driver must accept it. | `accepted`, `declined`, `cancelled` |
+| `accepted` | Accepted | The driver comes. A change needs a new answer of the driver. | `planned`, `declined`, `done`, `cancelled` |
+| `declined` | Driver cannot | Choose another driver. | `planned`, `cancelled` |
+| `done` | Done | The driver said who rode. | nothing (final) |
+| `cancelled` | Cancelled | Nobody is picked up. | nothing (final) |
+
 ## payee
 
 Group name in code: `payee`

@@ -61,6 +61,8 @@ beforeEach(async () => {
     await setDoc(doc(db, `tenants/${T}/payees/s1`), { name: 'Ben' });
     await setDoc(doc(db, `tenants/${T}/payeeBanks/s1`), { account: 'secret' });
     for (const c of ['payments', 'paymentFiles', 'contracts', 'work']) await setDoc(doc(db, `tenants/${T}/${c}/p1`), { amountCents: 1 });
+    for (const c of ['drivers', 'vehicles', 'trips', 'pickups']) await setDoc(doc(db, `tenants/${T}/${c}/x1`), { email: 'limpho@x.test', riderIds: ['e1'] });
+    await m(T, 'buyer', ['buyer']);
     await setDoc(doc(db, 'payLinks/h1'), { tenantId: T, payeeId: 's1' });
     await setDoc(doc(db, `tenants/${T}/invoices/EF1`), { totalCents: 1 });
     for (const p of ['platform/prices', 'platform/seller', 'platform/counters', 'feePayments/x']) await setDoc(doc(db, p), { a: 1 });
@@ -226,6 +228,18 @@ test('suppliers and payments: only the roles that work with them, account number
     await assertFails(updateDoc(doc(as('hr'), `tenants/${T}/${c}/p1`), { amountCents: 2 }));
   }
   for (const p of [`tenants/${T}/payeeBanks/s1`, 'payLinks/h1']) await assertFails(getDoc(doc(as('hr'), p)));
+});
+
+test('transport: who plans it sees the trips, procurement only drivers and vehicles, and a pick-up place is for nobody', async () => {
+  const get = (u, c) => getDoc(doc(as(u, { email: `${u}@x.test`, email_verified: true }), `tenants/${T}/${c}/x1`));
+  for (const c of ['drivers', 'vehicles', 'trips']) {
+    for (const u of ['hr', 'approver']) await assertSucceeds(get(u, c));
+    for (const u of ['pay', 'viewer', 'limpho', 'outsider']) await assertFails(get(u, c));
+    await assertFails(updateDoc(doc(as('hr'), `tenants/${T}/${c}/x1`), { status: 'done' }));
+  }
+  for (const c of ['drivers', 'vehicles']) await assertSucceeds(get('buyer', c));
+  await assertFails(get('buyer', 'trips'));
+  for (const u of ['hr', 'limpho']) await assertFails(get(u, 'pickups'));
 });
 
 test('our own prices and invoices: prices for everybody, an invoice for the business and staff, and nobody writes', async () => {

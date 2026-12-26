@@ -22,6 +22,8 @@ import 'package:efundahr/features/payments/bank_details.dart';
 import 'package:efundahr/features/payments/contract_pages.dart';
 import 'package:efundahr/features/payments/my_money.dart';
 import 'package:efundahr/features/payments/payment_pages.dart';
+import 'package:efundahr/features/transport/trip_card.dart';
+import 'package:efundahr/features/transport/trip_editor.dart';
 import 'package:efundahr/features/tenders/my_bids.dart';
 import 'package:efundahr/features/tenders/tender_pages.dart';
 import 'package:efundahr/models/billing.dart';
@@ -31,6 +33,7 @@ import 'package:efundahr/models/models.dart';
 import 'package:efundahr/models/tenders.dart';
 import 'package:efundahr/models/open_items.dart';
 import 'package:efundahr/models/status_book.dart';
+import 'package:efundahr/models/transport.dart';
 import 'package:efundahr/widgets/account_menu.dart';
 import 'package:efundahr/widgets/common.dart';
 import 'package:efunda_style/efunda_style.dart';
@@ -154,7 +157,7 @@ void main() {
       expect(HrChat.route(RouteSettings(name: path)), isNotNull, reason: path);
     }
     expect(HrChat.route(const RouteSettings(name: '/')), isNull);
-    for (final path in ['/join/abc', '/jobs', '/jobs/abc', '/applications', '/tenders', '/tenders/abc', '/bids', '/bank/abc', '/start', '/chat']) {
+    for (final path in ['/join/abc', '/jobs', '/jobs/abc', '/applications', '/tenders', '/tenders/abc', '/bids', '/trips', '/bank/abc', '/start', '/chat']) {
       expect(appRoute(RouteSettings(name: path)), isNotNull, reason: path);
     }
     expect(appRoute(const RouteSettings(name: '/')), isNull);
@@ -511,5 +514,101 @@ void main() {
     await open('Zandi Demo');
     expect(find.text('Zandi Demo'), findsOneWidget);
     expect(find.text('Log out'), findsOneWidget);
+  });
+
+  test('papers of a bus: what is over on the day of the trip', () {
+    Map<String, dynamic> p(String status, [String? expires]) => {'status': status, 'expires': expires};
+    final bus = JobData('v', {'status': 'active', 'registration': 'CF1', 'papers': {'disc': p('verified', '2027-03-31'), 'insurance': p('pending'), 'operating': p('not_needed')}});
+    expect(bus.problemsOn('vehicles', '2027-03-31'), ['Insurance for passengers is waiting for a check', 'Roadworthy certificate is missing']);
+    expect(bus.problemsOn('vehicles', '2027-04-01').first, 'Licence disc is over');
+  });
+
+  testWidgets('a trip on a phone: accept first, then who rode, then finished', (tester) async {
+    tester.view.physicalSize = const Size(340, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    StatusBook.read(File('assets/statuses.json').readAsStringSync());
+    final from = DateTime.utc(2027, 1, 6, 3).millisecondsSinceEpoch;
+    final done = <String>[];
+    Future<void> show(String status, List<String> states, int now) => tester.pumpWidget(MaterialApp(
+          theme: efundaTheme(),
+          home: Scaffold(
+            body: ListView(children: [
+              TripCard(
+                now: now,
+                title: 'Wed 2027-01-06',
+                t: JobData('t', {
+                  'date': '2027-01-06', 'start': '05:00', 'end': '06:00', 'from': from, 'direction': 'work', 'site': 'The Harbour Hotel with a very long name, Main Street', 'status': status,
+                  'riders': [for (final (i, s) in states.indexed) {'employeeId': 'e$i', 'name': 'Person number $i with a long surname', 'place': 'A corner shop, Long Street, Vredenburg', 'time': '05:1$i', 'state': s}],
+                }),
+                onAccept: () => done.add('accept'),
+                onDecline: () => done.add('decline'),
+                onRider: (e, s) => done.add('$e $s'),
+                onFinish: () => done.add('finish'),
+              ),
+            ]),
+          ),
+        ));
+    await show('planned', ['planned', 'planned'], from - 86400000);
+    expect(find.text('Rode'), findsNothing);
+    await tester.tap(find.text('Accept'));
+    await show('accepted', ['rode', 'planned'], from + 60000);
+    await tester.tap(find.text('Did not come').last);
+    await tester.tap(find.text('Finished (1 open)'));
+    await show('accepted', ['rode', 'absent'], from + 60000);
+    await tester.tap(find.text('Finished'));
+    expect(done, ['accept', 'e1 absent', 'finish']);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('planning a trip on a phone: places, times, and only a ready driver', (tester) async {
+    tester.view.physicalSize = const Size(340, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Map<String, dynamic>? sent;
+    const ok = {'status': 'verified', 'expires': '2030-01-01'};
+    await tester.pumpWidget(MaterialApp(
+      theme: efundaTheme(),
+      home: Scaffold(
+        body: TripForm(
+          date: '2027-01-06',
+          people: const [
+            {'employeeId': 'ann', 'name': 'Ann', 'place': '1 First Street', 'shift': {'start': '06:00', 'end': '14:00'}},
+            {'employeeId': 'bob', 'name': 'Bob', 'place': '', 'shift': null},
+          ],
+          drivers: [JobData('d1', const {'name': 'Dan', 'status': 'active', 'papers': {'licence': ok, 'pdp': ok}}), JobData('d2', const {'name': 'Eva', 'status': 'active'})],
+          vehicles: [JobData('v1', const {'registration': 'CF1', 'seats': 3, 'status': 'active', 'papers': {'disc': ok, 'insurance': ok, 'roadworthy': ok, 'operating': ok}})],
+          onSave: (d) async => sent = d,
+        ),
+      ),
+    ));
+    Future<void> type(String label, String text) => tester.enterText(find.widgetWithText(TextField, label), text);
+    Future<void> choose(int list, String option) async {
+      await tester.tap(find.byType(DropdownButton<String>).at(list));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+
+    await type('Start', '05:00');
+    await type('End', '06:00');
+    await type('To which place of work', 'Harbour Hotel');
+    await tester.tap(find.byType(DropdownButton<String>).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Eva: Driving licence is missing'), findsWidgets);
+    await tester.tap(find.text('Dan').last);
+    await tester.pumpAndSettle();
+    await choose(1, 'CF1, 3 seats');
+    await tester.tap(find.text('Ann'));
+    await tester.pump();
+    await tester.tap(find.text('Save the trip'));
+    await tester.pump();
+    expect(find.text('Fill in the place and the time of Ann.'), findsOneWidget);
+    await type('At what time', '05:10');
+    await tester.tap(find.text('Save the trip'));
+    await tester.pump();
+    expect(sent!['riders'], [{'employeeId': 'ann', 'place': '1 First Street', 'time': '05:10'}]);
+    expect([sent!['driverId'], sent!['vehicleId'], sent!['direction']], ['d1', 'v1', 'work']);
+    expect(tester.takeException(), isNull);
   });
 }

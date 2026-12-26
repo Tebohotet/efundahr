@@ -9,6 +9,7 @@ import '../../models/jobs.dart';
 import '../../models/models.dart';
 import '../../models/payments.dart';
 import '../../models/tenders.dart';
+import '../../models/transport.dart';
 import '../../widgets/account_menu.dart';
 import '../../widgets/common.dart';
 import '../billing/plan_page.dart';
@@ -23,6 +24,8 @@ import '../people/employees_page.dart';
 import '../team/audit_page.dart';
 import '../team/team_page.dart';
 import '../tenders/tender_pages.dart';
+import '../transport/fleet_pages.dart';
+import '../transport/transport_page.dart';
 import 'overview_page.dart';
 
 /// One business in the CatholicSA frame, with the pages this person's roles allow.
@@ -64,6 +67,8 @@ class HomeShell extends StatelessWidget {
             if (hr) ProfileMenuItem(label: jobsLabel(me), icon: Icons.work_outline, onTap: () => open(JobsPage(me: me))),
             if (tenders && !runs) ProfileMenuItem(label: 'Tender panels', icon: Icons.gavel, onTap: () => open(TendersPage(me: me))),
             if (pays) ProfileMenuItem(label: 'Payments', icon: Icons.account_balance_outlined, onTap: () => open(PaymentsPage(me: me))),
+            if (modules.contains('transport') && seesTransport(me)) ProfileMenuItem(label: 'Transport', icon: Icons.airport_shuttle_outlined, onTap: () => open(plansTrips(me) ? TransportPage(me: me) : FleetPage(me: me))),
+            if (modules.contains('transport') && me.has(Roles.employee)) ProfileMenuItem(label: 'My trips as driver', icon: Icons.airport_shuttle, onTap: () => Navigator.of(context).pushNamed('/trips')),
             ProfileMenuItem(label: 'My applications', icon: Icons.assignment_ind_outlined, onTap: () => Navigator.of(context).pushNamed('/applications')),
             ProfileMenuItem(label: 'My bids', icon: Icons.request_quote_outlined, onTap: () => Navigator.of(context).pushNamed('/bids')),
             ProfileMenuItem(label: 'Open jobs and tenders', icon: Icons.travel_explore, onTap: () => Navigator.of(context).pushNamed('/jobs')),
@@ -81,7 +86,7 @@ class HomeShell extends StatelessWidget {
           if (me.employeeId != null && me.has(Roles.employee))
             FrameTab(label: 'My record', help: 'myRecord', icon: Icons.person_outline, selectedIcon: Icons.person, page: EmployeeView(me: me, employeeId: me.employeeId!)),
           if (me.employeeId != null && me.has(Roles.employee))
-            FrameTab(label: 'Hours', help: 'myHours', icon: Icons.schedule_outlined, selectedIcon: Icons.schedule, page: MyHoursPage(me: me)),
+            FrameTab(label: 'Hours', help: 'myHours', icon: Icons.schedule_outlined, selectedIcon: Icons.schedule, page: MyHoursPage(me: me, transport: modules.contains('transport'))),
           if (me.isAdmin) ...[
             FrameTab(label: 'Access', help: 'access', icon: Icons.key_outlined, selectedIcon: Icons.key, page: TeamPage(me: me)),
             FrameTab(label: 'Company', help: 'company', icon: Icons.business_outlined, selectedIcon: Icons.business, page: CompanyPage(tenantId: me.tenantId)),

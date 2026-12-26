@@ -4,9 +4,9 @@ Every part has its own tests. GitHub runs all of them before a deploy.
 
 | What | Where | Needs | Tests |
 | --- | --- | --- | --- |
-| Server functions and rules | `functions` | Node | 151 |
-| Security rules (Firestore, Storage) | `firestore-tests` | Node and Java | 28 |
-| App | `app` | Flutter | 31 |
+| Server functions and rules | `functions` | Node | 158 |
+| Security rules (Firestore, Storage) | `firestore-tests` | Node and Java | 29 |
+| App | `app` | Flutter | 34 |
 | Look of the app | `packages/efunda_style` | Flutter | 8 |
 | Documentation sites | `docs-site`, `developer-site` | Node | 1 check, then the build |
 
@@ -60,6 +60,13 @@ They call the real functions with a small database in memory (`src/testing/fakeD
 - Not paid is read-only after four weeks. Paying opens it at once, but not when staff closed it.
 - A false message, a wrong amount and a second payment change nothing.
 - New prices need 30 days when somebody has a plan.
+
+### Staff transport
+
+- A paper is checked by somebody else and has a last day. Licence, disc and insurance can never be left out.
+- No trip with papers that are over on the day it ends, too few seats, or somebody at two places. Also over midnight.
+- The driver sees only the own trips, and a passenger never sees where others live. A change needs a new answer.
+- Every night: one message for papers that end, and places are erased after 90 days.
 
 ### Payments
 

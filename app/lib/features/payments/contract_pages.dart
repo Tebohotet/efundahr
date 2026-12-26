@@ -9,6 +9,7 @@ import '../../models/jobs.dart';
 import '../../models/models.dart';
 import '../../models/payments.dart';
 import '../../models/status_book.dart';
+import '../../services/hr_api.dart';
 import '../../services/uploads.dart';
 import '../../widgets/common.dart';
 import 'payee_pages.dart';
@@ -200,8 +201,15 @@ class _ContractPageState extends State<ContractPage> {
     }
   }
 
-  Future<void> _confirm(JobData w) async {
-    if (await confirm(context, 'Was this work done?', '${w.quantityLine}, ${w.text('from')} to ${w.text('to')}. ${rands(w.amountCents)} then goes to somebody else for approval.', 'Yes, it was done') && mounted) {
+  Future<void> _confirm(JobData c, JobData w) async {
+    var roster = '';
+    if (c.unit == 'trip') {
+      // Compare with the transport roster, when the business has one.
+      final n = await HrApi.call('countTrips', {'tenantId': me.tenantId, 'payeeId': c.text('payeeId'), 'from': w.text('from'), 'to': w.text('to')}).catchError((_) => const <String, dynamic>{});
+      if ((n['planned'] as num? ?? 0) > 0) roster = ' The transport roster has ${n['done']} finished of ${n['planned']} planned trips of this supplier in these days.';
+      if (!mounted) return;
+    }
+    if (await confirm(context, 'Was this work done?', '${w.quantityLine}, ${w.text('from')} to ${w.text('to')}. ${rands(w.amountCents)} then goes to somebody else for approval.$roster', 'Yes, it was done') && mounted) {
       await runChange(context, 'decideWork', {'tenantId': me.tenantId, 'workId': w.id, 'confirm': true, 'files': w.fileNames.length}, done: 'Confirmed. The payment waits for approval.');
     }
   }
@@ -267,7 +275,7 @@ class _ContractPageState extends State<ContractPage> {
                       WorkCard(
                         w: w,
                         onOpenFile: (i) => openFrom(context, me.email, w.fileNames[i], 'openWorkFile', {'tenantId': me.tenantId, 'workId': w.id, 'index': i}),
-                        onConfirm: confirmsWork(me) ? () => _confirm(w) : null,
+                        onConfirm: confirmsWork(me) ? () => _confirm(c, w) : null,
                         onReject: confirmsWork(me) ? () => _reject(w) : null,
                         onAddFile: prepares && !_uploading
                             ? () async {

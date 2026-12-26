@@ -57,6 +57,14 @@ The app calls these with `HrApi.call(name, data)`. All of them check the role fi
 | `openPaymentSlip` | The supplier; admin, buyer, approver, payroll | The slip, or a proof of the bank. Only when paid |
 | `addPaymentProof` | Admin, payroll | The proof of the bank |
 | `contractsNightly` | Every night | Warns before the end, and closes |
+| `saveDriver`, `saveVehicle`, `setFleetStatus`, `addFleetPaper`, `openFleetPaper` | Admin, buyer | [Drivers and vehicles](/overview/transport) |
+| `decideFleetPaper` | Admin, buyer, not who added it | Accepted with the last day, or not. "Not needed": admin |
+| `saveTrip`, `repeatTrip`, `transportPeople` | Admin, approver | Planning trips |
+| `stepTrip` | The driver; admin, approver | Accept, decline, who rode, finish. Cancel: not the driver |
+| `myTrips` | Signed in, with a proven email address | The trips of a driver |
+| `myTransport`, `savePickup` | Employee | The own transport, and the own pick-up place |
+| `countTrips` | Admin, buyer, approver | Finished trips of a company, to compare with its invoice |
+| `transportNightly` | Every night | Papers that end, and erasing places |
 | `openMoneyFile` | Admin, buyer; invoices also approver, payroll | A document. Logged |
 | `startBusiness` | Signed in, with a proven email address | A trial of 30 days. See [Plans and fees](/overview/billing) |
 | `billingOverview`, `payInvoice`, `checkInvoice`, `setSubscription` | Admin | Also while the business is read-only |

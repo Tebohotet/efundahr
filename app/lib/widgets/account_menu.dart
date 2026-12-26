@@ -67,6 +67,7 @@ class PersonMenu extends StatelessWidget {
           return AccountMenu(name: user.displayName ?? user.email ?? 'Signed in', items: [
             ProfileMenuItem(label: 'My applications', icon: Icons.assignment_ind_outlined, onTap: () => go('/applications')),
             ProfileMenuItem(label: 'My bids', icon: Icons.request_quote_outlined, onTap: () => go('/bids')),
+            ProfileMenuItem(label: 'My trips', icon: Icons.airport_shuttle_outlined, onTap: () => go('/trips')),
             ProfileMenuItem(label: 'Contracts and money', icon: Icons.handshake_outlined, onTap: () => go('/money')),
             ProfileMenuItem(label: 'Chat', icon: Icons.chat_bubble_outline, onTap: () => go('/chat')),
           ]);

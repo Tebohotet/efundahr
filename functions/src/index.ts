@@ -21,6 +21,8 @@ export { addMoneyFile, decidePayeeBank, openMoneyFile, openPayeeBank, savePayee,
 export { cancelPayment, closePaymentFile, decidePayment, makePaymentFile, paymentReturned, savePayment, submitPayment } from './payments/payments';
 export { addWorkFile, contractsNightly, decideWork, myContracts, openWorkFile, saveContract, saveWork, setContract } from './payments/contracts';
 export { addPaymentProof, openPaymentSlip } from './payments/slip';
+export { addFleetPaper, decideFleetPaper, openFleetPaper, saveDriver, saveVehicle, setFleetStatus } from './transport/fleet';
+export { countTrips, myTransport, myTrips, repeatTrip, savePickup, saveTrip, stepTrip, transportNightly, transportPeople } from './transport/trips';
 export { createPayLink, openPayLink, savePayLinkBank } from './payments/refunds';
 export { billingNightly, billingOverview, checkInvoice, closeInvoice, openInvoice, openStatement, payInvoice, paystackHook, savePrices, setBilling, setSubscription, startBusiness } from './billing/billing';
 export { countHelpdeskWork } from './hours/proof';

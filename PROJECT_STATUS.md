@@ -32,7 +32,7 @@ To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
 - [x] Step 6b: suppliers, payment requests, refunds with a link, bank file, `POST /v1/payments`
 - [ ] Step 6c: Ilapha sends its hand-paid refunds (needs `efundahr-dev`)
 - [x] Step 8a: contracts, finished work, payment slip and proof of the bank, one price for each business
-- [ ] Step 8b: drivers and vehicles with papers that expire, and a transport roster for each shift
+- [x] Step 8b: drivers and vehicles with papers that expire, and a transport roster for each shift
 - [ ] Step 8c: quick quotes without a tender
 - [x] Step 7: a business signs up by itself, plans, invoices, our fees through Paystack or EFT
 
@@ -114,6 +114,10 @@ To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
   of the app, because they come from that business.
 - **D55. The sign-in page only signs in** (Teboho, 2026-12-26). What everybody may see is in the bottom bar, and Log out in the person
   menu, as in CatholicSA.
+- **D56. Transport is a module of its own, and a driver needs no role** (2026-12-26). The proven email address opens the trips, because
+  most drivers work for a transport company. Places where people live are erased after 90 days.
+- **D57. An administrator may say that a permit is not needed, with a reason** (2026-12-26), because the law asks other papers of a
+  company that carries people for money than of a business with its own small car. Licence, disc and insurance are always needed.
 
 ## Waiting on
 

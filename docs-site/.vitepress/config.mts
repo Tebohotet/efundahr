@@ -18,11 +18,12 @@ export default defineConfig({
       { text: 'Start', link: '/getting-started/signing-in', activeMatch: '^/getting-started/' },
       {
         text: 'HR',
-        activeMatch: '^/(people|jobs|payroll)/',
+        activeMatch: '^/(people|jobs|payroll|transport)/',
         items: [
           { text: 'People', link: '/people/adding-people', activeMatch: '^/people/' },
           { text: 'Jobs', link: '/jobs/applying', activeMatch: '^/jobs/' },
           { text: 'Payroll', link: '/payroll/pay-runs', activeMatch: '^/payroll/' },
+          { text: 'Transport', link: '/transport/planning', activeMatch: '^/transport/' },
         ],
       },
       {
@@ -97,6 +98,14 @@ export default defineConfig({
           { text: 'Payslips and the tax year', link: '/payroll/payslips' },
           { text: 'Bank file', link: '/payroll/bank-file' },
           { text: 'Declaring to SARS (EMP201)', link: '/payroll/emp201' },
+        ],
+      },
+      {
+        text: 'Transport',
+        items: [
+          { text: 'Taking your people to work', link: '/transport/planning' },
+          { text: 'Drivers and vehicles', link: '/transport/drivers-and-vehicles' },
+          { text: 'For drivers', link: '/transport/for-drivers' },
         ],
       },
       {

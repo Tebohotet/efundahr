@@ -109,6 +109,12 @@ service cloud.firestore {
       match /payments/{p} { allow read: if hasRole(t, ['admin', 'buyer', 'approver', 'payroll']); allow write: if false; }
       match /contracts/{c} { allow read: if hasRole(t, ['admin', 'buyer', 'approver', 'payroll']); allow write: if false; }
       match /work/{w} { allow read: if hasRole(t, ['admin', 'buyer', 'approver', 'payroll']); allow write: if false; }
+      // Transport of staff. A trip says where people live: only for who plans it. A driver and a passenger get theirs from
+      // myTrips and myTransport.
+      match /drivers/{d} { allow read: if hasRole(t, ['admin', 'buyer', 'approver']); allow write: if false; }
+      match /vehicles/{d} { allow read: if hasRole(t, ['admin', 'buyer', 'approver']); allow write: if false; }
+      match /trips/{d} { allow read: if hasRole(t, ['admin', 'approver']); allow write: if false; }
+      match /pickups/{e} { allow read, write: if false; }
       match /paymentFiles/{f} { allow read: if hasRole(t, ['admin', 'buyer', 'approver', 'payroll']); allow write: if false; }
       // What the business owes eFundaHR. Totals only, no people, so staff may read it too.
       match /invoices/{i} { allow read: if hasRole(t, ['admin', 'viewer']) || isPlatformAdmin(); allow write: if false; }

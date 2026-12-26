@@ -26,6 +26,8 @@ After a tender, choose **Make the contract** on the page of the tender. Most is 
 | Every trip | R850 for taking a shift home | 22 trips |
 | The whole job | R35 000 for a roof | 40 percent done |
 
+For staff transport, the roster counts the [finished trips](/transport/planning) of that company. You see it when you confirm the work.
+
 eFundaHR works out the amount. With **The most it may cost together** you set a limit that nobody can go over.
 
 ## What eFundaHR stops
@@ -55,4 +57,3 @@ It says what your business confirmed. The proof of your bank is stronger, so add
 - Signing in the app. Add the signed paper
 - Changing an approved contract. Stop it, and make a new one
 - A price that goes up every year by itself, a deposit, or keeping back a part until the end
-- Checking the drivers and vehicles of a transport company

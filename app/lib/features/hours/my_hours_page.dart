@@ -6,11 +6,15 @@ import '../../models/hours.dart';
 import '../../models/models.dart';
 import '../../models/status_book.dart';
 import '../../widgets/common.dart';
+import '../transport/my_transport.dart';
 
 /// Clocking in and out, and the person's own hours.
 class MyHoursPage extends StatelessWidget {
-  const MyHoursPage({super.key, required this.me});
+  const MyHoursPage({super.key, required this.me, this.transport = true});
   final Member me;
+
+  /// Whether the business has staff transport.
+  final bool transport;
 
   @override
   Widget build(BuildContext context) {
@@ -19,14 +23,17 @@ class MyHoursPage extends StatelessWidget {
       source: 'MyHoursPage',
       stream: Repository.employee(me.tenantId, employeeId),
       builder: (context, e) => e == null || !e.clocks
-          ? const Message('You do not have to clock in. Your administrator can switch this on when you should.')
+          ? ListView(padding: const EdgeInsets.all(20), children: [
+              if (transport) MyTransport(tenantId: me.tenantId),
+              const Message('You do not have to clock in. Your administrator can switch this on when you should.'),
+            ])
           : Loaded<List<Shift>>(
               source: 'MyHoursPage',
               stream: Repository.myShifts(me.tenantId, employeeId),
               builder: (context, shifts) => Loaded<List<WorkTime>>(
                 source: 'MyHoursPage',
                 stream: Repository.myTimes(me.tenantId, employeeId),
-                builder: (context, times) => MyHoursView(ids: {'tenantId': me.tenantId}, shifts: shifts, times: times, now: DateTime.now().millisecondsSinceEpoch),
+                builder: (context, times) => MyHoursView(top: transport ? MyTransport(tenantId: me.tenantId) : null, ids: {'tenantId': me.tenantId}, shifts: shifts, times: times, now: DateTime.now().millisecondsSinceEpoch),
               ),
             ),
     );
@@ -34,7 +41,10 @@ class MyHoursPage extends StatelessWidget {
 }
 
 class MyHoursView extends StatelessWidget {
-  const MyHoursView({super.key, required this.ids, required this.shifts, required this.times, required this.now});
+  const MyHoursView({super.key, required this.ids, required this.shifts, required this.times, required this.now, this.top});
+
+  /// Above the clock: the transport of this person.
+  final Widget? top;
   final Map<String, dynamic> ids;
   final List<Shift> shifts;
   final List<WorkTime> times;
@@ -135,6 +145,7 @@ class MyHoursView extends StatelessWidget {
     return CenteredContent(
       maxWidth: 900,
       child: ListView(padding: const EdgeInsets.all(20), children: [
+        ?top,
         PaperCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(

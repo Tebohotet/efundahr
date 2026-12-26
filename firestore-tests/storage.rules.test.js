@@ -102,7 +102,7 @@ test('tenders: only people who write them add a document, and a bid is added bef
 
 test('bank letters and invoices: only people who prepare payments add one, and nobody reads it from the app', async () => {
   await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'tenants/sunrise/members/buyer'), { uid: 'buyer', roles: ['buyer'], status: 'active' }));
-  for (const area of ['payees', 'payments', 'contracts']) {
+  for (const area of ['payees', 'payments', 'contracts', 'drivers', 'vehicles']) {
     const p = `tenants/sunrise/${area}/x1/${paper('file')}`;
     for (const u of ['pay', 'limpho', 'stranger']) await assertFails(up(u, p));
     await assertSucceeds(up('buyer', p));

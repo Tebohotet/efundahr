@@ -103,6 +103,17 @@ export const STATUSES = {
     confirmed: { label: 'Confirmed', tone: 'sage', help: 'It was done. There is a payment for it.', next: ['waiting'] },
     rejected: { label: 'Not confirmed', tone: 'red', help: 'Not done, or not as agreed, with a reason. It can be sent again.', next: [] },
   },
+  fleet: {
+    active: { label: 'In use', tone: 'sage', help: 'Can be put on a trip when all papers are in order.', next: ['blocked'] },
+    blocked: { label: 'Blocked', tone: 'red', help: 'This driver or vehicle cannot be put on a trip.', next: ['active'] },
+  },
+  trip: {
+    planned: { label: 'Waiting for the driver', tone: 'brass', help: 'The driver must accept it.', next: ['accepted', 'declined', 'cancelled'] },
+    accepted: { label: 'Accepted', tone: 'sage', help: 'The driver comes. A change needs a new answer of the driver.', next: ['planned', 'declined', 'done', 'cancelled'] },
+    declined: { label: 'Driver cannot', tone: 'red', help: 'Choose another driver.', next: ['planned', 'cancelled'] },
+    done: { label: 'Done', tone: 'outline', help: 'The driver said who rode.', next: [] },
+    cancelled: { label: 'Cancelled', tone: 'red', help: 'Nobody is picked up.', next: [] },
+  },
   payee: {
     active: { label: 'Active', tone: 'sage', help: 'Can be paid when the bank details are checked.', next: ['blocked'] },
     blocked: { label: 'Blocked', tone: 'red', help: 'Nothing is paid to this supplier or person.', next: ['active'] },

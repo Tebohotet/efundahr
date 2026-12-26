@@ -125,6 +125,15 @@ class Repository {
   static Stream<List<JobData>> payees(String t) => _rows('tenants/$t/payees', 'number').map((all) => all..sort((a, b) => a.text('name').toLowerCase().compareTo(b.text('name').toLowerCase())));
   static Stream<JobData?> payee(String t, String id) => _row('tenants/$t/payees/$id');
 
+  /// Staff transport. [area] is drivers or vehicles.
+  static Stream<List<JobData>> fleet(String t, String area) => _rows('tenants/$t/$area', area == 'drivers' ? 'name' : 'registration').map((all) => all.reversed.toList());
+  static Stream<JobData?> fleetItem(String t, String area, String id) => _row('tenants/$t/$area/$id');
+  static Stream<List<JobData>> trips(String t, String date) => _db
+      .collection('tenants/$t/trips')
+      .where('date', isEqualTo: date)
+      .snapshots()
+      .map((s) => [for (final d in s.docs) JobData(d.id, d.data())]..sort((a, b) => (a.data['from'] as num).compareTo(b.data['from'] as num)));
+
   /// Our own prices. Also for somebody who is not signed in.
   static Stream<Prices?> prices() => _db.doc('platform/prices').snapshots().map((d) => d.exists ? Prices(d.data()!) : null);
   static Stream<Map<String, dynamic>?> seller() => _db.doc('platform/seller').snapshots().map((d) => d.data());

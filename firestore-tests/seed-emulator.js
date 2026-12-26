@@ -6,7 +6,7 @@
 //   limpho@demo.test and thandi@demo.test (employees; Thandi gets payslips), johan@demo.test (per hour, clocks in and out),
 //   zandi@demo.test (no business: applies for the demo job, and bids for the demo tender), ben@demo.test (another bidder),
 //   buyer@demo.test (procurement officer), approver@demo.test (approver),
-//   accountant@demo.test (viewer)
+//   driver@demo.test (drives the staff bus), accountant@demo.test (viewer)
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
@@ -37,7 +37,7 @@ const staff = await ensureUser('staff@demo.test', 'eFundaHR Staff');
 await auth.setCustomUserClaims(staff, { platformAdmin: true });
 
 const t = db.doc('tenants/sunrise');
-await t.set({ name: 'Sunrise Academy', legalName: 'Sunrise Academy NPC', address: '1 Demo Street, Vredenburg', status: 'active', modules: ['hr', 'procurement', 'payments'], sdlLiable: true, createdAt: now });
+await t.set({ name: 'Sunrise Academy', legalName: 'Sunrise Academy NPC', address: '1 Demo Street, Vredenburg', status: 'active', modules: ['hr', 'procurement', 'payments', 'transport'], sdlLiable: true, createdAt: now });
 await t.collection('system').doc('counters').set({ employees: 5 }, { merge: true });
 
 const employee = (id, n, data) => t.collection('employees').doc(id).set({
@@ -172,9 +172,27 @@ await t.collection('work').doc('demowork').set({
 await t.collection('system').doc('counters').set({ tenders: 2, contracts: 1 }, { merge: true });
 await t.collection('system').doc('counters').set({ payees: 3, payments: 2 }, { merge: true });
 
+// Staff transport: a driver with a login, two buses (one disc ends soon, one insurance is over), and two trips tomorrow.
+await ensureUser('driver@demo.test', 'Dan Driver');
+const paper = (expires) => ({ status: 'verified', expires, path: null, name: null, type: null, savedBy: 'demo', note: null });
+await t.collection('drivers').doc('demodriver').set({ name: 'Dan Driver', phone: '+27820000010', email: 'driver@demo.test', uid: null, payeeId: `b_${ben}`, payeeName: company.name, status: 'active', papers: { licence: paper(day(900)), pdp: paper(day(300)) }, wakeOn: null, createdAt: now });
+await t.collection('vehicles').doc('demobus').set({ registration: 'DEMO1WC', what: 'White bus', seats: 15, payeeId: `b_${ben}`, payeeName: company.name, status: 'active', papers: { disc: paper(day(20)), insurance: paper(day(300)), roadworthy: paper(day(300)), operating: paper(day(300)) }, wakeOn: null, createdAt: now });
+await t.collection('vehicles').doc('demobus2').set({ registration: 'DEMO2WC', what: 'Blue bus', seats: 8, payeeId: null, payeeName: null, status: 'active', papers: { disc: paper(day(300)), insurance: paper(day(-2)), roadworthy: paper(day(300)), operating: { ...paper(null), status: 'not_needed', note: 'Our own bus for our own staff' } }, wakeOn: null, createdAt: now });
+const [tomorrow, sa] = [day(1), 2 * 3_600_000];
+const tripWeek = new Date(Date.parse(`${tomorrow}T00:00:00Z`) - ((new Date(`${tomorrow}T00:00:00Z`).getUTCDay() + 6) % 7) * 86_400_000).toISOString().slice(0, 10);
+for (const [tripId, direction, start, end] of [['demotrip1', 'work', '07:00', '07:45'], ['demotrip2', 'home', '16:45', '17:30']]) {
+  const at = (time) => Date.parse(`${tomorrow}T${time}:00Z`) - sa;
+  await t.collection('trips').doc(tripId).set({
+    date: tomorrow, week: tripWeek, start, end, from: at(start), to: at(end), direction, site: 'Sunrise Academy, 1 Demo Street', driverId: 'demodriver', driverName: 'Dan Driver', vehicleId: 'demobus', vehicleName: 'DEMO1WC, White bus', payeeId: `b_${ben}`,
+    riderIds: ['johan', 'thandi'], riders: [['johan', 'Johan Demo', '5 Demo Street, Saldanha', '07:05'], ['thandi', 'Thandi Demo', 'Demo Corner Shop, Vredenburg', '07:20']].map(([employeeId, name, place, time]) => ({ employeeId, name, place, time: direction === 'work' ? time : null, state: 'planned' })),
+    status: 'planned', note: null, reason: null, acceptedAt: null, savedBy: 'demo', cleanOn: day(91),
+  });
+}
+for (const [e, place] of [['johan', '5 Demo Street, Saldanha'], ['thandi', 'Demo Corner Shop, Vredenburg']]) await t.collection('pickups').doc(e).set({ place, savedBy: 'demo' });
+
 // Made-up prices, so that a business can start by itself, and one invoice of eFundaHR for Sunrise Academy.
 const seller = { name: 'eFundaSA (demo)', address: '9 Demo Street, Vredenburg', regNo: null, vatNo: null, bank: 'Demo Bank 0000000000, branch 000000', email: 'accounts@example.com', phone: '+27820000009' };
-await db.doc('platform/prices').set({ current: { companyCents: 500_00, modules: { hr: 0, procurement: 0, payments: 0 }, perPersonCents: 0 }, next: null, signup: true, termsUrl: 'https://example.com/terms', vat: false });
+await db.doc('platform/prices').set({ current: { companyCents: 500_00, modules: { hr: 0, procurement: 0, payments: 0, transport: 0 }, perPersonCents: 0 }, next: null, signup: true, termsUrl: 'https://example.com/terms', vat: false });
 await db.doc('platform/seller').set(seller);
 await db.doc('platform/counters').set({ invoices: 1 });
 await t.update({ billing: { trialEndsOn: null, nextOn: day(27), day: Number(day(27).slice(8)), dueOn: day(11), stop: false } });

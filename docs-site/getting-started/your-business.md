@@ -8,6 +8,7 @@ You can start by yourself and try everything for 30 days. No card is needed.
    - **People and pay:** people, papers, hours, jobs and pay runs
    - **Tenders:** asking suppliers for a price
    - **Suppliers and refunds:** payments that are not pay
+   - **Staff transport:** who is picked up for work, by which driver
 4. Read the terms and choose **Start my trial**. You are the first administrator.
 
 ## Do this first

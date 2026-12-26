@@ -8,6 +8,7 @@ import '../payments/my_money.dart';
 import '../people/invite_link.dart';
 import '../tenders/my_bids.dart';
 import '../tenders/public_tenders.dart';
+import '../transport/my_transport.dart';
 import 'public_frame.dart';
 
 /// The pages with an address of their own, for MaterialApp.onGenerateRoute. They also open without signing in.
@@ -18,6 +19,7 @@ Route<Object>? appRoute(RouteSettings settings) {
     ['jobs', final id] => PublicJobPage(jobId: id),
     ['tenders'] => const PublicFrame.at(PublicTab.tenders),
     ['tenders', final id] => PublicTenderPage(tenderId: id),
+    ['trips'] => const MyTripsPage(),
     ['bids'] => const MyBidsPage(),
     ['money'] => const MyMoneyPage(),
     ['bank', final token] => PayLinkPage(token: token),

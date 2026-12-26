@@ -33,6 +33,8 @@ This differs from CatholicSA on purpose. There a super admin can clear the audit
 | `payment.slip`, `payment.proof` | which document |
 | `contract.save`, `contract.status` | supplier, price, from, to, reason |
 | `work.save`, `work.file`, `work.view`, `work.decide` | contract, amount, dates, reason |
+| `driver.save`, `vehicle.save`, `fleet.status`, `fleet.paper`, `fleet.paper.view`, `fleet.paper.decide` | name or registration, kind, last day, reason |
+| `trip.save`, `trip.status`, `trip.pickup` | date, driver, number of people, who rode as a number. Never where somebody lives |
 | `tenant.start`, `tenant.billing`, `tenant.subscription` | parts, dates, stop |
 | `invoice.make`, `invoice.paid`, `invoice.void` | amount, how it was paid, reason |
 | `time.settings`, `time.save`, `time.decide`, `time.object`, `time.shifts` | days and minutes, never the reason |

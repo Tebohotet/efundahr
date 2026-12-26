@@ -2,9 +2,9 @@ import { HttpsError } from 'firebase-functions/v2/https';
 import { db } from './db';
 
 /** The parts of the platform that a business can switch on. A business from before there were modules has HR. */
-export const MODULES = ['hr', 'procurement', 'payments'] as const;
+export const MODULES = ['hr', 'procurement', 'payments', 'transport'] as const;
 export type Module = (typeof MODULES)[number];
-export const MODULE_NAMES: Record<Module, string> = { hr: 'People and pay', procurement: 'Tenders', payments: 'Suppliers and refunds' };
+export const MODULE_NAMES: Record<Module, string> = { hr: 'People and pay', procurement: 'Tenders', payments: 'Suppliers and refunds', transport: 'Staff transport' };
 
 export const modulesOf = (tenant: { modules?: unknown } | undefined): Module[] => (Array.isArray(tenant?.modules) ? MODULES.filter((m) => (tenant.modules as unknown[]).includes(m)) : ['hr']);
 

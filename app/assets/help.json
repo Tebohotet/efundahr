@@ -437,7 +437,8 @@
       "tips": [
         "Not accepted, or changed? Open the time to see the reason. Choose I do not agree when it is wrong.",
         "Paid per hour: approved time is in the next pay run. With a salary it is only a check.",
-        "Shifts in a row are a well done. They never change your pay."
+        "Shifts in a row are a well done. They never change your pay.",
+        "Does your work take you there? Your pick-up is on top of this page."
       ],
       "limits": [
         "You cannot approve your own time.",
@@ -898,6 +899,101 @@
         "Paid means that the business confirmed it. It can take a day or two before you see the money."
       ],
       "link": "/payments/for-suppliers"
+    },
+    "transport": {
+      "title": "Transport",
+      "summary": "Who is picked up on a day, by which driver, and what is still open.",
+      "steps": [
+        "Choose the day.",
+        "Choose Plan a trip.",
+        "The driver accepts. A red line says what is wrong.",
+        "The driver says who rode, and chooses Finished. For a driver without a phone you do it."
+      ],
+      "tips": [
+        "The same every day? Choose Same on more days.",
+        "The driver cannot? Choose Change, and take somebody else."
+      ],
+      "limits": [
+        "The route and the times are not worked out for you.",
+        "You do not see where the car is.",
+        "Where people live is erased after 90 days."
+      ],
+      "link": "/transport/planning"
+    },
+    "trip": {
+      "title": "Planning a trip",
+      "summary": "The times, the driver, the vehicle and the people.",
+      "steps": [
+        "Choose To work or Home, and fill in the start and the end.",
+        "Choose a driver and a vehicle. Those without papers in order cannot be chosen.",
+        "Tick the people. Who works on this day is on top.",
+        "Fill in where, and on the way to work also when.",
+        "Choose Save the trip."
+      ],
+      "tips": [
+        "The place of last time is filled in already.",
+        "After midnight? An end before the start is the next day."
+      ],
+      "limits": [
+        "A driver, vehicle or person can be on one trip at a time.",
+        "Not more people than seats.",
+        "A changed trip must be accepted again."
+      ],
+      "link": "/transport/planning"
+    },
+    "fleet": {
+      "title": "Drivers and vehicles",
+      "summary": "Everybody and everything that may take your people to work.",
+      "steps": [
+        "Add the driver, and the transport company when there is one.",
+        "Add the vehicle, with the seats for passengers.",
+        "Open each one and add the papers."
+      ],
+      "tips": [
+        "Not ready? The line under the name says why.",
+        "You get a message 30 and 7 days before a paper ends."
+      ],
+      "limits": [
+        "Papers are not checked at the traffic department.",
+        "An administrator or procurement officer adds them, not the driver."
+      ],
+      "link": "/transport/drivers-and-vehicles"
+    },
+    "fleetItem": {
+      "title": "Papers of a driver or vehicle",
+      "summary": "Without papers in order there is no trip.",
+      "steps": [
+        "Choose Add, and take a photo or a PDF.",
+        "Somebody else opens it, compares it, and chooses Accept with the last day.",
+        "For a driver: send the link, so that he or she sees the trips."
+      ],
+      "tips": [
+        "A new paper replaces the old one, and is checked again."
+      ],
+      "limits": [
+        "A driving licence, licence disc and insurance are always needed.",
+        "Only an administrator can choose Not needed, with the reason."
+      ],
+      "link": "/transport/drivers-and-vehicles"
+    },
+    "myTrips": {
+      "title": "My trips",
+      "summary": "For drivers: who you pick up, where and when.",
+      "steps": [
+        "Choose Accept, or I cannot.",
+        "From an hour before the start: choose Rode or Did not come for everybody.",
+        "Choose Finished."
+      ],
+      "tips": [
+        "Choose Look again for new trips.",
+        "A trip that changed must be accepted again."
+      ],
+      "limits": [
+        "You see the next two weeks.",
+        "It needs internet.",
+        "The addresses are only for driving. Do not share them."
+      ],
+      "link": "/transport/for-drivers"
     }
   },
   "courses": [
@@ -943,7 +1039,11 @@
         "payees",
         "payee",
         "plan",
-        "chatReports"
+        "chatReports",
+        "transport",
+        "trip",
+        "fleet",
+        "fleetItem"
       ]
     },
     {
@@ -1034,6 +1134,15 @@
       "description": "What to do with the link, and what nobody may ask you.",
       "lessons": [
         "bankLink"
+      ]
+    },
+    {
+      "id": "driver",
+      "title": "eFundaHR for drivers",
+      "description": "Accept trips, and say who rode.",
+      "lessons": [
+        "signIn",
+        "myTrips"
       ]
     }
   ]

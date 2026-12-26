@@ -17,7 +17,7 @@ class Roles {
   static String describe(List<String> roles) => roles.map((r) => labels[r] ?? r).join(', ');
 }
 
-const moduleNames = {'hr': 'People and pay', 'procurement': 'Tenders', 'payments': 'Suppliers and refunds'};
+const moduleNames = {'hr': 'People and pay', 'procurement': 'Tenders', 'payments': 'Suppliers and refunds', 'transport': 'Staff transport'};
 
 const workerTypes = {
   'employee': 'Employee',

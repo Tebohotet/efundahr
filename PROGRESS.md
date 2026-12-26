@@ -4,9 +4,18 @@ Nothing counts as working until you have tried it in the running app.
 
 ✅ tested by an automated test · 🟡 built, try it by hand · ⚠️ known gap
 
+## Step 8b: staff transport (2026-12-26)
+
+- 🟡 Expected on your computer: 158 server, 29 rules, 34 app, 8 look
+- 🟡 `approver@demo.test`: **Transport** in the account menu, tomorrow. Two demo trips. Plan one more, and repeat it.
+- 🟡 `driver@demo.test`: **My trips**. Accept, or say **I cannot**.
+- 🟡 `johan@demo.test`: **Hours**. The pick-up is on top.
+- 🟡 `buyer@demo.test`: **Transport**. One bus has a disc that ends soon, the other an insurance that is over.
+- ⚠️ No routes, no map, no driving hours. Papers are not checked at the traffic department.
+
 ## Signing in and the bottom bar (2026-12-26)
 
-- 🟡 Expected on your computer: 151 server, 28 rules, 31 app, 8 look
+- ✅ Tested on Teboho's computer and deployed to dev: 151 server, 31 app, 8 look
 - 🟡 Signed out: the first page only signs you in. **Jobs**, **Tenders** and **Business** are in the bar at the bottom.
 - 🟡 The person icon: **Sign in** and **Help**. After signing in: your name, your things and **Log out**, also on Jobs and Tenders.
 - 🟡 `zandi@demo.test` (no business): **Home** at the bottom, and Log out goes back to signing in.
@@ -33,7 +42,7 @@ Stop the emulators, start them again and run `npm run seed`. Ben has a contract,
 - 🟡 `ben@demo.test`: **Contracts and money**: the slip and the proof are there.
 - 🟡 `buyer@demo.test`: a new contract for West Coast Stationery, **Send for approval**. `hr` approves it. `buyer`: **Write down work**.
 - 🟡 `staff@demo.test`: **Prices** shows R500 for each business.
-- ⚠️ No signing in the app, deposits, or prices that go up by themselves. Drivers and vehicles come in step 8b.
+- ⚠️ No signing in the app, deposits, or prices that go up by themselves.
 
 ## Step 7: sign-up, plans and our own fees (2026-12-26)
 

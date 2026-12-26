@@ -39,7 +39,7 @@ saveWork → addWorkFile → decideWork                  (not who sent it)
 - **`wakeOn`** is the next day that `contractsNightly` has to do something: warn, and then close. It needs the index in `firestore.indexes.json`.
 - **`paidTo`** on a payment is the account of that day. The slip shows it, also after the supplier changed banks.
 
-Not built: signing, prices that go up, deposits, retention, and papers of drivers and vehicles.
+Not built: signing, prices that go up, deposits, and retention. For drivers and trips see [Staff transport](/overview/transport).
 
 ## The interface for a provider
 

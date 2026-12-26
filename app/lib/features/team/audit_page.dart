@@ -68,6 +68,15 @@ const auditLabels = {
   'work.file': 'Document added to work',
   'work.view': 'Document of work viewed',
   'work.decide': 'Work confirmed, or not',
+  'driver.save': 'Driver saved',
+  'vehicle.save': 'Vehicle saved',
+  'fleet.status': 'Driver or vehicle blocked or allowed',
+  'fleet.paper': 'Paper of a driver or vehicle added',
+  'fleet.paper.view': 'Paper of a driver or vehicle viewed',
+  'fleet.paper.decide': 'Paper of a driver or vehicle checked',
+  'trip.save': 'Trip planned or changed',
+  'trip.status': 'Trip accepted, declined, done or cancelled',
+  'trip.pickup': 'Own pick-up place changed',
   'payment.slip': 'Payment slip or proof opened',
   'payment.proof': 'Proof of the bank added',
   'payment.save': 'Payment saved',
@@ -132,7 +141,15 @@ class AuditPage extends StatelessWidget {
                           itemBuilder: (context, i) {
                             final l = log[i];
                             final actor = '${l['actorUid']}';
-                            final who = names[actor] ?? (actor.startsWith('api:') ? 'Connected app' : 'eFundaHR staff');
+                            final who = names[actor] ?? (actor.startsWith('api:')
+                                    ? 'Connected app'
+                                    : actor == 'system'
+                                        ? 'eFundaHR, by itself'
+                                        : (l['details'] as Map?)?['byDriver'] == true
+                                            ? 'The driver'
+                                            : (l['details'] as Map?)?['bySupplier'] == true
+                                                ? 'The supplier'
+                                                : 'eFundaHR staff');
                             final target = targets[l['targetId']];
                             final at = (l['at'] as Timestamp?)?.toDate().toString().substring(0, 16) ?? '';
                             final details = _details(Map<String, dynamic>.from(l['details'] as Map? ?? const {}));

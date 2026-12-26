@@ -23,7 +23,7 @@ Read this before you decide to use it, and tell your accountant.
 ## Tenders
 
 - A [contract](/payments/contracts) is signed on paper, not in the app.
-- The drivers and vehicles of a transport company are not checked.
+- Papers of drivers and vehicles are not checked at the traffic department, and there is no route or map.
 - The rules for government tenders are not built in.
 
 ## The app
