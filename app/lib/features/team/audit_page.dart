@@ -15,6 +15,8 @@ const auditLabels = {
   'member.update': 'Access changed',
   'employee.create': 'Employee added',
   'employee.update': 'Employee details changed',
+  'employee.invite': 'Asked to fill in their own details',
+  'employee.link': 'Another app connected to this record',
   'employee.status': 'Employee status changed',
   'employee.private.save': 'ID or tax number saved',
   'employee.private.view': 'ID and tax numbers viewed',

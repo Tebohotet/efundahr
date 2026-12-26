@@ -6,7 +6,7 @@
 | --- | --- |
 | Administrator | Everything in the business: people, papers, bank details, pay, pay runs, access, company details, connected apps |
 | Payroll officer | See people, their statuses and their pay, and prepare pay runs. Cannot change a salary. No ID numbers, full account numbers or papers |
-| Employee | See their own record, add their own papers and bank details |
+| Employee | See their own record, add their own ID number, papers and bank details |
 | Approver | See pay runs, and approve or send back the ones they did not work on |
 | Viewer (accountant) | See the monthly [declarations to SARS](/payroll/emp201). No people or salaries |
 
@@ -17,6 +17,8 @@ One person can have more than one role.
 1. Choose **Add**, then type the name and email and tick the roles.
 2. For the Employee role, also choose which employee record belongs to this login.
 3. A new person gets an email to set a password.
+
+For an employee it is easier to open the person under **People** and choose [Invite](/people/adding-people#let-people-fill-in-their-own-details).
 
 ## Changing or stopping access
 

@@ -8,6 +8,7 @@ import '../../widgets/common.dart';
 import '../payroll/payslips.dart';
 import 'bank_section.dart';
 import 'employees_page.dart';
+import 'next_steps.dart';
 import 'papers_section.dart';
 import 'pay_section.dart';
 import 'private_section.dart';
@@ -25,8 +26,8 @@ class EmployeePage extends StatelessWidget {
   Widget build(BuildContext context) => AdminSectionHost(title: 'Employee', help: 'employee', child: EmployeeView(me: me, employeeId: employeeId));
 }
 
-/// The record itself. Administrators may change it; the employee sees their own and adds papers and bank details;
-/// payroll only looks.
+/// The record itself. Administrators may change it; the employee sees their own and adds the ID number, papers
+/// and bank details; payroll only looks.
 class EmployeeView extends StatelessWidget {
   const EmployeeView({super.key, required this.me, required this.employeeId});
   final Member me;
@@ -76,7 +77,21 @@ class EmployeeView extends StatelessWidget {
                       OutlinedButton(onPressed: () => _changeStatus(context, e, to), child: Text('Change to ${StatusBook.of('employee', to).label}')),
                   ]),
                 ),
+              if (me.isAdmin && !own && e.status != 'left' && e.status != 'archived')
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: e.hasLogin
+                      ? e.status == 'onboarding' && e.text('email').isNotEmpty
+                          ? TextButton.icon(onPressed: () => emailPassword(context, e.text('email')), icon: const Icon(Icons.mail_outline, size: 18), label: const Text('Send the email again'))
+                          : null
+                      : OutlinedButton.icon(
+                          onPressed: () => invitePerson(context, me, e),
+                          icon: const Icon(Icons.mail_outline, size: 18),
+                          label: const Text('Invite to fill in their details'),
+                        ),
+                ),
               const SizedBox(height: 28),
+              if (own || me.isAdmin) NextSteps(employee: e, own: own),
               SectionLabel(
                 numeral: 'I',
                 title: 'Details',
@@ -98,17 +113,18 @@ class EmployeeView extends StatelessWidget {
                 'Email': e.text('email'),
                 'Phone': e.text('phone'),
                 'Added from': sourceApps[e.sourceApp] ?? e.sourceApp,
-                if (me.isAdmin) 'Own login': e.hasLogin ? 'Yes' : 'No (give access under Access)',
+                if (me.isAdmin) 'Own login': e.hasLogin ? 'Yes' : 'No',
               }),
               const SizedBox(height: 28),
               PapersSection(me: me, employee: e),
               const SizedBox(height: 28),
               BankSection(me: me, employee: e),
-              if (!own || me.isAdmin) ...[const SizedBox(height: 28), PrivateSection(me: me, employee: e)],
+              const SizedBox(height: 28),
+              PrivateSection(me: me, employee: e),
               if (me.isAdmin || me.has(Roles.payroll)) ...[const SizedBox(height: 28), PaySection(me: me, employeeId: employeeId)],
               if (own || me.isAdmin || me.has(Roles.payroll)) ...[
                 const SizedBox(height: 28),
-                PayslipsSection(me: me, employeeId: employeeId, numeral: me.isAdmin || me.has(Roles.payroll) ? 'VI' : 'IV'),
+                PayslipsSection(me: me, employeeId: employeeId, numeral: me.isAdmin || me.has(Roles.payroll) ? 'VI' : 'V'),
               ],
             ]),
           );

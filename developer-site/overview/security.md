@@ -27,6 +27,9 @@ Not legal advice. A privacy lawyer must review the agreements before real people
 
 6. **A chat stays inside its business.** See [Chat](/overview/chat). Whoever manages the Firebase project can read messages in the console, so keep that group small.
 
+7. **People type their own private numbers.** They cannot read them back, and after the ID was checked they cannot change them.
+8. **An API key can invite people**, so a leaked key can make a login. That login sees one empty record and can chat with administrators and payroll, but cannot be paid without the checks of two people. Stop a leaked key at once.
+
 ## Still to decide
 
 - How long to keep records of people who left, and of applicants who were not hired

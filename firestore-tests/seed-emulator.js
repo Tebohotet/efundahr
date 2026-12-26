@@ -37,7 +37,7 @@ const employee = (id, n, data) => t.collection('employees').doc(id).set({
   hasTaxNumber: false, bank: { status: 'missing' }, checks: {}, checkExpires: {}, checkNotes: {}, docs: {}, createdAt: now, updatedAt: now, ...data,
 });
 await employee('limpho', 1, { firstName: 'Limpho', lastName: 'Demo', occupation: 'Teacher', startDate: '2026-01-05', status: 'onboarding' });
-await employee('sipho', 2, { firstName: 'Sipho', lastName: 'Demo', occupation: 'Caretaker', startDate: '2026-03-01', status: 'draft' });
+await employee('sipho', 2, { firstName: 'Sipho', lastName: 'Demo', email: 'sipho@demo.test', occupation: 'Caretaker', startDate: '2026-03-01', status: 'draft' });
 await employee('anna', 3, { firstName: 'Anna', lastName: 'Demo', occupation: 'Driver', startDate: null, status: 'draft', workerType: 'commission_driver', source: { app: 'ilapha', externalRef: 'driver-77' } });
 
 // Two people who can be paid, for the first pay run. A passport and a date of birth, so that no real-looking ID is needed.

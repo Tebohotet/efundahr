@@ -4,9 +4,25 @@ Nothing counts as working until you have tried it in the running app.
 
 ✅ tested by an automated test · 🟡 built, try it by hand · ⚠️ known gap
 
+## Step 3a: people fill in their own details (2026-12-26)
+
+- 🟡 Expected: 89 server tests, 18 rules tests, 13 app tests, 7 tests of the look
+
+### Then try
+
+Run `npm run seed` again: Sipho now has an email address.
+
+- 🟡 `hr@demo.test`: People, Sipho: the list **Before this person can be paid**. Choose **Invite to fill in their details**.
+- 🟡 The link to set a password is printed in window 1. Open it and set one. Sign in as `sipho@demo.test`.
+- 🟡 Sipho: **Fill in my details**: ID or passport number, papers, bank details. The list gets shorter by itself.
+- 🟡 `hr` accepts the papers. Sipho cannot change the ID number any more.
+- 🟡 `boss` checks the bank details, `hr` uploads the contract, then **Change to Active**: the list is gone.
+- ⚠️ The API sends no email. The other app must show the link.
+- ⚠️ eFundaHR does not know that a role in another app ended. An administrator must change the status.
+
 ## Help and chat on every page (2026-12-26)
 
-- 🟡 Expected: 84 server tests, 18 rules tests, 11 app tests, 7 tests of the look
+- ✅ 84 server, 18 rules, 7 look and 11 app tests on Teboho's computer (2026-12-26)
 
 ### Then try
 

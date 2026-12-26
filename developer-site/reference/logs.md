@@ -21,6 +21,7 @@ This differs from CatholicSA on purpose. There a super admin can clear the audit
 | `tenant.create`, `tenant.update`, `tenant.status` | first administrator; from, to, reason |
 | `member.add`, `member.update` | roles, status, employeeId |
 | `employee.create`, `employee.update`, `employee.status` | number and app; names of changed fields; from, to |
+| `employee.invite`, `employee.link` | roles, whether the login is new; the app |
 | `employee.private.save`, `employee.private.view` | whether the ID changed, whether there is a tax number |
 | `document.upload`, `document.view`, `document.decide` | kind, result |
 | `bank.save`, `bank.view`, `bank.decide` | bank and last 4 digits before and after; result |

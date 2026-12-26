@@ -6,8 +6,10 @@ import 'package:efundahr/features/chat/chat_setup.dart';
 import 'package:efundahr/features/payroll/emp201_pages.dart';
 import 'package:efundahr/features/payroll/pay_run_page.dart';
 import 'package:efundahr/features/payroll/payslips.dart';
+import 'package:efundahr/features/people/next_steps.dart';
 import 'package:efundahr/models/help_book.dart';
 import 'package:efundahr/models/models.dart';
+import 'package:efundahr/models/open_items.dart';
 import 'package:efundahr/models/status_book.dart';
 import 'package:efundahr/widgets/common.dart';
 import 'package:efunda_style/efunda_style.dart';
@@ -151,5 +153,27 @@ void main() {
     await tester.tap(find.text('Hanna HR'));
     await tester.pumpAndSettle();
     expect(chosen, 'u1');
+  });
+
+  test('what is still open: the same cases as the server (test-vectors/open-items.json)', () {
+    for (final v in (jsonDecode(File('../test-vectors/open-items.json').readAsStringSync()) as List).cast<Map<String, dynamic>>()) {
+      final open = openItems(Employee('e1', v['employee'] as Map<String, dynamic>), v['today'] as String);
+      expect([for (final o in open) [o.forPerson ? 'person' : 'business', o.text]], v['open'], reason: '${v['name']}');
+    }
+  });
+
+  testWidgets('before you can be paid: what you do, what your administrator does, and nothing once active', (tester) async {
+    var opened = false;
+    Future<void> show(Map<String, dynamic> data) => tester.pumpWidget(MaterialApp(
+          theme: efundaTheme(),
+          home: Scaffold(body: SingleChildScrollView(child: NextSteps(employee: Employee('e1', data), own: true, today: '2026-12-26', onOpen: () => opened = true))),
+        ));
+    await show({'status': 'onboarding', 'occupation': 'Teacher', 'startDate': '2027-01-04', 'bank': {'status': 'pending'}});
+    expect(find.text('You still have to do'), findsOneWidget);
+    expect(find.text('Bank details are waiting for a check.'), findsOneWidget);
+    await tester.tap(find.text('Fill in my details'));
+    expect(opened, isTrue);
+    await show({'status': 'active'});
+    expect(find.text('Before you can be paid'), findsNothing);
   });
 }

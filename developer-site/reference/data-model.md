@@ -27,7 +27,8 @@ All times are server times. "Server only" means the rules refuse every read and 
 | `idType`, `hasTaxNumber` | What is saved, never the number |
 | `bank` | `{status, name, last4, note}`, group `bank` |
 | `checks`, `checkExpires`, `checkNotes`, `docs` | One entry per paper. Same shape as Ilapha, read by `DocRecord.fromMaps`. Group `document` |
-| `loginUid` | The login of this employee |
+| `loginUid`, `invitedAt` | The login of this employee |
+| `appRefs` | `{app: externalRef}`: other apps where the same person has a role |
 
 ### `payDetails/{employeeId}`
 

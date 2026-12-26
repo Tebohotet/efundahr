@@ -25,7 +25,7 @@ class TeamPage extends StatelessWidget {
           const FieldSpec('displayName', 'Name', required: true),
           const FieldSpec('email', 'Email', required: true),
           const FieldSpec('roles', 'Roles', options: Roles.labels, multi: true),
-          FieldSpec('employeeId', 'Employee record', options: {for (final e in employees) e.id: '${e.name} (${e.number})'}, hint: 'Needed for the Employee role.'),
+          FieldSpec('employeeId', 'Employee record', options: {for (final e in employees) e.id: '${e.name} (${e.number})'}, hint: 'Needed for the Employee role. Easier: open the person under People and choose Invite.'),
         ],
         function: 'addMember',
         data: {'tenantId': me.tenantId},

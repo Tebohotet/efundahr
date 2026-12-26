@@ -15,6 +15,18 @@
     "summary": "From vacancy to signed contract, then straight into onboarding."
   },
   {
+    "title": "Hours and proof of work",
+    "status": "next",
+    "summary": "Shifts, clocking in and out, and what was really done in the helpdesk. The supervisor sees who clocked without work and who worked without clocking, and approves the hours for the pay run."
+  },
+  {
+    "date": "2026-12-26",
+    "title": "People fill in their own details",
+    "status": "testing",
+    "summary": "An administrator, or another app, invites somebody. They add their own ID number, papers and bank details, and see what is still missing before they can be paid. A role in two apps is one employee.",
+    "nextSteps": "Connect eFundaSA, CatholicSA and Ilapha."
+  },
+  {
     "date": "2026-12-26",
     "title": "Help and chat on every page",
     "status": "testing",

@@ -75,6 +75,7 @@ components:
         occupation: { type: string, maxLength: 80 }
         department: { type: string, maxLength: 80 }
         startDate: { type: string, format: date }
+        invite: { type: boolean, description: Give the person a login to fill in the rest themselves. Needs email }
     Employee:
       type: object
       properties:
@@ -85,6 +86,10 @@ components:
         workerType: { $ref: "#/components/schemas/WorkerType" }
         ready: { type: boolean, description: Nothing stops this person from becoming active }
         openItems: { type: integer }
+        forPerson: { type: integer, description: Open items that the person does }
+        forBusiness: { type: integer, description: Open items that the administrators do }
+        invited: { type: boolean, description: The person has a login in eFundaHR }
+        link: { type: string, nullable: true, description: Where the person goes }
     Error:
       type: object
       properties:

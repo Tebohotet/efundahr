@@ -66,13 +66,17 @@ export const setEmployeeStatus = onCall(async (req) => {
   return { ok: true };
 });
 
-/** Saves the ID or passport number and the tax number. A changed ID number means the ID paper is checked again. */
+/**
+ * Saves the ID or passport number and the tax number. Administrators for everybody, a person for themselves. A changed ID number means the ID paper is checked again.
+ */
 export const saveEmployeePrivate = onCall(async (req) => {
   const by = requireAuth(req);
   const p = (req.data ?? {}) as Record<string, unknown>;
   const tenantId = id(p.tenantId, 'tenantId');
   const employeeId = id(p.employeeId, 'employeeId');
-  await requireEditor(tenantId, by, ['admin']);
+  const member = await requireEditor(tenantId, by, ['admin', 'employee']);
+  const self = !member.roles.includes('admin');
+  if (self && member.employeeId !== employeeId) throw new HttpsError('permission-denied', 'You can only add your own numbers.');
   const details = ok(privateFrom(p, todaySA()));
   const ref = db.doc(`tenants/${tenantId}/employees/${employeeId}`);
   const privateRef = db.doc(`tenants/${tenantId}/employeePrivate/${employeeId}`);
@@ -80,10 +84,16 @@ export const saveEmployeePrivate = onCall(async (req) => {
   await db.runTransaction(async (tx) => {
     const [e, before, same] = [(await tx.get(ref)).data(), (await tx.get(privateRef)).data(), await tx.get(others)];
     if (!e) throw new HttpsError('not-found', 'Employee not found.');
+    // The person cannot see the numbers, so leaving the tax number empty means "not now", not "remove it".
+    if (self) details.taxNumber ??= before?.taxNumber ?? null;
     if (same.docs.some((d) => d.id !== employeeId && d.data().idCountry === details.idCountry)) {
       throw new HttpsError('already-exists', 'Another employee in this business already has this ID number.');
     }
     const idChanged = !before || before.idNumber !== details.idNumber || before.idCountry !== details.idCountry;
+    // After an administrator compared the number with the ID, the person can only add a tax number that was missing.
+    if (self && e.checks?.id === 'verified' && (idChanged || (before?.taxNumber && before.taxNumber !== details.taxNumber))) {
+      throw new HttpsError('permission-denied', 'Your ID was already checked. Ask an administrator to change these numbers.');
+    }
     tx.set(privateRef, { ...details, updatedAt: FieldValue.serverTimestamp(), updatedBy: by });
     tx.update(ref, {
       idType: details.idType, hasTaxNumber: details.taxNumber !== null, updatedAt: FieldValue.serverTimestamp(), updatedBy: by,

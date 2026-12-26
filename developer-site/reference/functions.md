@@ -9,8 +9,10 @@ The app calls these with `HrApi.call(name, data)`. All of them check the role fi
 | `updateTenant` | Admin | Company details |
 | `addMember`, `updateMember` | Admin | Access, roles, suspend. Never your own |
 | `saveEmployee` | Admin | Adds (no `employeeId`) or changes details |
+| `inviteEmployee` | Admin | Gives the person a login for their own record, or connects the one they have. Answers `{uid, email, needsPassword}` |
 | `setEmployeeStatus` | Admin | Checks the allowed steps. `active` needs everything in order |
-| `saveEmployeePrivate`, `openEmployeePrivate` | Admin | ID and tax numbers. Opening is logged |
+| `saveEmployeePrivate` | Admin, own | ID and tax numbers. After the ID was checked, the person can only add a missing tax number |
+| `openEmployeePrivate` | Admin | Shows them. Logged |
 | `documentUploaded` | Admin, own | After an upload: checks the real file type, marks it waiting |
 | `openDocument` | Admin, own | Returns the file and logs the view |
 | `decideDocument` | Admin, not own | Verified, rejected or not needed |

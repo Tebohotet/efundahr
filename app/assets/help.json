@@ -71,9 +71,10 @@
       "title": "The record of a person",
       "summary": "Details, papers, bank details, ID and tax numbers, pay and payslips of one person.",
       "steps": [
-        "Fill in the details, the ID or passport number and the pay.",
-        "Upload the papers. Open each one with the eye, then accept it or say why not.",
-        "Type the bank details. Another administrator compares them with the bank letter.",
+        "Fill in the details, with the email address, and the pay.",
+        "Choose Invite to fill in their details, so that the person adds the ID number, papers and bank details. Or add them yourself.",
+        "Open each paper with the eye, then accept it or say why not.",
+        "Another administrator compares the bank details with the bank letter.",
         "When everything is in order, choose Change to Active."
       ],
       "tips": [
@@ -93,6 +94,8 @@
       "title": "My record",
       "summary": "What your employer keeps about you.",
       "steps": [
+        "New here? Before you can be paid shows what is missing.",
+        "Add your ID or passport number, and your tax number if you have one.",
         "Open a payslip and choose Download PDF to save it.",
         "Add a paper with the upload button: PDF, JPG or PNG, up to 10 MB.",
         "Add or change your bank details. An administrator checks them before you are paid on the new account."
@@ -104,6 +107,7 @@
       ],
       "limits": [
         "You cannot change your own name, occupation, start date or salary.",
+        "You cannot see your saved ID and tax numbers, or change them after your ID was checked.",
         "You cannot ask for leave here yet."
       ],
       "link": "/getting-started/my-record"

@@ -15,7 +15,14 @@ export interface EmployeeFacts extends PaperMaps {
   bank?: { status?: string };
 }
 
+/** One thing that is still open, and who has to do it: the person, or the business. */
+export interface OpenItem {
+  text: string;
+  who: 'person' | 'business';
+}
+
 export interface Readiness {
+  open: OpenItem[];
   /** Must be fixed before the person can become active. */
   blockers: string[];
   /** Should be fixed, but does not stop anything. */
@@ -29,15 +36,23 @@ const STATE_WORDS: Record<string, string> = {
 /**
  * What is still open before someone can become active. A missing tax number is only a warning: SARS lets people
  * start work without one, and holding back wages for it would break the BCEA pay date.
+ * The app shows the same list: openItems in app/lib/models/open_items.dart. Both are tested with test-vectors/open-items.json.
  */
 export function readiness(e: EmployeeFacts, today: string): Readiness {
-  const blockers: string[] = [];
+  const open: OpenItem[] = [];
+  const add = (who: OpenItem['who'], text: string) => open.push({ who, text });
   const warnings: string[] = [];
-  if (!e.occupation) blockers.push('Occupation is missing.');
-  if (!e.startDate) blockers.push('Start date is missing.');
-  if (!e.idType) blockers.push('ID or passport number is missing.');
-  for (const g of paperGaps(requiredPapers(e.idType), e, today)) blockers.push(`${paperLabel(g.kind)} ${STATE_WORDS[g.state]}.`);
-  if (e.bank?.status !== 'verified') blockers.push('Bank details are not checked yet.');
+  if (!e.occupation) add('business', 'Occupation is missing.');
+  if (!e.startDate) add('business', 'Start date is missing.');
+  if (!e.idType) add('person', 'ID or passport number is missing.');
+  for (const g of paperGaps(requiredPapers(e.idType), e, today)) {
+    // The business gives the contract; the other papers come from the person.
+    add(g.state === 'waiting' || g.kind === 'contract' ? 'business' : 'person', `${paperLabel(g.kind)} ${STATE_WORDS[g.state]}.`);
+  }
+  const bank = e.bank?.status ?? 'missing';
+  if (bank !== 'verified') {
+    add(bank === 'pending' ? 'business' : 'person', bank === 'pending' ? 'Bank details are waiting for a check.' : bank === 'rejected' ? 'Bank details were not accepted.' : 'Bank details are missing.');
+  }
   if (!e.hasTaxNumber) warnings.push('No tax number yet. Register the person with SARS before the next EMP501.');
-  return { blockers, warnings };
+  return { open, blockers: open.map((o) => o.text), warnings };
 }

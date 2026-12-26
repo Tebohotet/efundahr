@@ -21,9 +21,12 @@ To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
 - [x] Help and chat on every page, training courses, plug-and-play guide
 - [ ] Notifications of the chat (Firebase Messaging)
 - [ ] Step 2f: IRP5 and EMP501, before May 2027
-- [ ] Step 3: payment requests, starting with Ilapha refunds
-- [ ] Step 4: job applications, offers, contracts (needs a decision on `efunda_sign`)
-- [ ] Step 5: connect eFundaSA, CatholicSA and Ilapha to the API
+- [x] Step 3a: invitation, people fill in their own details, what is left before they can be paid
+- [ ] Step 3b: "Is this person paid?" in eFundaSA, CatholicSA and Ilapha (Teboho allows changes in all three). Needs `efundahr-dev`
+- [ ] Step 3c: hours: shifts, clocking, proof of work from the helpdesk, approved hours into the pay run
+- [ ] Step 4: jobs: public advert, application, panel, interview, offer, contract (needs a decision on `efunda_sign`)
+- [ ] Step 5: totals of Ilapha drivers for the record; Ilapha keeps calculating and paying the commission
+- [ ] Step 6: tenders, suppliers and payment requests
 
 ## Decisions
 
@@ -64,10 +67,20 @@ To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
 - **D25. No voice notes, videos or groups, and messages are kept for 90 days.** Less private data to look after. All are
   one line in `chat.ts` and `chat_setup.dart`.
 - **D26. On a phone, Help and Chat are a bar at the bottom**, not round buttons as in CatholicSA, which cover the page.
+- **D27. People type their own private numbers**, so nobody has to send them in a chat. They cannot read them back.
+- **D28. One email address is one employee in a business**, also with roles in more apps. Otherwise somebody gets two salaries.
+- **D29. Paid per hour or a salary with hours as a check: the administrator decides**, per person (Teboho, 2026-12-26).
+- **D30. Ilapha: a cash ride and a trip cancelled by the rider are recorded, and pay nothing** (Teboho, 2026-12-26). Keep the
+  time and distance until the cancellation, so that this can change without new software.
+- **D31. Anybody may apply for a job.** They make one account and keep it for life. A login, its streak and the person's own
+  applications belong to the person; people, chats and history belong to the business and never move to another one. The
+  same person can also start a business of their own (Teboho, 2026-12-26).
+- **D32. Being logged in is not proof of work, and a streak never decides pay.** The app shows the difference between planned,
+  clocked and done. A person approves the hours, and the employee can dispute them.
 
 ## Waiting on
 
-- Lawyer: the notice of the chat, how long to keep records, the operator agreement, worker types for drivers and clergy
+- Lawyer: worker status of e-hailing drivers under the proposed labour law changes, the notice of the chat, how long to keep records, the operator agreement, worker types for drivers and clergy
 - A payroll practitioner to check the step 2 calculations
 - Which bank CatholicSA, eFundaSA and Ilapha pay from (each sets it under Company), and a test there
 - Whether each business pays more than R500 000 in wages a year (SDL)

@@ -4,11 +4,14 @@ import { createHash } from 'node:crypto';
 import { FieldValue } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions/v2';
 import { HttpsError, onRequest, type Request } from 'firebase-functions/v2/https';
-import { db } from '../lib/db';
-import { requireOpenTenant } from '../lib/guards';
+import { appUrl } from '../config';
+import { adminAuth, db } from '../lib/db';
+import { auditIn } from '../lib/audit';
+import { requireOpenTenant, type MemberDoc } from '../lib/guards';
 import { todaySA } from '../lib/time';
 import { str } from '../lib/validate';
 import { createEmployeeIn, employeeFields } from '../people/createEmployee';
+import { invite, mayInvite } from '../people/invite';
 import { readiness } from '../rules/employee';
 import { STATUSES } from '../status/statuses';
 import { parseKey, secretMatches } from './keys';
@@ -16,7 +19,7 @@ import { parseKey, secretMatches } from './keys';
 export interface Caller { keyId: string; tenantId: string; app: string }
 export interface Reply { status: number; body: unknown }
 
-const EMPLOYEE_KEYS = ['externalRef', 'firstName', 'lastName', 'workerType', 'email', 'phone', 'occupation', 'department', 'startDate'];
+const EMPLOYEE_KEYS = ['externalRef', 'firstName', 'lastName', 'workerType', 'email', 'phone', 'occupation', 'department', 'startDate', 'invite'];
 
 async function callerOf(header: unknown): Promise<Caller> {
   const denied = new HttpsError('unauthenticated', 'Missing or invalid API key.');
@@ -33,12 +36,26 @@ const refDoc = (c: Caller, externalRef: string) =>
 /** What another app may know about a person it sent: where they stand, not what is on their papers. */
 async function publicView(c: Caller, employeeId: string): Promise<Record<string, unknown>> {
   const e = (await db.doc(`tenants/${c.tenantId}/employees/${employeeId}`).get()).data();
-  if (!e || e.source?.app !== c.app) throw new HttpsError('not-found', 'Employee not found.');
+  const externalRef = !e ? undefined : e.source?.app === c.app ? e.source.externalRef : e.appRefs?.[c.app];
+  if (!e || externalRef === undefined) throw new HttpsError('not-found', 'Employee not found.');
   const r = readiness(e, todaySA());
   return {
-    id: employeeId, externalRef: e.source.externalRef, employeeNumber: e.employeeNumber, status: e.status, workerType: e.workerType,
-    ready: r.blockers.length === 0, openItems: r.blockers.length,
+    id: employeeId, externalRef, employeeNumber: e.employeeNumber, status: e.status, workerType: e.workerType,
+    ready: r.open.length === 0, openItems: r.open.length,
+    forPerson: r.open.filter((o) => o.who === 'person').length, forBusiness: r.open.filter((o) => o.who === 'business').length,
+    invited: !!e.loginUid, link: appUrl(),
   };
+}
+
+/** The record of somebody who already works here, found by their login: from another app, or added by hand. */
+async function knownRecord(tenantId: string, mail: string): Promise<string | null> {
+  const uid = await adminAuth.getUserByEmail(mail).then((u) => u.uid, (e: { code?: string }) => {
+    if (e.code !== 'auth/user-not-found') throw e;
+    return null;
+  });
+  if (!uid) return null;
+  const m = (await db.doc(`tenants/${tenantId}/members/${uid}`).get()).data() as MemberDoc | undefined;
+  return m?.employeeId ?? null;
 }
 
 async function createEmployee(c: Caller, body: unknown): Promise<Reply> {
@@ -48,16 +65,39 @@ async function createEmployee(c: Caller, body: unknown): Promise<Reply> {
   if (unknown.length) throw new HttpsError('invalid-argument', `Not accepted: ${unknown.join(', ')}. ID, tax and bank numbers are only captured inside eFundaHR.`);
   const externalRef = str(p.externalRef, 'externalRef', 1, 128);
   const fields = employeeFields(p);
+  const inviting = p.invite === true;
+  if (inviting && !fields.email) throw new HttpsError('invalid-argument', 'To invite somebody, send their email address.');
   await requireOpenTenant(c.tenantId);
   const link = refDoc(c, externalRef);
+  // One person with a role in two apps is one employee, and gets one salary.
+  const known = inviting ? await knownRecord(c.tenantId, fields.email!) : null;
   // Sending the same externalRef again returns the first record, so a retry never makes a second employee.
   const { employeeId, created } = await db.runTransaction(async (tx) => {
     const seen = (await tx.get(link)).data();
     if (seen) return { employeeId: seen.employeeId as string, created: false };
+    if (known) {
+      const e = db.doc(`tenants/${c.tenantId}/employees/${known}`);
+      const now = (await tx.get(e)).data();
+      if (now) {
+        if (now.source?.app !== c.app) tx.update(e, { [`appRefs.${c.app}`]: externalRef });
+        tx.create(link, { employeeId: known, at: FieldValue.serverTimestamp() });
+        auditIn(tx, c.tenantId, { action: 'employee.link', actorUid: `api:${c.keyId}`, targetId: known, details: { app: c.app } });
+        return { employeeId: known, created: false };
+      }
+    }
     const { ref } = await createEmployeeIn(tx, c.tenantId, fields, { app: c.app, externalRef }, `api:${c.keyId}`);
     tx.create(link, { employeeId: ref.id, at: FieldValue.serverTimestamp() });
     return { employeeId: ref.id, created: true };
   });
+  if (inviting) {
+    const e = (await db.doc(`tenants/${c.tenantId}/employees/${employeeId}`).get()).data();
+    if (e && mayInvite(e.status) && !e.loginUid) {
+      // Suspended access, for example: an administrator has to decide. The answer then says invited: false.
+      await invite(c.tenantId, employeeId, `api:${c.keyId}`).catch((x: unknown) => {
+        if (!(x instanceof HttpsError) || x.code === 'internal') throw x;
+      });
+    }
+  }
   return { status: created ? 201 : 200, body: await publicView(c, employeeId) };
 }
 

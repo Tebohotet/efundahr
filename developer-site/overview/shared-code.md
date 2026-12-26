@@ -33,6 +33,7 @@ Server code cannot be shared as a package yet, so these were copied. The file he
 | `HelpBook` + `help.json` | [Help](/plug-and-play/help-and-training) of a page, and the lesson about it |
 | `FormDialog` + `FieldSpec` | Any form that ends in a Cloud Function. It stays open when the server refuses |
 | `runChange` | A button that calls a function and shows the result |
+| `openItems` + `NextSteps` | What is left before somebody can be paid. The server has the same list in `readiness`; `test-vectors/open-items.json` tests both |
 | `StatusPill(group, status)` | Any status |
 | `assertSecondPerson` (server) | Any step where nobody may check their own work |
 | `auditIn` (server) | Every change |

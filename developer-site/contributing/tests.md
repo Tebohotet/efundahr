@@ -4,9 +4,9 @@ Every part has its own tests. GitHub runs all of them before a deploy.
 
 | What | Where | Needs | Tests |
 | --- | --- | --- | --- |
-| Server functions and rules | `functions` | Node | 84 |
+| Server functions and rules | `functions` | Node | 89 |
 | Security rules (Firestore, Storage) | `firestore-tests` | Node and Java | 18 |
-| App | `app` | Flutter | 11 |
+| App | `app` | Flutter | 13 |
 | Look of the app | `packages/efunda_style` | Flutter | 7 |
 | Documentation sites | `docs-site`, `developer-site` | Node | 1 check, then the build |
 
@@ -36,6 +36,7 @@ They call the real functions with a small database in memory (`src/testing/fakeD
 - **Second person:** you cannot approve bank details you saved. A lone administrator must confirm, and the log says so. A change made after opening must be looked at again.
 - **Papers:** a renamed file is refused; an employee reaches only their own papers.
 - **Statuses:** nobody becomes active while something required is missing. A missing tax number is allowed.
+- **Invitations:** a person sees only their own record, types their own ID number and cannot change it after the check. A role in two apps is one employee. Nobody who left or was suspended comes back by themselves.
 - **API:** sending twice makes one person; extra fields are refused; an app cannot see another app's people; a stopped key stops working.
 - **Copies:** the app and these docs have the same statuses and papers as the server.
 
@@ -79,6 +80,7 @@ They try to go around the app and talk to the database directly.
 - Money is shown and typed back correctly, and a pay run line shows net pay, warnings and cost.
 - A payslip fits on a narrow phone and explains the settled tax.
 - The EMP201 has the fields of SARS, and months without pay are in the list.
+- The list of what is left before somebody can be paid is the same as on the server.
 - Every help text fits in the panel, and every address of the chat has help.
 - Help and chat open at the sides and in the bar of a phone, and the page does not move.
 - Statuses load from the generated file, and an unknown one does not crash the app.

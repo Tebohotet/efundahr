@@ -1,0 +1,122 @@
+[
+  {
+    "name": "nothing filled in",
+    "today": "2026-12-26",
+    "employee": {},
+    "open": [
+      [
+        "business",
+        "Occupation is missing."
+      ],
+      [
+        "business",
+        "Start date is missing."
+      ],
+      [
+        "person",
+        "ID or passport number is missing."
+      ],
+      [
+        "person",
+        "ID or passport is missing."
+      ],
+      [
+        "business",
+        "Signed contract is missing."
+      ],
+      [
+        "person",
+        "Bank confirmation letter is missing."
+      ],
+      [
+        "person",
+        "Bank details are missing."
+      ]
+    ]
+  },
+  {
+    "name": "the person did everything, the business must check",
+    "today": "2026-12-26",
+    "employee": {
+      "occupation": "Teacher",
+      "startDate": "2027-01-04",
+      "idType": "sa_id",
+      "checks": {
+        "id": "pending",
+        "contract": "verified",
+        "bankLetter": "pending"
+      },
+      "bank": {
+        "status": "pending"
+      }
+    },
+    "open": [
+      [
+        "business",
+        "ID or passport is waiting for a check."
+      ],
+      [
+        "business",
+        "Bank confirmation letter is waiting for a check."
+      ],
+      [
+        "business",
+        "Bank details are waiting for a check."
+      ]
+    ]
+  },
+  {
+    "name": "turned down, and an expired permit",
+    "today": "2026-12-26",
+    "employee": {
+      "occupation": "Driver",
+      "startDate": "2026-01-05",
+      "idType": "passport",
+      "checks": {
+        "id": "rejected",
+        "contract": "verified",
+        "bankLetter": "verified",
+        "workPermit": "verified"
+      },
+      "checkExpires": {
+        "workPermit": "2026-12-25"
+      },
+      "bank": {
+        "status": "rejected"
+      }
+    },
+    "open": [
+      [
+        "person",
+        "ID or passport was not accepted."
+      ],
+      [
+        "person",
+        "Work permit or visa has expired."
+      ],
+      [
+        "person",
+        "Bank details were not accepted."
+      ]
+    ]
+  },
+  {
+    "name": "ready, without a tax number",
+    "today": "2026-12-26",
+    "employee": {
+      "occupation": "Teacher",
+      "startDate": "2026-01-05",
+      "idType": "sa_id",
+      "hasTaxNumber": false,
+      "checks": {
+        "id": "verified",
+        "contract": "not_needed",
+        "bankLetter": "verified"
+      },
+      "bank": {
+        "status": "verified"
+      }
+    },
+    "open": []
+  }
+]

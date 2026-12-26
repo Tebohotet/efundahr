@@ -12,9 +12,13 @@ class PrivateSection extends StatelessWidget {
 
   Map<String, dynamic> get _ids => {'tenantId': me.tenantId, 'employeeId': employee.id};
 
+  /// The person themselves, until an administrator compared the number with the ID. A missing tax number can be added later.
+  bool get _mayAdd => me.employeeId == employee.id && (employee.checks['id'] != 'verified' || !employee.hasTaxNumber);
+
   Future<void> _edit(BuildContext context) async {
     var now = const <String, dynamic>{};
-    if (employee.hasId) {
+    // Only an administrator can look at saved numbers. The person types them again.
+    if (employee.hasId && me.isAdmin) {
       final r = await runChange(context, 'openEmployeePrivate', _ids);
       if (r == null || !context.mounted) return;
       now = r;
@@ -23,6 +27,11 @@ class PrivateSection extends StatelessWidget {
       context,
       FormDialog(
         title: 'ID and tax numbers',
+        intro: me.isAdmin
+            ? null
+            : employee.hasId
+                ? 'For your safety the saved numbers are not shown. Type the ID or passport number again. An empty tax number keeps the saved one.'
+                : 'Only the administrators of your business can look at these numbers, and every look is written down.',
         fields: const [
           FieldSpec('idType', 'Kind of ID', required: true, options: {'sa_id': 'South African ID', 'passport': 'Passport'}),
           FieldSpec('idNumber', 'ID or passport number', required: true),
@@ -69,12 +78,12 @@ class PrivateSection extends StatelessWidget {
             padding: EdgeInsets.only(top: 8),
             child: Text('A person can start work without a tax number. Register them with SARS before the next EMP501.'),
           ),
-        if (me.isAdmin)
+        if (me.isAdmin || _mayAdd)
           Padding(
             padding: const EdgeInsets.only(top: 10),
             child: Wrap(spacing: 8, runSpacing: 8, children: [
               OutlinedButton(onPressed: () => _edit(context), child: Text(employee.hasId ? 'Change' : 'Add')),
-              if (employee.hasId) OutlinedButton(onPressed: () => _show(context), child: const Text('Show (logged)')),
+              if (employee.hasId && me.isAdmin) OutlinedButton(onPressed: () => _show(context), child: const Text('Show (logged)')),
             ]),
           ),
       ]);

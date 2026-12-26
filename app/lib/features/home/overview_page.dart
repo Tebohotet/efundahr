@@ -8,6 +8,7 @@ import '../../widgets/common.dart';
 import '../payroll/emp201_pages.dart';
 import '../payroll/payslips.dart';
 import '../people/employee_page.dart';
+import '../people/next_steps.dart';
 
 /// How many people have each status, and what waits for a check.
 class OverviewPage extends StatelessWidget {
@@ -23,6 +24,12 @@ class OverviewPage extends StatelessWidget {
           maxWidth: 900,
           child: ListView(padding: const EdgeInsets.all(20), children: [
             if (me.has(Roles.viewer)) Emp201Section(me: me, numeral: 'I'),
+            if (employee)
+              Loaded<Employee?>(
+                source: 'OverviewPage',
+                stream: Repository.employee(me.tenantId, me.employeeId!),
+                builder: (context, e) => e == null ? const SizedBox.shrink() : NextSteps(employee: e, own: true, onOpen: () => EmployeePage.open(context, me, e.id)),
+              ),
             if (employee) PayslipsSection(me: me, employeeId: me.employeeId!, numeral: me.has(Roles.viewer) ? 'II' : 'I'),
           ]),
         );

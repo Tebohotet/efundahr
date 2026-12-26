@@ -8,6 +8,7 @@ import { chatOptions } from './chat/chat';
 
 export { createTenant, setTenantStatus, updateTenant } from './tenants/tenants';
 export { addMember, updateMember } from './people/members';
+export { inviteEmployee } from './people/invite';
 export { openEmployeePrivate, saveEmployee, saveEmployeePrivate, setEmployeeStatus } from './people/employees';
 export { decideDocument, documentUploaded, openDocument } from './documents/documents';
 export { decideBank, openBank, saveBank } from './bank/bank';

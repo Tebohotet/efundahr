@@ -88,3 +88,7 @@ test('the app has the same list of papers', () => {
   const dart = [...lf('app/lib/models/paper_kinds.dart').matchAll(/DocKind\('(\w+)', '([^']+)'(, expires: true)?/g)].map((m) => ({ id: m[1], label: m[2], expires: !!m[3] }));
   assert.deepEqual(dart, EMPLOYEE_PAPERS);
 });
+
+test('what is still open and for whom: the same cases as the app (test-vectors/open-items.json)', () => {
+  for (const v of JSON.parse(lf('test-vectors/open-items.json'))) assert.deepEqual(readiness(v.employee, v.today).open.map((o) => [o.who, o.text]), v.open, v.name);
+});

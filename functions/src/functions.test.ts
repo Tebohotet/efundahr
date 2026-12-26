@@ -124,7 +124,7 @@ test('from draft to active: everything required must be in order, a tax number i
   const go = (status: string, extra = {}) => call(f.setEmployeeStatus, 'hr', { tenantId: T, employeeId, status, ...extra });
   await assert.rejects(go('active'), code('failed-precondition'));
   await go('onboarding');
-  await assert.rejects(go('active'), /Bank details are not checked/);
+  await assert.rejects(go('active'), /Bank details are missing/);
   await call(f.saveEmployeePrivate, 'hr', { tenantId: T, employeeId, idType: 'sa_id', idNumber: '8001015009087' });
   for (const kind of ['id', 'contract', 'bankLetter']) {
     const path = await upload('hr', employeeId, kind);
@@ -159,4 +159,72 @@ test('API: keys, retries, no ID numbers, and one app cannot see another app\'s p
   await call(f.revokeApiKey, 'hr', { tenantId: T, keyId });
   await assert.rejects(post(key, body), code('unauthenticated'));
   assert.equal((await route('GET', '/v1/health', {}, undefined, null)).status, 200);
+});
+
+test('an invitation: the person gets a login for their own record only, and can be invited again', async () => {
+  const employeeId = await add();
+  const go = (uid = 'hr') => call(f.inviteEmployee, uid, { tenantId: T, employeeId });
+  await assert.rejects(go(), /email address/);
+  await call(f.saveEmployee, 'hr', { tenantId: T, employeeId, ...person, email: 'Limpho@X.test' });
+  await assert.rejects(go('pay'), code('permission-denied'));
+  const first = await go();
+  assert.deepEqual([first.needsPassword, first.email, read(`tenants/${T}/employees/${employeeId}`)!.status], [true, 'limpho@x.test', 'onboarding']);
+  assert.deepEqual([read(`tenants/${T}/members/${first.uid}`)!.roles, read(`tenants/${T}/members/${first.uid}`)!.employeeId], [['employee'], employeeId]);
+  assert.equal((await go()).needsPassword, false);
+  assert.equal(list(`tenants/${T}/auditLog`).filter((l) => l.action === 'employee.invite').length, 1);
+  // Suspended access does not come back through an invitation.
+  await call(f.updateMember, 'hr', { tenantId: T, uid: first.uid, status: 'suspended' });
+  await assert.rejects(go(), /suspended/);
+});
+
+test('an invitation keeps the roles that somebody already has, and one login is one employee', async () => {
+  const [a, b] = [await add(), await add()];
+  for (const employeeId of [a, b]) await call(f.saveEmployee, 'hr', { tenantId: T, employeeId, ...person, email: 'zanele@x.test' });
+  const { uid } = await call(f.addMember, 'hr', { tenantId: T, email: 'zanele@x.test', displayName: 'Zanele', roles: ['payroll'] });
+  await call(f.inviteEmployee, 'hr', { tenantId: T, employeeId: a });
+  assert.deepEqual(read(`tenants/${T}/members/${uid}`)!.roles, ['payroll', 'employee']);
+  await assert.rejects(call(f.inviteEmployee, 'hr', { tenantId: T, employeeId: b }), code('already-exists'));
+  await call(f.setEmployeeStatus, 'hr', { tenantId: T, employeeId: b, status: 'archived' });
+  await assert.rejects(call(f.inviteEmployee, 'hr', { tenantId: T, employeeId: b }), /has left/);
+});
+
+test('a person adds their own ID number, and cannot change it after it was checked', async () => {
+  const [a, b] = [await add(), await add()];
+  member('limpho', ['employee'], { employeeId: a });
+  const save = (employeeId: string, idNumber: string, taxNumber = '', uid = 'limpho') => call(f.saveEmployeePrivate, uid, { tenantId: T, employeeId, idType: 'sa_id', idNumber, taxNumber });
+  await assert.rejects(save(b, '8001015009087'), code('permission-denied'));
+  await save(a, '8001015009087');
+  await assert.rejects(call(f.openEmployeePrivate, 'limpho', { tenantId: T, employeeId: a }), code('permission-denied'));
+  const path = await upload('limpho', a, 'id');
+  await call(f.decideDocument, 'hr', { tenantId: T, employeeId: a, kind: 'id', status: 'verified', path });
+  await assert.rejects(save(a, '9202204720083'), /already checked/);
+  await save(a, '8001015009087', '0123456789'); // a tax number that was missing
+  await assert.rejects(save(a, '8001015009087', '1123456789'), /already checked/);
+  await save(a, '8001015009087'); // left empty: the saved one stays
+  assert.equal(read(`tenants/${T}/employeePrivate/${a}`)!.taxNumber, '0123456789');
+  assert.equal(read(`tenants/${T}/employees/${a}`)!.checks.id, 'verified');
+});
+
+test('API with invite: a role in two apps is one employee, and nobody comes back by themselves', async () => {
+  const key = async (app: string) => (await call(f.createApiKey, 'hr', { tenantId: T, name: app, app })).key as string;
+  const [church, lms] = [await key('catholicsa'), await key('efundasa')];
+  const post = (k: string, externalRef: string, extra = {}) => route('POST', '/v1/employees', {}, `Bearer ${k}`, { ...person, externalRef, invite: true, ...extra });
+  await assert.rejects(post(church, 'u1'), /email address/);
+  const one = (await post(church, 'u1', { email: 'l@x.test' })).body as Record<string, unknown>;
+  assert.deepEqual([one.status, one.invited, one.openItems, one.forPerson, one.forBusiness], ['onboarding', true, 5, 4, 1]);
+  const two = await post(lms, 'teacher-9', { email: 'l@x.test' });
+  assert.deepEqual([two.status, (two.body as Record<string, unknown>).id, (two.body as Record<string, unknown>).externalRef], [200, one.id, 'teacher-9']);
+  assert.equal(list(`tenants/${T}/employees`).length, 1);
+  assert.ok(!JSON.stringify([one, two.body]).includes('l@x.test'));
+  // Left: sending again tells the app so, and does not open the door.
+  const uid = read(`tenants/${T}/employees/${one.id}`)!.loginUid;
+  seed(`tenants/${T}/employees/${one.id}`, { ...read(`tenants/${T}/employees/${one.id}`)!, status: 'left' });
+  await call(f.updateMember, 'hr', { tenantId: T, uid, status: 'suspended' });
+  assert.equal(((await post(church, 'u1', { email: 'l@x.test' })).body as Record<string, unknown>).status, 'left');
+  assert.equal(((await post(lms, 'teacher-10', { email: 'l@x.test' })).body as Record<string, unknown>).id, one.id);
+  assert.equal(read(`tenants/${T}/members/${uid}`)!.status, 'suspended');
+  // Suspended before there was a record: an administrator decides.
+  await call(f.addMember, 'hr', { tenantId: T, email: 'y@x.test', displayName: 'Yes', roles: ['viewer'] });
+  await call(f.updateMember, 'hr', { tenantId: T, uid: 'u_y', status: 'suspended' });
+  assert.equal(((await post(lms, 'teacher-11', { email: 'y@x.test' })).body as Record<string, unknown>).invited, false);
 });
