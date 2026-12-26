@@ -19,12 +19,18 @@ Project ids and site names are unique across all of Firebase. If one is taken, c
 ## 2. Connect the app
 
 ```bash
+dart pub global activate flutterfire_cli
 cd app
-flutterfire configure --project=efundahr-dev --out=lib/firebase_options_dev.dart --platforms=android,web,windows
-cd .. && git status
+dart pub global run flutterfire_cli:flutterfire configure --project=efundahr-dev --out=lib/firebase_options_dev.dart --platforms=android,web,windows
+cd ..
+git restore app/android firebase.json
+rm -f app/android/app/google-services.json app/firebase.json
+git status
 ```
 
-`flutterfire` can also rewrite `firebase.json`. If `git status` lists it: `git checkout -- firebase.json`.
+Only `app/lib/firebase_options_dev.dart` may be left as changed. The other files that the tool makes must go: with
+`google-services.json` Android starts the dev project before the app chooses between dev, live and the emulators, and then
+stops with "duplicate-app".
 
 ## 3. Create the hosting sites
 
@@ -57,7 +63,7 @@ asks. Use `sk_test_...` for dev and `sk_live_...` only for live. Never put it in
 ## 5. First deploy, from your own computer
 
 ```bash
-(cd functions && npm install)
+(cd functions && npm ci)
 (cd docs-site && npm install && npm run build)
 (cd developer-site && npm install && npm run build)
 (cd app && flutter build web --release)

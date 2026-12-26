@@ -48,3 +48,7 @@ pubspec_overrides.yaml
 
 # The chat key for the emulators, made on each computer (developer-site/setup/run-locally.md)
 .secret.local
+
+# Made by flutterfire configure. The app chooses its project in Dart (FIREBASE_SETUP_CHECKLIST.md, step 2).
+app/android/app/google-services.json
+app/firebase.json
