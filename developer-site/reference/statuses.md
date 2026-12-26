@@ -12,7 +12,7 @@ Group name in code: `tenant`
 | --- | --- | --- | --- |
 | `trial` | Trial | Trying eFundaHR. Everything works. | `active`, `suspended` |
 | `active` | Active | A paying business. | `suspended` |
-| `suspended` | Suspended | People can still read their data, but nothing can be changed. | `active` |
+| `suspended` | Suspended | People can still read their data, but nothing can be changed. Because an invoice was not paid, the business stopped, or eFundaHR staff did it. | `active` |
 
 ## Person with access
 
@@ -156,6 +156,16 @@ Group name in code: `payment`
 | `approved` | Approved, to pay | Goes into the next bank file, when the bank details are checked. | `paid`, `cancelled` |
 | `paid` | Paid | Somebody confirmed that the bank paid it. | `approved` |
 | `cancelled` | Cancelled | Will not be paid. | nothing (final) |
+
+## invoice
+
+Group name in code: `invoice`
+
+| Status | Shown as | Meaning | Can become |
+| --- | --- | --- | --- |
+| `open` | To pay | Pay it before the last day, online or by EFT. | `paid`, `void` |
+| `paid` | Paid | Thank you. | nothing (final) |
+| `void` | Cancelled | You do not have to pay it. | nothing (final) |
 
 ## emp201
 

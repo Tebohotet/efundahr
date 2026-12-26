@@ -4,7 +4,7 @@
 
 | Role | Can do now |
 | --- | --- |
-| Administrator | Everything in the business: people, papers, bank details, pay, pay runs, access, company details, connected apps |
+| Administrator | Everything in the business: people, papers, bank details, pay, pay runs, access, company details, [plan and invoices](/admin/plan), connected apps |
 | Payroll officer | Make the bank file of [payments](/payments/paying). See people, their statuses and their pay, and prepare pay runs. Cannot change a salary. No ID numbers, full account numbers or papers |
 | Employee | See their own record, add their own ID number, papers and bank details |
 | Approver | Approve [payments](/payments/paying) that they did not prepare. See pay runs, and approve or send back the ones they did not work on |

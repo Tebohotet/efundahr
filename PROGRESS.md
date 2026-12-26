@@ -4,10 +4,25 @@ Nothing counts as working until you have tried it in the running app.
 
 ✅ tested by an automated test · 🟡 built, try it by hand · ⚠️ known gap
 
+## Step 7: sign-up, plans and our own fees (2026-12-26)
+
+- ✅ 142 server tests here. 🟡 Expected on your computer: 142 server, 27 rules, 27 app, 7 look
+
+### Then try
+
+Stop the emulators, start them again and run `npm run seed`. All prices are made up.
+
+- 🟡 `hr@demo.test`: account menu, **Plan and invoices**. **Download**, then **Pay online**: on the emulators it is paid at once.
+- 🟡 `ben@demo.test`: **Start with your business**, start a trial, and look around as the first administrator.
+- 🟡 `staff@demo.test`: **Prices**, and **Businesses**, a business, **Plan and invoices**: **Start charging**.
+- 🟡 With a test key of Paystack in `functions/.secret.local`: pay with a test card, then **I have paid**.
+- ⚠️ No card that is charged every month, no email about an invoice, no credit notes.
+- ⚠️ Before sign-up opens: real prices, terms from a lawyer, and a Paystack account.
+
 ## Step 6b: suppliers, payments and refunds (2026-12-26)
 
-- ✅ 132 server tests here. 🟡 Expected on your computer: 132 server, 26 rules, 25 app, 7 look
-- 🟡 `npm test` in `firestore-tests` now stops a leftover emulator of an earlier test run by itself
+- ✅ 132 server tests, 26 rules tests and 25 app tests on Teboho's computer (2026-12-26)
+- ✅ `npm test` in `firestore-tests` stops a leftover emulator of an earlier test run by itself
 
 ### Then try
 

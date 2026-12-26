@@ -762,6 +762,78 @@
         "The link works once. Typed a wrong number? Tell the business."
       ],
       "link": "/payments/getting-money"
+    },
+    "startBusiness": {
+      "title": "Start with your business",
+      "summary": "Begin by yourself and try everything for 30 days.",
+      "steps": [
+        "Look at the prices.",
+        "No account yet? Choose Make an account, and open the email.",
+        "Fill in the name of the business and choose what you want to use.",
+        "Choose Start my trial."
+      ],
+      "tips": [
+        "First fill in Company, then add a second administrator under Access.",
+        "You can switch parts on and off later."
+      ],
+      "limits": [
+        "You can start 3 businesses with one account.",
+        "Do not start one when your business already uses eFundaHR: ask your administrator for access."
+      ],
+      "link": "/getting-started/your-business"
+    },
+    "plan": {
+      "title": "Plan and invoices",
+      "summary": "What your business uses, what it costs, and the invoices of eFundaHR.",
+      "steps": [
+        "Look at the next invoice: it changes with the parts you use and your active people.",
+        "Choose Pay online, or pay by EFT with the invoice number as the reference.",
+        "Choose Download for the PDF.",
+        "Choose Stop using eFundaHR when you want to leave."
+      ],
+      "tips": [
+        "Fill in your legal name, address and VAT number under Company. They are printed on the invoice.",
+        "Leaving? First download your payslips and declarations."
+      ],
+      "limits": [
+        "A card is not charged by itself. You pay every invoice.",
+        "Not paid four weeks after the invoice? Then everything becomes read-only until you pay.",
+        "An invoice that was made does not change any more."
+      ],
+      "link": "/admin/plan"
+    },
+    "prices": {
+      "title": "Prices",
+      "summary": "For eFundaHR staff: what we charge.",
+      "steps": [
+        "Fill in the prices, our details and our bank account.",
+        "Ask a lawyer for terms, and add the link.",
+        "Set Businesses can start by themselves to Yes."
+      ],
+      "tips": [
+        "Prices are with VAT when our VAT number is filled in."
+      ],
+      "limits": [
+        "New prices for businesses with a plan start at least 30 days later. Tell them yourself.",
+        "There are no discounts or prices for one business."
+      ],
+      "link": "/admin/plan"
+    },
+    "staffPlan": {
+      "title": "Plan of a business",
+      "summary": "For eFundaHR staff: charge a business, and close its invoices.",
+      "steps": [
+        "Choose Start charging, or Move the next invoice for more time to try.",
+        "Did the money arrive in our bank? Choose The EFT arrived.",
+        "A mistake? Choose Cancel the invoice."
+      ],
+      "tips": [
+        "A business that staff added pays nothing until you choose Start charging."
+      ],
+      "limits": [
+        "You see how many people a business has on an invoice, never who."
+      ],
+      "link": "/admin/plan"
     }
   },
   "courses": [
@@ -785,6 +857,7 @@
       "description": "People, papers, bank details, access, company details and helping your people.",
       "lessons": [
         "signIn",
+        "startBusiness",
         "overview",
         "people",
         "employee",
@@ -803,6 +876,7 @@
         "payment",
         "payees",
         "payee",
+        "plan",
         "chatReports"
       ]
     },

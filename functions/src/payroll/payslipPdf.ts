@@ -1,11 +1,9 @@
 // The payslip as a PDF, in the colours of the app.
 import { payslipFacts, rands, type Payslip } from './payslip';
+import { print } from './pdfText';
 
 const [INK, STONE, BRASS, LINE, PAPER] = ['#26241F', '#232C3A', '#A9822F', '#DDD3BA', '#F4F0E4'];
 const [LEFT, WIDTH] = [50, 495];
-
-/** The built-in PDF fonts miss a few letters, such as those of Tshivenda. Those lose their mark, the rest stays. */
-const print = (s: string): string => [...s.normalize('NFC')].map((c) => (/[\x20-\x7e\xa0-\xffŒœŠšŽžŸ‘’“”–—]/.test(c) ? c : c.normalize('NFD').replace(/\p{M}/gu, ''))).map((c) => (/^[\x20-\xffŒœŠšŽžŸ‘’“”–—]*$/.test(c) ? c : '?')).join('');
 
 export async function payslipPdf(p: Payslip): Promise<Buffer> {
   // Loaded here, so that the other functions do not start slower.

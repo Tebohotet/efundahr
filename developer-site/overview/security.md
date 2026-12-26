@@ -19,6 +19,7 @@ Not legal advice. A privacy lawyer must review the agreements before real people
 | Scores and reasons | Nobody | Administrator, the panel after their own score |
 | Bids and prices | The bidder | Administrator, procurement officer and panel, after two people opened the bids |
 | Bank details of suppliers and refunds | Nobody; last 4 digits for administrator, procurement, payroll | Administrator, logged |
+| Our invoices to a business | Administrator, viewer, eFundaHR staff | The same. They have a number of people, no names |
 | API key hashes | Nobody | |
 
 ## Rules we do not break

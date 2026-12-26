@@ -10,9 +10,11 @@
     "summary": "Request, papers, payee check, approval and proof of payment. Starts with refunds from Ilapha."
   },
   {
-    "title": "Sign-up, plans and fees",
-    "status": "next",
-    "summary": "A business starts by itself, chooses its parts and pays our fee."
+    "date": "2026-12-26",
+    "title": "Sign-up, plans and our own fees",
+    "status": "testing",
+    "summary": "A business starts by itself with a trial of 30 days, gets an invoice every month, and pays online or by EFT. Who does not pay can still read everything.",
+    "nextSteps": "Fill in the prices, get terms from a lawyer, and connect Paystack."
   },
   {
     "date": "2026-12-26",

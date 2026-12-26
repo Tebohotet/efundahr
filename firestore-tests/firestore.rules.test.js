@@ -62,6 +62,8 @@ beforeEach(async () => {
     await setDoc(doc(db, `tenants/${T}/payeeBanks/s1`), { account: 'secret' });
     for (const c of ['payments', 'paymentFiles']) await setDoc(doc(db, `tenants/${T}/${c}/p1`), { amountCents: 1 });
     await setDoc(doc(db, 'payLinks/h1'), { tenantId: T, payeeId: 's1' });
+    await setDoc(doc(db, `tenants/${T}/invoices/EF1`), { totalCents: 1 });
+    for (const p of ['platform/prices', 'platform/seller', 'platform/counters', 'feePayments/x']) await setDoc(doc(db, p), { a: 1 });
     await setDoc(doc(db, 'people/limpho'), { firstName: 'Limpho' });
     await setDoc(doc(db, 'inviteLinks/h1'), { tenantId: T, employeeId: 'e1' });
     await setDoc(doc(db, 'chats/c1'), { members: ['limpho', 'hr'], context: { kind: 'business', id: T } });
@@ -224,6 +226,17 @@ test('suppliers and payments: only the roles that work with them, account number
     await assertFails(updateDoc(doc(as('hr'), `tenants/${T}/${c}/p1`), { amountCents: 2 }));
   }
   for (const p of [`tenants/${T}/payeeBanks/s1`, 'payLinks/h1']) await assertFails(getDoc(doc(as('hr'), p)));
+});
+
+test('our own prices and invoices: prices for everybody, an invoice for the business and staff, and nobody writes', async () => {
+  const [visitor, staff] = [env.unauthenticatedContext().firestore(), as('staff', { platformAdmin: true })];
+  await assertSucceeds(getDoc(doc(visitor, 'platform/prices')));
+  await assertFails(getDoc(doc(as('hr'), 'platform/seller')));
+  await assertSucceeds(getDoc(doc(staff, 'platform/seller')));
+  for (const p of ['platform/counters', 'feePayments/x']) await assertFails(getDoc(doc(staff, p)));
+  for (const db of [as('hr'), as('viewer'), staff]) await assertSucceeds(getDocs(collection(db, `tenants/${T}/invoices`)));
+  for (const u of ['pay', 'limpho', 'outsider']) await assertFails(getDoc(doc(as(u), `tenants/${T}/invoices/EF1`)));
+  for (const p of ['platform/prices', `tenants/${T}/invoices/EF1`]) await assertFails(updateDoc(doc(staff, p), { a: 2 }));
 });
 
 test('chats: only the people in one read it, not other administrators or staff, and nobody writes a message', async () => {

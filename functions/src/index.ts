@@ -20,6 +20,7 @@ export { addTenderFile, answerQuestion, listTenders, openBids, openTenderFile, r
 export { addMoneyFile, decidePayeeBank, openMoneyFile, openPayeeBank, savePayee, savePayeeBank, setPayeeStatus } from './payments/payees';
 export { cancelPayment, closePaymentFile, decidePayment, makePaymentFile, paymentReturned, savePayment, submitPayment } from './payments/payments';
 export { createPayLink, openPayLink, savePayLinkBank } from './payments/refunds';
+export { billingNightly, billingOverview, checkInvoice, closeInvoice, openInvoice, payInvoice, paystackHook, savePrices, setBilling, setSubscription, startBusiness } from './billing/billing';
 export { countHelpdeskWork } from './hours/proof';
 export { openEmployeePrivate, saveEmployee, saveEmployeePrivate, setEmployeeStatus } from './people/employees';
 export { decideDocument, documentUploaded, openDocument } from './documents/documents';

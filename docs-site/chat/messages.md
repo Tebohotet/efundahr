@@ -41,6 +41,7 @@ eFundaHR writes in the chat when somebody has to do something. Tap the card to o
 | T0001 and a tender or business | One bidder. The business joins after the bids are opened | Bid received, a change, an answer, the result |
 | Supplier S0001 | Administrators and procurement officers | Bank details to check |
 | Payment P0001 | Who prepared it, administrators and approvers | A payment to approve, approved, sent back |
+| eFundaHR: plan and invoices | Administrators | A new invoice, paid, read-only |
 | Pay run PR0001 | Who prepared it, approvers and administrators | Waiting, approved, sent back |
 
 You can answer there too, and send a document. Papers that must be checked still go on the record. Approving is always done on the page, so that you see what you approve.

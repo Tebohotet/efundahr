@@ -5,6 +5,7 @@
 | Field | Looks like |
 | --- | --- |
 | Company registration number | 2019/123456/07 |
+| VAT number | 4 and 9 digits. Only when you are registered |
 | PAYE reference | 7 and 9 digits |
 | SDL reference | L and 9 digits |
 | UIF reference | As on your UIF letter |
@@ -26,4 +27,4 @@ Switch on what you need. Switching a part off hides it, and nothing new can be s
 
 ## Business status
 
-**Trial** and **Active** work the same. **Suspended** means you can still look at everything, but nothing can be changed. Contact eFundaHR support if you see this.
+**Trial** and **Active** work the same. **Suspended** means you can still look at everything, but nothing can be changed: because an [invoice](/admin/plan) was not paid, because you stopped, or because eFundaHR staff did it. The red line on top says which.

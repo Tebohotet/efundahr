@@ -18,6 +18,7 @@ class CompanyPage extends StatelessWidget {
     FieldSpec('legalName', 'Legal name', required: true, hint: 'As registered. It is printed on payslips.'),
     FieldSpec('address', 'Address', hint: 'Payslips must show the employer\'s address.'),
     FieldSpec('regNo', 'Company registration number', hint: 'Like 2019/123456/07'),
+    FieldSpec('vatNo', 'VAT number', hint: '4 followed by 9 digits. Printed on our invoice to you.'),
     FieldSpec('payeRef', 'PAYE reference', hint: '7 followed by 9 digits'),
     FieldSpec('uifRef', 'UIF reference'),
     FieldSpec('sdlRef', 'SDL reference', hint: 'L followed by 9 digits'),

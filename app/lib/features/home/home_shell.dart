@@ -3,12 +3,15 @@ import 'package:efunda_style/efunda_style.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/repository.dart';
+import '../../models/billing.dart';
+import '../../models/hours.dart';
 import '../../models/jobs.dart';
 import '../../models/models.dart';
 import '../../models/payments.dart';
 import '../../models/tenders.dart';
 import '../../widgets/account_menu.dart';
 import '../../widgets/common.dart';
+import '../billing/plan_page.dart';
 import '../company/company_page.dart';
 import '../connections/connections_page.dart';
 import '../hours/my_hours_page.dart';
@@ -40,23 +43,21 @@ class HomeShell extends StatelessWidget {
         final hr = modules.contains('hr'), tenders = modules.contains('procurement');
         final runs = tenders && runsTenders(me);
         final pays = modules.contains('payments') && seesPayments(me);
+        final notice = tenant?.notice(saDate(DateTime.now().millisecondsSinceEpoch), admin: me.isAdmin);
         return AppFrame(
         subtitle: '${tenant?.name ?? 'eFundaHR'} · ${Roles.describe(me.roles)}',
-        banner: tenant?.status == 'suspended'
-            ? Container(
+        banner: notice == null
+            ? null
+            : Container(
                 width: double.infinity,
                 color: AppColors.red,
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: const Text(
-                  'This business is suspended: you can look, but not change anything.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white),
-                ),
-              )
-            : null,
+                child: Text(notice, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),
+              ),
         actions: [
           AccountMenu(name: me.displayName, items: [
             if (me.isAdmin) ...[
+              ProfileMenuItem(label: 'Plan and invoices', icon: Icons.receipt_long_outlined, onTap: () => open(PlanPage(me: me))),
               ProfileMenuItem(label: 'Activity log', icon: Icons.history, onTap: () => open(AuditPage(tenantId: me.tenantId))),
               ProfileMenuItem(label: 'Connected apps', icon: Icons.hub_outlined, onTap: () => open(ConnectionsPage(tenantId: me.tenantId))),
             ],

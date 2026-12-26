@@ -29,7 +29,7 @@ const isOpen = async (tenantId: string): Promise<boolean> => {
   return !!t && t.status !== 'suspended';
 };
 /** Chats that eFundaHR opens itself (notices.ts). */
-const TOPICS = ['record', 'payrun', 'application', 'tender', 'bid', 'payee', 'payment'];
+const TOPICS = ['record', 'payrun', 'application', 'tender', 'bid', 'payee', 'payment', 'billing'];
 /** The business a chat belongs to. Chats about a record or a pay run (notices.ts) have "tenant/id" as their id. */
 function tenantOf(context: { kind?: unknown; id?: unknown } | null | undefined): string {
   const cid = String(context?.id ?? '');

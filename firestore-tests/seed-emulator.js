@@ -142,4 +142,16 @@ await t.collection('system').doc('payingAccount').set({
 });
 await t.update({ payingAccount: { bank: 'FNB', last4: '0001', layout: 'general' } });
 await t.collection('system').doc('counters').set({ payees: 2, payments: 2 }, { merge: true });
+
+// Made-up prices, so that a business can start by itself, and one invoice of eFundaHR for Sunrise Academy.
+const seller = { name: 'eFundaSA (demo)', address: '9 Demo Street, Vredenburg', regNo: null, vatNo: null, bank: 'Demo Bank 0000000000, branch 000000' };
+await db.doc('platform/prices').set({ current: { modules: { hr: 100_00, procurement: 100_00, payments: 100_00 }, perPersonCents: 10_00 }, next: null, signup: true, termsUrl: 'https://example.com/terms', vat: false });
+await db.doc('platform/seller').set(seller);
+await db.doc('platform/counters').set({ invoices: 1 });
+await t.update({ billing: { trialEndsOn: null, nextOn: day(27), day: Number(day(27).slice(8)), dueOn: day(11), stop: false } });
+await t.collection('invoices').doc('EF00001').set({
+  number: 'EF00001', status: 'open', issuedOn: day(-3), dueOn: day(11), from: day(-3), to: day(26), seller, vatCents: 0, paidOn: null, paidBy: null,
+  lines: [{ label: 'People and pay, 1 month', cents: 100_00 }, { label: 'Tenders, 1 month', cents: 100_00 }, { label: 'Suppliers and refunds, 1 month', cents: 100_00 }, { label: '2 active people, 1 month', cents: 20_00 }], totalCents: 320_00,
+  buyer: { name: 'Sunrise Academy NPC', address: '1 Demo Street, Vredenburg', regNo: null, vatNo: null },
+});
 console.log('Ready. Sign in as hr@demo.test with Demo-Pass-2026.');

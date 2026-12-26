@@ -43,4 +43,4 @@ Firestore, Storage and functions are in `africa-south1` (Johannesburg).
 
 ## What comes next
 
-Sign-up by the business itself, plans and our fees. Each becomes a new folder in `functions/src` and `app/lib/features`, with its statuses added to the list.
+Connecting Ilapha, eFundaSA and CatholicSA, and leave. Something new becomes a new folder in `functions/src` and `app/lib/features`, with its statuses added to the list.

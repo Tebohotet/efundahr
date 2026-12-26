@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../config/env.dart';
+import '../billing/start_business.dart';
 
 /// The same page as CatholicSA's sign-in: Google first, or email and password. There is no "create account": an administrator adds people first.
 class LoginScreen extends StatefulWidget {
@@ -160,6 +161,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       onPressed: _busy ? null : () => setState(() => _useEmail = !_useEmail),
                       child: Text(_useEmail ? 'Use Google Sign-In instead' : 'Use email and password instead'),
                     ),
+                  WhenOpen(child: TextButton(onPressed: () => Navigator.of(context).pushNamed('/start'), child: const Text('Start with your business'))),
                   TextButton(onPressed: () => Navigator.of(context).pushNamed('/jobs'), child: const Text('Look for a job')),
                   TextButton(onPressed: () => Navigator.of(context).pushNamed('/tenders'), child: const Text('Tenders')),
                   TextButton(onPressed: () => launchUrl(Uri.parse(Env.docsUrl)), child: const Text('Help')),

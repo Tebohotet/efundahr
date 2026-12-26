@@ -108,6 +108,8 @@ service cloud.firestore {
       match /payeeBanks/{s} { allow read, write: if false; }
       match /payments/{p} { allow read: if hasRole(t, ['admin', 'buyer', 'approver', 'payroll']); allow write: if false; }
       match /paymentFiles/{f} { allow read: if hasRole(t, ['admin', 'buyer', 'approver', 'payroll']); allow write: if false; }
+      // What the business owes eFundaHR. Totals only, no people, so staff may read it too.
+      match /invoices/{i} { allow read: if hasRole(t, ['admin', 'viewer']) || isPlatformAdmin(); allow write: if false; }
       match /externalRefs/{r} { allow read, write: if false; }
       match /system/{d} { allow read, write: if false; }
     }
@@ -115,6 +117,10 @@ service cloud.firestore {
     match /apiKeyHashes/{k} { allow read, write: if false; }
     match /inviteLinks/{h} { allow read, write: if false; }
     match /payLinks/{h} { allow read, write: if false; }
+    match /feePayments/{f} { allow read, write: if false; }
+    match /platformLog/{l} { allow read: if isPlatformAdmin(); allow write: if false; }
+    // Our prices are for everybody. Who we are and our bank account: staff here, customers on an invoice.
+    match /platform/{d} { allow read: if d == 'prices' || (d == 'seller' && isPlatformAdmin()); allow write: if false; }
     match /limits/{h} { allow read, write: if false; }
 
     // Open jobs: for everybody, also without an account. The server puts them here and takes them away.

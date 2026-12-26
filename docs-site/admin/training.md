@@ -5,7 +5,7 @@ The help in the app is also a set of short courses, one for each role, and three
 | Course | Lessons |
 | --- | --- |
 | Employees | 7 |
-| Administrators | 20 |
+| Administrators | 22 |
 | Payroll officers | 11 |
 | Approvers | 7 |
 | Accountants | 4 |

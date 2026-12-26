@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../models/billing.dart';
 import '../models/hours.dart';
 import '../models/jobs.dart';
 import '../models/models.dart';
@@ -114,6 +115,13 @@ class Repository {
   static Stream<List<JobData>> paymentFiles(String t) => _rows('tenants/$t/paymentFiles', 'number');
   static Stream<List<JobData>> payees(String t) => _rows('tenants/$t/payees', 'number').map((all) => all..sort((a, b) => a.text('name').toLowerCase().compareTo(b.text('name').toLowerCase())));
   static Stream<JobData?> payee(String t, String id) => _row('tenants/$t/payees/$id');
+
+  /// Our own prices. Also for somebody who is not signed in.
+  static Stream<Prices?> prices() => _db.doc('platform/prices').snapshots().map((d) => d.exists ? Prices(d.data()!) : null);
+  static Stream<Map<String, dynamic>?> seller() => _db.doc('platform/seller').snapshots().map((d) => d.data());
+
+  /// What the business owes eFundaHR. The newest first.
+  static Stream<List<JobData>> invoices(String t) => _rows('tenants/$t/invoices', 'number');
 
   static Stream<Map<String, dynamic>?> person(String uid) => _db.doc('people/$uid').snapshots().map((d) => d.data());
 

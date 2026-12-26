@@ -31,7 +31,7 @@ export function requirePlatformAdmin(req: CallableRequest<unknown>): string {
 export async function requireOpenTenant(tenantId: string): Promise<FirebaseFirestore.DocumentData> {
   const t = (await db.doc(`tenants/${tenantId}`).get()).data();
   if (!t) throw new HttpsError('not-found', 'Business not found.');
-  if (t.status === 'suspended') throw new HttpsError('failed-precondition', 'This business is suspended. Contact eFundaHR support.');
+  if (t.status === 'suspended') throw new HttpsError('failed-precondition', t.suspendedFor === 'billing' ? 'An invoice of eFundaHR was not paid, so nothing can be changed. An administrator can pay it under Plan and invoices.' : t.suspendedFor === 'stopped' ? 'This business stopped using eFundaHR. An administrator can start again under Plan and invoices.' : 'This business is suspended. Contact eFundaHR support.');
   return t;
 }
 

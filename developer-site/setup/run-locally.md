@@ -45,6 +45,8 @@ cd ../app && flutter run -d chrome --dart-define=USE_EMULATORS=true
 
 `npm run seed -- close` ends the closing time of the demo tender, so that you can open the bids at once.
 
+Sunrise Academy has an invoice of eFundaHR, and made-up prices let you try **Start with your business**.
+
 The password for all of them is `Demo-Pass-2026`. They exist only in the emulator. Stopping it deletes everything.
 
 Thandi (salary) and Johan (per hour) can be paid, so you can try a pay run at once.

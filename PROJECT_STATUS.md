@@ -31,7 +31,7 @@ To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
 - [x] Step 6a: modules (HR, procurement), the role Procurement officer, tenders from draft to award
 - [x] Step 6b: suppliers, payment requests, refunds with a link, bank file, `POST /v1/payments`
 - [ ] Step 6c: Ilapha sends its hand-paid refunds (needs `efundahr-dev`)
-- [ ] Step 7: a business signs up by itself, plans, and our fees through Paystack or PayGate
+- [x] Step 7: a business signs up by itself, plans, invoices, our fees through Paystack or EFT
 
 ## Decisions
 
@@ -99,10 +99,15 @@ To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
 - **D44. Payments are a third module**, "Suppliers and refunds". An HR-only business can use it without tenders.
 - **D45. Bank details never pass through another app, a chat or an email.** The person types them on a page that opens once.
 - **D46. Who chose a supplier approves neither the account nor a payment**, as long as somebody else can.
+- **D47. Prices are a setting of staff, not code.** Until they are filled in, sign-up is closed and nothing is charged.
+- **D48. Not paid means read-only, never closed.** An employee can always open a payslip.
+- **D49. Paystack is only believed after we ask Paystack itself.** Its messages and the browser only start that question.
+- **D50. Businesses that staff added pay nothing** until staff switch charging on: eFundaSA, CatholicSA and Ilapha.
 
 ## Waiting on
 
-- Lawyer: how long to keep applications, bids and paid refunds, worker status of e-hailing drivers under the proposed labour law changes, the notice of the chat, how long to keep records, the operator agreement, worker types for drivers and clergy
+- Teboho: the prices, a Paystack account, and whether eFundaSA is registered for VAT
+- Lawyer: terms for businesses, how long to keep applications, bids and paid refunds, worker status of e-hailing drivers under the proposed labour law changes, the notice of the chat, how long to keep records, the operator agreement, worker types for drivers and clergy
 - A payroll practitioner to check the step 2 calculations and the overtime rules of step 3c
 - Which bank CatholicSA, eFundaSA and Ilapha pay from (each sets it under Company), and a test there
 - Whether each business pays more than R500 000 in wages a year (SDL)

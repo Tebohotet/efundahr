@@ -4,9 +4,9 @@ Every part has its own tests. GitHub runs all of them before a deploy.
 
 | What | Where | Needs | Tests |
 | --- | --- | --- | --- |
-| Server functions and rules | `functions` | Node | 132 |
-| Security rules (Firestore, Storage) | `firestore-tests` | Node and Java | 26 |
-| App | `app` | Flutter | 25 |
+| Server functions and rules | `functions` | Node | 142 |
+| Security rules (Firestore, Storage) | `firestore-tests` | Node and Java | 27 |
+| App | `app` | Flutter | 27 |
 | Look of the app | `packages/efunda_style` | Flutter | 7 |
 | Documentation sites | `docs-site`, `developer-site` | Node | 1 check, then the build |
 
@@ -53,6 +53,13 @@ They call the real functions with a small database in memory (`src/testing/fakeD
 - **Bank files:** the layout per bank, a published FNB example, leading zeros, no formulas in names, nobody in two files, only checked accounts.
 - **EMP201:** pay runs of all frequencies add up per month, the due date before weekends and Easter, the incentive and its limits, a pay run after the declaration, and a month without pay.
 - **Wrong input:** explained, never guessed. A tax year without rates is refused.
+
+### Plans and fees
+
+- A business starts only when sign-up is open, with a proven address, and gets one invoice a month after the trial.
+- Not paid is read-only after four weeks. Paying opens it at once, but not when staff closed it.
+- A false message, a wrong amount and a second payment change nothing.
+- New prices need 30 days when somebody has a plan.
 
 ### Payments
 
@@ -103,6 +110,7 @@ They try to go around the app and talk to the database directly.
 - Nobody changes anything directly, administrators included. The activity log cannot be changed or deleted.
 - Adverts are for everybody; an application only for the applicant; scores for nobody. Files only for an open job.
 - Open tenders are for everybody, others only for a proven address that was invited. A bid only for the bidder, and files only before the closing time.
+- Our prices for everybody, an invoice for the business and staff, our counters for nobody.
 - Suppliers and payments only for the roles that work with them; account numbers and links for nobody.
 - An employee reads only their own time, shifts and work, and changes nothing. Invitation links are for the server.
 - Only the people in a chat read it or add a file to it. Nobody writes a message or replaces a file. A chat record never gives access to a business.

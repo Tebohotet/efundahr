@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../billing/start_business.dart';
 import '../chat/chat_setup.dart';
 import '../jobs/my_applications.dart';
 import '../jobs/public_jobs.dart';
@@ -18,6 +19,7 @@ Route<Object>? appRoute(RouteSettings settings) {
     ['tenders', final id] => PublicTenderPage(tenderId: id),
     ['bids'] => const MyBidsPage(),
     ['bank', final token] => PayLinkPage(token: token),
+    ['start'] => const StartBusinessPage(),
     ['applications'] => const MyApplicationsPage(),
     _ => null,
   };

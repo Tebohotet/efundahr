@@ -35,7 +35,7 @@ firebase hosting:sites:create efundahr-dev-developer --project efundahr-dev
 
 For live the names are `efundahr-docs` and `efundahr-developer`.
 
-## 4. The key of the chat
+## 4. The keys of the chat and of Paystack
 
 Once for each project, before the first deploy. It goes straight from a random generator into Secret Manager, so nobody
 sees it. Never do it again for the same project: what was sealed with the old key can then not be read any more.
@@ -43,6 +43,16 @@ sees it. Never do it again for the same project: what was sealed with the old ke
 ```bash
 node -e "process.stdout.write(require('crypto').randomBytes(32).toString('base64'))" | firebase functions:secrets:set CHAT_LOCATION_KEY --data-file=- --project efundahr-dev
 ```
+
+The key of Paystack, for our own fees. Without an account yet, use the word `none`: then businesses pay by EFT.
+
+```bash
+printf none | firebase functions:secrets:set PAYSTACK_SECRET_KEY --data-file=- --project efundahr-dev
+```
+
+With an account: run `firebase functions:secrets:set PAYSTACK_SECRET_KEY --project efundahr-dev` and paste the key when it
+asks. Use `sk_test_...` for dev and `sk_live_...` only for live. Never put it in a file, a chat or Git. After the deploy, set the webhook in Paystack to
+`https://africa-south1-efundahr-dev.cloudfunctions.net/paystackHook`.
 
 ## 5. First deploy, from your own computer
 
@@ -85,5 +95,6 @@ Sign out and in again. **eFundaHR staff** appears, where you add the first busin
 
 - App Check on, for Firestore, Storage and Functions
 - Daily Firestore backups on
+- Terms for businesses, with a link, before sign-up is opened under **Prices**
 - Operator agreement, privacy notice and the notice of the chat checked by a lawyer
 - At least two administrators in every business

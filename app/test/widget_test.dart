@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:efundahr/features/chat/chat_panel.dart';
 import 'package:efundahr/features/chat/chat_setup.dart';
+import 'package:efundahr/features/billing/plan_page.dart';
+import 'package:efundahr/features/billing/start_business.dart';
 import 'package:efundahr/features/home/routes.dart';
 import 'package:efundahr/features/hours/hours_page.dart';
 import 'package:efundahr/features/hours/my_hours_page.dart';
@@ -19,6 +21,7 @@ import 'package:efundahr/features/payments/bank_details.dart';
 import 'package:efundahr/features/payments/payment_pages.dart';
 import 'package:efundahr/features/tenders/my_bids.dart';
 import 'package:efundahr/features/tenders/tender_pages.dart';
+import 'package:efundahr/models/billing.dart';
 import 'package:efundahr/models/jobs.dart';
 import 'package:efundahr/models/models.dart';
 import 'package:efundahr/models/tenders.dart';
@@ -146,7 +149,7 @@ void main() {
       expect(HrChat.route(RouteSettings(name: path)), isNotNull, reason: path);
     }
     expect(HrChat.route(const RouteSettings(name: '/')), isNull);
-    for (final path in ['/join/abc', '/jobs', '/jobs/abc', '/applications', '/tenders', '/tenders/abc', '/bids', '/bank/abc', '/chat']) {
+    for (final path in ['/join/abc', '/jobs', '/jobs/abc', '/applications', '/tenders', '/tenders/abc', '/bids', '/bank/abc', '/start', '/chat']) {
       expect(appRoute(RouteSettings(name: path)), isNotNull, reason: path);
     }
     expect(appRoute(const RouteSettings(name: '/')), isNull);
@@ -391,5 +394,34 @@ void main() {
     final text = payLinkText('Sunrise', 'https://x.test/#/bank/abc');
     expect(text, contains('https://x.test/#/bank/abc'));
     expect(text, contains('never ask for your PIN'));
+  });
+
+  test('the line on top: the end of a trial, a late invoice, and read-only', () {
+    Tenant t(String status, [Map<String, dynamic>? billing, String? why]) => Tenant('t', {'status': status, 'billing': billing, 'suspendedFor': why});
+    String? line(Tenant t, {bool admin = true}) => t.notice('2026-12-26', admin: admin);
+    expect(line(t('active')), isNull);
+    expect(line(t('trial', {'trialEndsOn': '2027-01-20'})), isNull);
+    expect(line(t('trial', {'trialEndsOn': '2026-12-27'})), 'Your trial ends in 1 day.');
+    expect(line(t('trial', {'trialEndsOn': '2026-12-27'}), admin: false), isNull);
+    expect(line(t('active', {'dueOn': '2026-12-26'})), isNull);
+    expect(line(t('active', {'dueOn': '2026-12-25'})), contains('late'));
+    expect(line(t('suspended', {'dueOn': '2026-12-01'}, 'billing')), contains('Pay it'));
+    expect(line(t('suspended', {'dueOn': '2026-12-01'}, 'billing'), admin: false), isNot(contains('invoice')));
+  });
+
+  testWidgets('an invoice and the start form on a phone', (tester) async {
+    tester.view.physicalSize = const Size(340, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Future<void> show(Widget w) => tester.pumpWidget(MaterialApp(theme: efundaTheme(), home: Scaffold(body: SingleChildScrollView(child: Padding(padding: const EdgeInsets.all(20), child: w)))));
+    Map<String, dynamic> invoice(String status) => {'number': 'EF00001', 'status': status, 'totalCents': 32000, 'from': '2026-12-31', 'to': '2027-01-30', 'dueOn': '2027-01-14', 'paidOn': status == 'paid' ? '2027-01-02' : null};
+    await show(InvoiceCard(x: JobData('EF00001', invoice('open')), tenantId: 't', onPay: () {}));
+    expect(find.text('Pay online'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await show(InvoiceCard(x: JobData('EF00001', invoice('paid')), tenantId: 't', onPay: () {}));
+    expect(find.text('Pay online'), findsNothing);
+    await show(const StartForm(name: 'Anna', termsUrl: 'https://x.test'));
+    expect(find.text('Suppliers and refunds'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

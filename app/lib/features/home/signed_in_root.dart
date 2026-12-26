@@ -8,6 +8,7 @@ import '../../models/models.dart';
 import '../../models/status_book.dart';
 import '../../widgets/account_menu.dart';
 import '../../widgets/common.dart';
+import '../billing/start_business.dart';
 import '../chat/chat_setup.dart';
 import '../staff/staff_page.dart';
 import 'home_shell.dart';
@@ -68,6 +69,7 @@ class _SignedInRootState extends State<SignedInRoot> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (mine.isEmpty && !staff)
             Message('You are signed in as ${widget.user.email}. No business has given you access yet. Do you work somewhere? Then ask your administrator to add this email address.'),
+          WhenOpen(child: AdminMenuCard(icon: Icons.add_business_outlined, title: 'Start with your business', subtitle: 'Try it for 30 days', onTap: () => Navigator.of(context).pushNamed('/start'))),
           AdminMenuCard(icon: Icons.work_outline, title: 'Look for a job', subtitle: 'All open jobs', onTap: () => Navigator.of(context).pushNamed('/jobs')),
           AdminMenuCard(icon: Icons.assignment_ind_outlined, title: 'My applications', subtitle: 'Answers, interviews and offers', onTap: () => Navigator.of(context).pushNamed('/applications')),
           AdminMenuCard(icon: Icons.gavel, title: 'Tenders', subtitle: 'Work that businesses ask suppliers for, and your bids', onTap: () => Navigator.of(context).pushNamed('/tenders')),

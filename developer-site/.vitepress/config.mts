@@ -29,6 +29,7 @@ export default defineConfig({
           { text: 'Jobs', link: '/overview/jobs' },
           { text: 'Tenders', link: '/overview/tenders' },
           { text: 'Payments', link: '/overview/payments' },
+          { text: 'Plans and fees', link: '/overview/billing' },
           { text: 'Hours', link: '/overview/hours' },
           { text: 'Bank files', link: '/overview/bank-files' },
           { text: 'EMP201', link: '/overview/emp201' },

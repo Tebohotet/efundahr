@@ -49,6 +49,12 @@ The app calls these with `HrApi.call(name, data)`. All of them check the role fi
 | `makePaymentFile`, `closePaymentFile` | Admin, payroll | The bank file, and whether it was paid |
 | `paymentReturned` | Admin | The bank sent it back |
 | `openMoneyFile` | Admin, buyer; invoices also approver, payroll | A document. Logged |
+| `startBusiness` | Signed in, with a proven email address | A trial of 30 days. See [Plans and fees](/overview/billing) |
+| `billingOverview`, `payInvoice`, `checkInvoice`, `setSubscription` | Admin | Also while the business is read-only |
+| `openInvoice` | Admin, viewer, staff | The PDF |
+| `savePrices`, `setBilling`, `closeInvoice` | eFundaHR staff | Prices, who pays, an EFT |
+| `paystackHook` | Paystack | Only a reason to ask Paystack |
+| `billingNightly` | Every night | Invoices, and read-only |
 | `saveTimeSettings` | Admin | Who clocks. See [Hours](/overview/hours) |
 | `clock`, `objectToTime` | Own | In, break, back, out; and not agreeing |
 | `saveTime` | Admin, own | Time that was not clocked |

@@ -43,10 +43,12 @@ export const updateTenant = onCall(async (req) => {
     legalName: str(p.legalName, 'Legal name', 2, 150),
     address: optStr(p.address, 'Address', 300),
     regNo: optStr(p.regNo, 'Registration number', 20),
+    vatNo: optStr(p.vatNo, 'VAT number', 10),
     payeRef: optStr(p.payeRef, 'PAYE reference', 10),
     uifRef: optStr(p.uifRef, 'UIF reference', 12),
     sdlRef: optStr(p.sdlRef, 'SDL reference', 10),
   };
+  if (fields.vatNo && !/^4\d{9}$/.test(fields.vatNo)) throw new HttpsError('invalid-argument', 'A VAT number is 4 followed by 9 digits.');
   if (fields.regNo && !/^\d{4}\/\d{6}\/\d{2}$/.test(fields.regNo)) throw new HttpsError('invalid-argument', 'A registration number looks like 2019/123456/07.');
   for (const [k, letter, label] of [['payeRef', '7', 'PAYE'], ['sdlRef', 'L', 'SDL']] as const) {
     const v = fields[k];
@@ -87,7 +89,7 @@ export const setTenantStatus = onCall(async (req) => {
     if (!t) throw new HttpsError('not-found', 'Business not found.');
     const problem = changeProblem('tenant', t.status, to);
     if (problem) throw new HttpsError('failed-precondition', problem);
-    tx.update(ref, { status: to, statusReason: reason, updatedAt: FieldValue.serverTimestamp(), updatedBy: by });
+    tx.update(ref, { status: to, statusReason: reason, suspendedFor: to === 'suspended' ? 'staff' : null, updatedAt: FieldValue.serverTimestamp(), updatedBy: by });
     auditIn(tx, tenantId, { action: 'tenant.status', actorUid: by, targetId: tenantId, details: { from: t.status, to, reason } });
   });
   return { ok: true };

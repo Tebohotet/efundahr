@@ -27,6 +27,7 @@ export default defineConfig({
         text: 'Getting Started',
         items: [
           { text: 'Signing in', link: '/getting-started/signing-in' },
+          { text: 'Starting with your business', link: '/getting-started/your-business' },
           { text: 'My record (employees)', link: '/getting-started/my-record' },
           { text: 'My hours (employees)', link: '/getting-started/my-hours' },
         ],
@@ -88,6 +89,7 @@ export default defineConfig({
         items: [
           { text: 'Access and roles', link: '/admin/access-and-roles' },
           { text: 'Company details', link: '/admin/company-details' },
+          { text: 'Plan and invoices', link: '/admin/plan' },
           { text: 'Connected apps', link: '/admin/connected-apps' },
           { text: 'Training your people', link: '/admin/training' },
           { text: 'What eFundaHR does not do', link: '/admin/limits' },

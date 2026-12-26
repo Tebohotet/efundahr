@@ -20,7 +20,7 @@
     "suspended": {
       "label": "Suspended",
       "tone": "red",
-      "help": "People can still read their data, but nothing can be changed.",
+      "help": "People can still read their data, but nothing can be changed. Because an invoice was not paid, the business stopped, or eFundaHR staff did it.",
       "next": [
         "active"
       ]
@@ -544,6 +544,29 @@
       "label": "Cancelled",
       "tone": "red",
       "help": "Will not be paid.",
+      "next": []
+    }
+  },
+  "invoice": {
+    "open": {
+      "label": "To pay",
+      "tone": "brass",
+      "help": "Pay it before the last day, online or by EFT.",
+      "next": [
+        "paid",
+        "void"
+      ]
+    },
+    "paid": {
+      "label": "Paid",
+      "tone": "sage",
+      "help": "Thank you.",
+      "next": []
+    },
+    "void": {
+      "label": "Cancelled",
+      "tone": "outline",
+      "help": "You do not have to pay it.",
       "next": []
     }
   },

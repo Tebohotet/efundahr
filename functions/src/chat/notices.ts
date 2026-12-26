@@ -7,6 +7,7 @@
 //   tender: one chat for every tender, with the people of the business who work on it. Never a name of a bidder before the opening
 //   payee: one chat for every supplier or person who gets money, about the bank details. The supplier is not in it
 //   payment: one chat for every payment, with who prepared it and who may approve it
+//   billing: one chat for the administrators about our own invoices
 //   payrun: one chat for every pay run, with the people who prepared it and the people who may approve it
 import { chatAppApi } from 'efunda_chat_functions';
 import { FieldValue } from 'firebase-admin/firestore';
@@ -15,7 +16,7 @@ import { db } from '../lib/db';
 import { adminsOf, chatOptions } from './chat';
 
 export interface Notice {
-  kind: 'record' | 'payrun' | 'application' | 'tender' | 'bid' | 'payee' | 'payment';
+  kind: 'record' | 'payrun' | 'application' | 'tender' | 'bid' | 'payee' | 'payment' | 'billing';
   tenantId: string;
   id: string;
   title: string;
@@ -117,6 +118,11 @@ export async function tellPayment(tenantId: string, paymentId: string, by: strin
   const may = await withRole(tenantId, ['admin', 'approver']);
   const prepared = (await withRole(tenantId, ['admin', 'buyer'])).filter((u) => (x.preparedBy as string[]).includes(u));
   await send({ kind: 'payment', tenantId, id: paymentId, title: `Payment ${x.number}: ${x.payeeName}`.slice(0, 80), by, text, status, members: [...may, ...prepared] });
+}
+
+/** About our own invoices, for the administrators. */
+export async function tellBilling(tenantId: string, text: string, status: string): Promise<void> {
+  await send({ kind: 'billing', tenantId, id: 'plan', title: 'eFundaHR: plan and invoices', by: 'system', text, status, members: await adminsOf(tenantId) });
 }
 
 /** In the chat about one pay run. */

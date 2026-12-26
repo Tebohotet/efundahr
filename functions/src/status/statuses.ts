@@ -17,7 +17,7 @@ export const STATUSES = {
   tenant: {
     trial: { label: 'Trial', tone: 'brass', help: 'Trying eFundaHR. Everything works.', next: ['active', 'suspended'] },
     active: { label: 'Active', tone: 'sage', help: 'A paying business.', next: ['suspended'] },
-    suspended: { label: 'Suspended', tone: 'red', help: 'People can still read their data, but nothing can be changed.', next: ['active'] },
+    suspended: { label: 'Suspended', tone: 'red', help: 'People can still read their data, but nothing can be changed. Because an invoice was not paid, the business stopped, or eFundaHR staff did it.', next: ['active'] },
   },
   member: {
     active: { label: 'Active', tone: 'sage', help: 'Can sign in to this business.', next: ['suspended'] },
@@ -101,6 +101,11 @@ export const STATUSES = {
     approved: { label: 'Approved, to pay', tone: 'brass', help: 'Goes into the next bank file, when the bank details are checked.', next: ['paid', 'cancelled'] },
     paid: { label: 'Paid', tone: 'sage', help: 'Somebody confirmed that the bank paid it.', next: ['approved'] },
     cancelled: { label: 'Cancelled', tone: 'red', help: 'Will not be paid.', next: [] },
+  },
+  invoice: {
+    open: { label: 'To pay', tone: 'brass', help: 'Pay it before the last day, online or by EFT.', next: ['paid', 'void'] },
+    paid: { label: 'Paid', tone: 'sage', help: 'Thank you.', next: [] },
+    void: { label: 'Cancelled', tone: 'outline', help: 'You do not have to pay it.', next: [] },
   },
   emp201: {
     open: { label: 'To send', tone: 'brass', help: 'Not declared to SARS yet. More pay runs can still be added to this month.', next: ['declared', 'paid'] },

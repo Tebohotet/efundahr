@@ -99,6 +99,10 @@ Server only. `tenantId`, `employeeId`, `by`, `expiresAt`. The id is the hash of 
 
 And `tenants/{t}/jobs`. See [Jobs](/overview/jobs).
 
+## `platform`, `platformLog`, `feePayments`
+
+And `tenants/{t}/invoices`, and the fields `billing` and `suspendedFor` of a business. See [Plans and fees](/overview/billing).
+
 ## `payees`, `payeeBanks`, `payments`, `paymentFiles`, `payLinks`
 
 The first four are under `tenants/{t}`. See [Payments](/overview/payments).
