@@ -6,8 +6,8 @@ Every part has its own tests. GitHub runs all of them before a deploy.
 | --- | --- | --- | --- |
 | Server functions and rules | `functions` | Node | 151 |
 | Security rules (Firestore, Storage) | `firestore-tests` | Node and Java | 28 |
-| App | `app` | Flutter | 29 |
-| Look of the app | `packages/efunda_style` | Flutter | 7 |
+| App | `app` | Flutter | 31 |
+| Look of the app | `packages/efunda_style` | Flutter | 8 |
 | Documentation sites | `docs-site`, `developer-site` | Node | 1 check, then the build |
 
 ## Run them

@@ -2,17 +2,19 @@
   "topics": {
     "signIn": {
       "title": "Signing in",
-      "summary": "Your administrator adds your email address first. After that you sign in here.",
+      "summary": "Do you work for a business? Your administrator adds your email address first. After that you sign in here.",
       "steps": [
         "Choose Sign in with Google and pick the account with the email address that was added.",
         "No Google account? Choose Use email and password instead.",
         "The first time, or if you forgot your password: type your email address and choose Set or forgot password?. Open the link in the email."
       ],
       "tips": [
+        "Jobs and tenders are at the bottom. You can look without signing in.",
+        "Log out is under the person icon at the top right.",
         "A red TEST label in the corner means that you are on the test system. Do not enter real people there."
       ],
       "limits": [
-        "You cannot create your own account.",
+        "To apply for a job or to bid you can make an account. For work at a business an administrator adds you.",
         "Google does not work in the Windows app. Use your email and password there."
       ],
       "link": "/getting-started/signing-in"
@@ -25,7 +27,8 @@
         "To come back here, choose Switch business in the account menu, the person at the top right."
       ],
       "tips": [
-        "The list is empty? You may have signed in with another email address. Ask your administrator which one was added."
+        "The list is empty? You may have signed in with another email address. Ask your administrator which one was added.",
+        "Jobs and tenders of all businesses are at the bottom."
       ],
       "limits": [
         "People, pay and chats of one business can never be seen from another."

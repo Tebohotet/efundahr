@@ -9,19 +9,20 @@ import '../../models/tenders.dart';
 import '../../services/hr_api.dart';
 import '../../services/save_file.dart';
 import '../../services/uploads.dart';
+import '../../widgets/account_menu.dart';
 import '../../widgets/common.dart';
 import '../jobs/public_jobs.dart';
 import '../people/invite_link.dart';
 
 /// /tenders: every open tender, for everybody, also without an account.
-class PublicTendersPage extends StatefulWidget {
-  const PublicTendersPage({super.key});
+class PublicTendersView extends StatefulWidget {
+  const PublicTendersView({super.key});
 
   @override
-  State<PublicTendersPage> createState() => _PublicTendersPageState();
+  State<PublicTendersView> createState() => _PublicTendersViewState();
 }
 
-class _PublicTendersPageState extends State<PublicTendersPage> {
+class _PublicTendersViewState extends State<PublicTendersView> {
   final _user = FirebaseAuth.instance.currentUser;
   String _query = '';
 
@@ -33,36 +34,32 @@ class _PublicTendersPageState extends State<PublicTendersPage> {
       );
 
   @override
-  Widget build(BuildContext context) => AdminSectionHost(
-        title: 'Tenders',
-        help: 'publicTenders',
-        child: Loaded<List<JobData>>(
-          source: 'PublicTendersPage',
-          stream: Repository.publicTenders(),
-          builder: (context, all) {
-            final open = [for (final t in all) if (!t.over) t];
-            final shown = [for (final t in open) if (t.matches(_query)) t];
-            return ListView(padding: const EdgeInsets.all(20), children: [
-              if (_user != null) ...[
-                AdminMenuCard(icon: Icons.request_quote_outlined, title: 'My bids', subtitle: 'What you sent, and the answers', onTap: () => Navigator.of(context).pushNamed('/bids')),
-                if (_user.emailVerified && _user.email != null)
-                  Loaded<List<JobData>>(
-                    source: 'PublicTendersPage',
-                    stream: Repository.tenderInvites(_user.email!),
-                    builder: (context, invited) => Column(children: [for (final t in invited) if (!t.over) _card(t, 'you are invited')]),
-                  ),
-                const SizedBox(height: 16),
-              ],
-              TextField(
-                decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Work, business or town', isDense: true),
-                onChanged: (v) => setState(() => _query = v),
-              ),
+  Widget build(BuildContext context) => Loaded<List<JobData>>(
+        source: 'PublicTendersView',
+        stream: Repository.publicTenders(),
+        builder: (context, all) {
+          final open = [for (final t in all) if (!t.over) t];
+          final shown = [for (final t in open) if (t.matches(_query)) t];
+          return ListView(padding: const EdgeInsets.all(20), children: [
+            if (_user != null) ...[
+              AdminMenuCard(icon: Icons.request_quote_outlined, title: 'My bids', subtitle: 'What you sent, and the answers', onTap: () => Navigator.of(context).pushNamed('/bids')),
+              if (_user.emailVerified && _user.email != null)
+                Loaded<List<JobData>>(
+                  source: 'PublicTendersView',
+                  stream: Repository.tenderInvites(_user.email!),
+                  builder: (context, invited) => Column(children: [for (final t in invited) if (!t.over) _card(t, 'you are invited')]),
+                ),
               const SizedBox(height: 16),
-              if (shown.isEmpty) Text(open.isEmpty ? 'There are no open tenders now. Look again later.' : 'Nothing matches.'),
-              for (final t in shown) _card(t),
-            ]);
-          },
-        ),
+            ],
+            TextField(
+              decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Work, business or town', isDense: true),
+              onChanged: (v) => setState(() => _query = v),
+            ),
+            const SizedBox(height: 16),
+            if (shown.isEmpty) Text(open.isEmpty ? 'There are no open tenders now. Look again later.' : 'Nothing matches.'),
+            for (final t in shown) _card(t),
+          ]);
+        },
       );
 }
 
@@ -76,6 +73,7 @@ class PublicTenderPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AdminSectionHost(
         title: 'Tender',
+        actions: const [PersonMenu()],
         help: 'publicTender',
         child: Loaded<JobData?>(
           source: 'PublicTenderPage',
@@ -205,7 +203,7 @@ class BidPage extends StatelessWidget {
             if (user == null) {
               return const AccountFirst(
                 why: 'With an account you can change your bid, get answers and see the result. The same account works for jobs.',
-                next: 'After signing in, choose "Tenders" and open the tender again.',
+                next: 'After signing in, choose "Tenders" at the bottom and open the tender again.',
               );
             }
             return Loaded<List<JobData>>(

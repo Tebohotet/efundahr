@@ -112,6 +112,8 @@ To do there: run all tests again and try the pay run steps in `PROGRESS.md`.
 - **D53. One price for each business, R500 a month for now** (Teboho, 2026-12-26). Extras for parts or people stay possible, at 0.
 - **D54. Our own documents have the brand of eFundaSA; payslips and payment slips have the name of the business** in the colours
   of the app, because they come from that business.
+- **D55. The sign-in page only signs in** (Teboho, 2026-12-26). What everybody may see is in the bottom bar, and Log out in the person
+  menu, as in CatholicSA.
 
 ## Waiting on
 

@@ -34,6 +34,19 @@ void main() {
     expect(find.text('Page two'), findsOneWidget);
   });
 
+  testWidgets('a frame can open on another tab, go back to the first, and send a tab somewhere else', (tester) async {
+    final toFirst = ValueNotifier(0);
+    var left = 0;
+    await _show(tester, 800, AppFrame(initial: 1, toFirst: toFirst, tabs: [..._tabs, FrameTab(label: 'Out', icon: Icons.logout, selectedIcon: Icons.logout, page: const SizedBox(), onOpen: () => left++)]));
+    expect(find.text('Page two'), findsOneWidget);
+    await tester.tap(find.text('Out'));
+    await tester.pumpAndSettle();
+    expect([left, find.text('Page two').evaluate().length], [1, 1]);
+    toFirst.value++;
+    await tester.pumpAndSettle();
+    expect(find.text('Page one'), findsOneWidget);
+  });
+
   testWidgets('nothing overflows on a narrow phone', (tester) async {
     await _show(tester, 320, const AppFrame(tabs: _tabs, subtitle: 'A business with a very long name that does not fit on one line · Administrator'));
     expect(tester.takeException(), isNull);

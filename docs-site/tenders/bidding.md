@@ -2,7 +2,7 @@
 
 A business that needs work or goods asks suppliers for a price. Anybody can look. It is free, and the same account works for [jobs](/jobs/applying).
 
-1. On the sign-in page, choose **Tenders**. Or open a link that somebody sent you.
+1. Choose **Tenders** in the bar at the bottom. You do not have to sign in. Or open a link that somebody sent you.
 2. Open the tender, read it, and download the documents.
 3. Choose **Bid**. No account yet? Choose **Make an account** and open the email.
 4. Choose **I plan to bid** to hear about changes and answers, or fill in everything and choose **Send bid**.

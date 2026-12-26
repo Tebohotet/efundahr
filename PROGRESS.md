@@ -4,6 +4,13 @@ Nothing counts as working until you have tried it in the running app.
 
 ✅ tested by an automated test · 🟡 built, try it by hand · ⚠️ known gap
 
+## Signing in and the bottom bar (2026-12-26)
+
+- 🟡 Expected on your computer: 151 server, 28 rules, 31 app, 8 look
+- 🟡 Signed out: the first page only signs you in. **Jobs**, **Tenders** and **Business** are in the bar at the bottom.
+- 🟡 The person icon: **Sign in** and **Help**. After signing in: your name, your things and **Log out**, also on Jobs and Tenders.
+- 🟡 `zandi@demo.test` (no business): **Home** at the bottom, and Log out goes back to signing in.
+
 ## New look of the documents, and statements (2026-12-26)
 
 - ✅ 151 server tests here. 🟡 Expected on your computer: 151 server, 28 rules, 29 app, 7 look
@@ -70,7 +77,7 @@ Stop the emulators, start them again and run `npm run seed`: an invoice and a re
 
 Stop the emulators, start them again and run `npm run seed`: there is an open tender with one bid, from Ben.
 
-- 🟡 Without signing in: **Tenders** on the sign-in page. Open the demo tender.
+- 🟡 Without signing in: **Tenders** at the bottom. Open the demo tender.
 - 🟡 `zandi@demo.test`: **Tenders**, **Bid**, **I plan to bid**. Then **Ask a question** on the tender. Then send a bid.
 - 🟡 `buyer@demo.test` sees Tenders, and no people or pay. Answer the question. There is no name of a bidder anywhere.
 - 🟡 Run `npm run seed -- close`. `buyer`: **Open the bids**. Then `boss@demo.test` the same.
@@ -90,7 +97,7 @@ Stop the emulators, start them again and run `npm run seed`: there is an open te
 
 Stop the emulators, start them again and run `npm run seed`: there is an open job, and Zandi has no business.
 
-- 🟡 Without signing in: **Look for a job** on the sign-in page. Open the demo job.
+- 🟡 Without signing in: **Jobs** at the bottom. Open the demo job.
 - 🟡 `zandi@demo.test`: **Look for a job**, **Apply**, add a CV, send it.
 - 🟡 `boss@demo.test`: account menu, **Jobs**: score Zandi. `approver@demo.test`: **Job panels**: no scores of others before your own.
 - 🟡 `hr@demo.test`: shortlist, plan an interview, make an offer. Before somebody scored, the offer is refused.

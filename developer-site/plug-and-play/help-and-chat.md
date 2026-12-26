@@ -41,7 +41,7 @@ Without a setup nothing is shown, so an app can take the package first and add h
 
 | Setting of `SidePanels` | For |
 | --- | --- |
-| `chat: false` | The pages of the chat itself, and the sign-in page |
+| `chat: false` | The pages of the chat itself |
 | `top` | A page that has its header inside `child`: the height of that header |
 
 From 1100 pixels wide there are tabs at the sides. Below that there is a bar at the bottom.

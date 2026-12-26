@@ -4,8 +4,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import 'config/env.dart';
-import 'features/auth/login_screen.dart';
 import 'features/chat/chat_setup.dart';
+import 'features/home/public_frame.dart';
 import 'features/home/routes.dart';
 import 'features/home/signed_in_root.dart';
 import 'models/help_book.dart';
@@ -43,7 +43,7 @@ class EFundaHrApp extends StatelessWidget {
           builder: (context, snap) {
             if (snap.connectionState == ConnectionState.waiting) return const Scaffold(body: Center(child: CircularProgressIndicator()));
             final user = snap.data;
-            return user == null ? const LoginScreen() : SignedInRoot(key: ValueKey(user.uid), user: user);
+            return user == null ? const PublicFrame() : SignedInRoot(key: ValueKey(user.uid), user: user);
           },
         ),
         // A clear corner label on the test system, so nobody captures real people there by mistake.

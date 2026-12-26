@@ -66,6 +66,7 @@ class HomeShell extends StatelessWidget {
             if (pays) ProfileMenuItem(label: 'Payments', icon: Icons.account_balance_outlined, onTap: () => open(PaymentsPage(me: me))),
             ProfileMenuItem(label: 'My applications', icon: Icons.assignment_ind_outlined, onTap: () => Navigator.of(context).pushNamed('/applications')),
             ProfileMenuItem(label: 'My bids', icon: Icons.request_quote_outlined, onTap: () => Navigator.of(context).pushNamed('/bids')),
+            ProfileMenuItem(label: 'Open jobs and tenders', icon: Icons.travel_explore, onTap: () => Navigator.of(context).pushNamed('/jobs')),
             ProfileMenuItem(label: 'Chat', icon: Icons.chat_bubble_outline, onTap: () => Navigator.of(context).pushNamed('/chat')),
             if (onSwitch != null) ProfileMenuItem(label: 'Switch business', icon: Icons.swap_horiz, onTap: onSwitch!),
           ]),

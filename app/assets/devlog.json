@@ -11,6 +11,13 @@
   },
   {
     "date": "2026-12-26",
+    "title": "Signing in, the bottom bar and the person menu",
+    "status": "testing",
+    "summary": "The sign-in page only signs in. Jobs, tenders and starting a business are in the bar at the bottom, and Log out is in the menu of the person icon, as in CatholicSA.",
+    "nextSteps": "Look at it signed out, and as zandi without a business."
+  },
+  {
+    "date": "2026-12-26",
     "title": "Contracts, finished work and proof of payment",
     "status": "testing",
     "summary": "A contract with a supplier, work that somebody must confirm before there is a payment, a payment slip, and the proof of the bank. Also one price a month for each business.",

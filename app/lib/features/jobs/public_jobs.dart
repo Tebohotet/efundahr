@@ -10,6 +10,7 @@ import '../../models/hours.dart';
 import '../../models/jobs.dart';
 import '../../services/hr_api.dart';
 import '../../services/uploads.dart';
+import '../../widgets/account_menu.dart';
 import '../../widgets/common.dart';
 import '../people/invite_link.dart';
 
@@ -19,43 +20,39 @@ String get siteAddress => kIsWeb ? Uri.base.origin : Env.isProd ? 'https://efund
 String _today() => saDate(DateTime.now().millisecondsSinceEpoch);
 
 /// /jobs: every open job, for everybody, also without an account.
-class PublicJobsPage extends StatefulWidget {
-  const PublicJobsPage({super.key});
+class PublicJobsView extends StatefulWidget {
+  const PublicJobsView({super.key});
 
   @override
-  State<PublicJobsPage> createState() => _PublicJobsPageState();
+  State<PublicJobsView> createState() => _PublicJobsViewState();
 }
 
-class _PublicJobsPageState extends State<PublicJobsPage> {
+class _PublicJobsViewState extends State<PublicJobsView> {
   String _query = '';
 
   @override
-  Widget build(BuildContext context) => AdminSectionHost(
-        title: 'Jobs',
-        help: 'publicJobs',
-        child: Loaded<List<JobData>>(
-          source: 'PublicJobsPage',
-          stream: Repository.publicJobs(),
-          builder: (context, all) {
-            final open = [for (final j in all) if (j.text('closes').compareTo(_today()) >= 0) j];
-            final shown = [for (final j in open) if (j.matches(_query)) j];
-            return ListView(padding: const EdgeInsets.all(20), children: [
-              TextField(
-                decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Job, business or town', isDense: true),
-                onChanged: (v) => setState(() => _query = v),
+  Widget build(BuildContext context) => Loaded<List<JobData>>(
+        source: 'PublicJobsView',
+        stream: Repository.publicJobs(),
+        builder: (context, all) {
+          final open = [for (final j in all) if (j.text('closes').compareTo(_today()) >= 0) j];
+          final shown = [for (final j in open) if (j.matches(_query)) j];
+          return ListView(padding: const EdgeInsets.all(20), children: [
+            TextField(
+              decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Job, business or town', isDense: true),
+              onChanged: (v) => setState(() => _query = v),
+            ),
+            const SizedBox(height: 16),
+            if (shown.isEmpty) Text(open.isEmpty ? 'There are no open jobs now. Look again later.' : 'Nothing matches.'),
+            for (final j in shown)
+              AdminMenuCard(
+                icon: Icons.work_outline,
+                title: '${j.text('title')} · ${j.text('business')}',
+                subtitle: '${j.line} · until ${j.text('closes')}',
+                onTap: () => Navigator.of(context).pushNamed('/jobs/${j.id}'),
               ),
-              const SizedBox(height: 16),
-              if (shown.isEmpty) Text(open.isEmpty ? 'There are no open jobs now. Look again later.' : 'Nothing matches.'),
-              for (final j in shown)
-                AdminMenuCard(
-                  icon: Icons.work_outline,
-                  title: '${j.text('title')} · ${j.text('business')}',
-                  subtitle: '${j.line} · until ${j.text('closes')}',
-                  onTap: () => Navigator.of(context).pushNamed('/jobs/${j.id}'),
-                ),
-            ]);
-          },
-        ),
+          ]);
+        },
       );
 }
 
@@ -69,6 +66,7 @@ class PublicJobPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AdminSectionHost(
         title: 'Job',
+        actions: const [PersonMenu()],
         help: 'publicJobs',
         child: Loaded<JobData?>(
           source: 'PublicJobPage',
@@ -116,6 +114,7 @@ class ApplyPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AdminSectionHost(
         title: 'Apply',
+        actions: const [PersonMenu()],
         subtitle: '${job.text('title')} · ${job.text('business')}',
         help: 'apply',
         child: StreamBuilder<User?>(
@@ -126,7 +125,7 @@ class ApplyPage extends StatelessWidget {
             if (user == null) {
               return const AccountFirst(
                 why: 'With an account you see the answer to your application, and you can use it again for other jobs. It is yours, not of a business.',
-                next: 'After signing in, choose "My applications" and open the job again.',
+                next: 'After signing in, choose "Jobs" at the bottom and open the job again.',
               );
             }
             return Loaded<JobData?>(
@@ -181,7 +180,7 @@ class _AccountFirstState extends State<AccountFirst> {
             const SizedBox(height: 16),
             if (_email == null) FilledButton(onPressed: _make, child: const Text('Make an account')),
             const SizedBox(height: 8),
-            OutlinedButton(onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst), child: Text(_email == null ? 'I have an account: sign in' : 'Sign in')),
+            OutlinedButton(onPressed: () => toFirstPage(context), child: Text(_email == null ? 'I have an account: sign in' : 'Sign in')),
             const SizedBox(height: 12),
             Text(widget.next, style: const TextStyle(fontSize: 12)),
           ]),

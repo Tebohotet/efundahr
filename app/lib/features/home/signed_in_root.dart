@@ -6,12 +6,11 @@ import 'package:flutter/material.dart';
 import '../../data/repository.dart';
 import '../../models/models.dart';
 import '../../models/status_book.dart';
-import '../../widgets/account_menu.dart';
 import '../../widgets/common.dart';
-import '../billing/start_business.dart';
 import '../chat/chat_setup.dart';
 import '../staff/staff_page.dart';
 import 'home_shell.dart';
+import 'public_frame.dart';
 
 /// Finds the businesses this person belongs to: one opens straight away, more than one shows a choice.
 class SignedInRoot extends StatefulWidget {
@@ -56,23 +55,16 @@ class _SignedInRootState extends State<SignedInRoot> {
               ),
       );
 
-  Widget _choose(List<Member> mine, bool staff) => AdminSectionHost(
-        title: 'Businesses',
-        help: 'businesses',
-        subtitle: 'Choose where you want to work.',
-        scroll: true,
-        actions: [
-          AccountMenu(name: widget.user.displayName ?? widget.user.email ?? 'Signed in', items: [
-            ProfileMenuItem(label: 'Chat', icon: Icons.chat_bubble_outline, onTap: () => Navigator.of(context).pushNamed('/chat')),
-          ]),
-        ],
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  Widget _choose(List<Member> mine, bool staff) => PublicFrame(
+        home: FrameTab(label: 'Home', help: 'businesses', title: 'Businesses', subtitle: 'Choose where you want to work.', icon: Icons.home_outlined, selectedIcon: Icons.home, page: _home(mine, staff)),
+      );
+
+  Widget _home(List<Member> mine, bool staff) => CenteredContent(
+        child: ListView(padding: const EdgeInsets.all(20), children: [
           if (mine.isEmpty && !staff)
             Message('You are signed in as ${widget.user.email}. No business has given you access yet. Do you work somewhere? Then ask your administrator to add this email address.'),
-          WhenOpen(child: AdminMenuCard(icon: Icons.add_business_outlined, title: 'Start with your business', subtitle: 'Try it for 30 days', onTap: () => Navigator.of(context).pushNamed('/start'))),
-          AdminMenuCard(icon: Icons.work_outline, title: 'Look for a job', subtitle: 'All open jobs', onTap: () => Navigator.of(context).pushNamed('/jobs')),
           AdminMenuCard(icon: Icons.assignment_ind_outlined, title: 'My applications', subtitle: 'Answers, interviews and offers', onTap: () => Navigator.of(context).pushNamed('/applications')),
-          AdminMenuCard(icon: Icons.gavel, title: 'Tenders', subtitle: 'Work that businesses ask suppliers for, and your bids', onTap: () => Navigator.of(context).pushNamed('/tenders')),
+          AdminMenuCard(icon: Icons.request_quote_outlined, title: 'My bids', subtitle: 'What you sent, contracts and money', onTap: () => Navigator.of(context).pushNamed('/bids')),
           const SizedBox(height: 16),
           if (mine.isNotEmpty) const SectionLabel(numeral: 'I', title: 'Your businesses'),
           for (final m in mine)

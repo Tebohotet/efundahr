@@ -10,65 +10,45 @@ import '../../services/hr_api.dart';
 import '../../widgets/common.dart';
 import '../jobs/public_jobs.dart';
 
-/// Shows [child] only while businesses can start by themselves.
-class WhenOpen extends StatefulWidget {
-  const WhenOpen({super.key, required this.child});
-  final Widget child;
-
-  @override
-  State<WhenOpen> createState() => _WhenOpenState();
-}
-
-class _WhenOpenState extends State<WhenOpen> {
-  late final Stream<Prices?> _prices = Repository.prices();
-
-  @override
-  Widget build(BuildContext context) => StreamBuilder<Prices?>(stream: _prices, builder: (_, s) => s.data?.signup == true ? widget.child : const SizedBox.shrink());
-}
-
 /// /start: the prices for everybody, and the form to begin.
-class StartBusinessPage extends StatelessWidget {
-  const StartBusinessPage({super.key});
+class StartBusinessView extends StatelessWidget {
+  const StartBusinessView({super.key});
 
   @override
-  Widget build(BuildContext context) => AdminSectionHost(
-        title: 'Start with your business',
-        help: 'startBusiness',
-        child: Loaded<Prices?>(
-          source: 'StartBusinessPage',
-          stream: Repository.prices(),
-          builder: (context, p) {
-            if (p == null || !p.signup) return const Message('Businesses cannot start by themselves yet. Contact eFundaHR.');
-            return StreamBuilder<User?>(
-              stream: FirebaseAuth.instance.authStateChanges(),
-              builder: (context, s) {
-                if (s.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
-                return ListView(padding: const EdgeInsets.all(20), children: [
-                  Text('Try everything for 30 days', style: Theme.of(context).textTheme.headlineSmall),
+  Widget build(BuildContext context) => Loaded<Prices?>(
+        source: 'StartBusinessView',
+        stream: Repository.prices(),
+        builder: (context, p) {
+          if (p == null || !p.signup) return const Message('Businesses cannot start by themselves yet. Contact eFundaHR.');
+          return StreamBuilder<User?>(
+            stream: FirebaseAuth.instance.authStateChanges(),
+            builder: (context, s) {
+              if (s.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+              return ListView(padding: const EdgeInsets.all(20), children: [
+                Text('Try everything for 30 days', style: Theme.of(context).textTheme.headlineSmall),
+                const SizedBox(height: 8),
+                const Text('No card needed. After the trial you get an invoice every month, and you can stop at any time.'),
+                const SizedBox(height: 20),
+                SectionLabel(numeral: 'I', title: 'Prices a month${p.vat ? ', with VAT' : ''}'),
+                for (final l in Prices.lines(p.current)) Text(l),
+                if (p.next != null) ...[
                   const SizedBox(height: 8),
-                  const Text('No card needed. After the trial you get an invoice every month, and you can stop at any time.'),
-                  const SizedBox(height: 20),
-                  SectionLabel(numeral: 'I', title: 'Prices a month${p.vat ? ', with VAT' : ''}'),
-                  for (final l in Prices.lines(p.current)) Text(l),
-                  if (p.next != null) ...[
-                    const SizedBox(height: 8),
-                    Text('From ${p.next!['from']}:', style: const TextStyle(fontWeight: FontWeight.w600)),
-                    for (final l in Prices.lines(p.next!)) Text(l),
-                  ],
-                  const SizedBox(height: 24),
-                  const SectionLabel(numeral: 'II', title: 'Begin'),
-                  if (s.data == null)
-                    const SizedBox(
-                      height: 360,
-                      child: AccountFirst(why: 'With an account you start your business, and later you invite the others. The same account works for jobs and tenders.', next: 'After signing in, choose "Start with your business" again.'),
-                    )
-                  else
-                    StartForm(name: s.data!.displayName ?? '', termsUrl: p.termsUrl ?? ''),
-                ]);
-              },
-            );
-          },
-        ),
+                  Text('From ${p.next!['from']}:', style: const TextStyle(fontWeight: FontWeight.w600)),
+                  for (final l in Prices.lines(p.next!)) Text(l),
+                ],
+                const SizedBox(height: 24),
+                const SectionLabel(numeral: 'II', title: 'Begin'),
+                if (s.data == null)
+                  const SizedBox(
+                    height: 360,
+                    child: AccountFirst(why: 'With an account you start your business, and later you invite the others. The same account works for jobs and tenders.', next: 'After signing in, choose "Business" at the bottom again.'),
+                  )
+                else
+                  StartForm(name: s.data!.displayName ?? '', termsUrl: p.termsUrl ?? ''),
+              ]);
+            },
+          );
+        },
       );
 }
 

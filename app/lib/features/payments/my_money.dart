@@ -8,6 +8,7 @@ import '../../models/models.dart';
 import '../../models/payments.dart';
 import '../../models/status_book.dart';
 import '../../services/hr_api.dart';
+import '../../widgets/account_menu.dart';
 import '../../widgets/common.dart';
 import 'contract_pages.dart';
 import 'payee_pages.dart';
@@ -38,6 +39,7 @@ class _MyMoneyPageState extends State<MyMoneyPage> {
   @override
   Widget build(BuildContext context) => AdminSectionHost(
         title: 'Contracts and money',
+        actions: const [PersonMenu()],
         help: 'myMoney',
         child: FutureBuilder<Map<String, dynamic>>(
           future: _load,

@@ -2,7 +2,7 @@
 
 You can start by yourself and try everything for 30 days. No card is needed.
 
-1. On the sign-in page, choose **Start with your business**. You see the prices. Is it not there? Then sign-up is closed: contact eFundaHR.
+1. Choose **Business** in the bar at the bottom. You see the prices. Is it not there? Then sign-up is closed: contact eFundaHR.
 2. No account yet? Choose **Make an account**, type your email address, and open the email to set a password. After signing in, open the page again.
 3. Fill in the name of the business and choose what you want to use:
    - **People and pay:** people, papers, hours, jobs and pay runs

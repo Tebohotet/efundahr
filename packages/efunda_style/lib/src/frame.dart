@@ -79,7 +79,7 @@ class AppPageHeader extends StatelessWidget {
 
 /// One place in the bottom bar.
 class FrameTab {
-  const FrameTab({required this.label, required this.icon, required this.selectedIcon, required this.page, this.title, this.help});
+  const FrameTab({required this.label, required this.icon, required this.selectedIcon, required this.page, this.title, this.subtitle, this.help, this.onOpen});
 
   final String label;
   final IconData icon;
@@ -89,6 +89,12 @@ class FrameTab {
   /// Header title; the [label] when left out.
   final String? title;
 
+  /// The line under it; the one of the frame when left out.
+  final String? subtitle;
+
+  /// Does this instead of showing [page], for a place that is not in this frame.
+  final VoidCallback? onOpen;
+
   /// Which help the panel on the left shows, see [SidePanels].
   final String? help;
 }
@@ -96,9 +102,15 @@ class FrameTab {
 /// The frame of the app, like CatholicSA's HomeShell: header and bottom bar over the full width, the page between them.
 /// Pages keep their state when you switch. With one tab there is no bar.
 class AppFrame extends StatefulWidget {
-  const AppFrame({super.key, required this.tabs, this.subtitle, this.actions, this.banner});
+  const AppFrame({super.key, required this.tabs, this.subtitle, this.actions, this.banner, this.initial = 0, this.toFirst});
 
   final List<FrameTab> tabs;
+
+  /// Which tab is open at the start.
+  final int initial;
+
+  /// Every time this changes, the first tab opens.
+  final Listenable? toFirst;
   final String? subtitle;
   final List<Widget>? actions;
 
@@ -110,8 +122,26 @@ class AppFrame extends StatefulWidget {
 }
 
 class _AppFrameState extends State<AppFrame> {
-  int _index = 0;
-  final _opened = <int>{0};
+  late int _index = widget.initial;
+  late final _opened = <int>{widget.initial};
+
+  void _first() => _open(0);
+  void _open(int i) => setState(() {
+        _index = i;
+        _opened.add(i);
+      });
+
+  @override
+  void initState() {
+    super.initState();
+    widget.toFirst?.addListener(_first);
+  }
+
+  @override
+  void dispose() {
+    widget.toFirst?.removeListener(_first);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -124,7 +154,7 @@ class _AppFrameState extends State<AppFrame> {
           color: AppColors.stone,
           child: SafeArea(
             bottom: false,
-            child: AppPageHeader(title: tabs[now].title ?? tabs[now].label, subtitle: widget.subtitle, actions: widget.actions),
+            child: AppPageHeader(title: tabs[now].title ?? tabs[now].label, subtitle: tabs[now].subtitle ?? widget.subtitle, actions: widget.actions),
           ),
         ),
         if (widget.banner != null) widget.banner!,
@@ -142,10 +172,7 @@ class _AppFrameState extends State<AppFrame> {
           ? null
           : NavigationBar(
               selectedIndex: now,
-              onDestinationSelected: (i) => setState(() {
-                _index = i;
-                _opened.add(i);
-              }),
+              onDestinationSelected: (i) => tabs[i].onOpen == null ? _open(i) : tabs[i].onOpen!(),
               destinations: [for (final t in tabs) NavigationDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selectedIcon), label: t.label)],
             ),
     );

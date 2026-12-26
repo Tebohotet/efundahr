@@ -2,20 +2,17 @@ import 'package:efunda_style/efunda_style.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import '../../config/env.dart';
-import '../billing/start_business.dart';
-
-/// The same page as CatholicSA's sign-in: Google first, or email and password. There is no "create account": an administrator adds people first.
-class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+/// The same page as CatholicSA's sign-in: Google first, or email and password. Only signing in: jobs, tenders and starting
+/// a business are in the bottom bar (public_frame.dart), and help is in the menu of the person icon.
+class LoginView extends StatefulWidget {
+  const LoginView({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  State<LoginView> createState() => _LoginViewState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginViewState extends State<LoginView> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   late bool _useEmail = !_googleWorks;
@@ -92,86 +89,68 @@ class _LoginScreenState extends State<LoginScreen> {
     final icon = _busy
         ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
         : const Icon(Icons.login);
-    return Scaffold(
-      body: Column(children: [
-        const ColoredBox(
-          color: AppColors.stone,
-          child: SafeArea(bottom: false, child: AppPageHeader(title: 'Account', subtitle: 'Sign in to see your business or your own record.')),
-        ),
-        Expanded(
-          child: SidePanels(
-            help: 'signIn',
-            chat: false,
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(32),
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: Column(children: [
+          Icon(AppBrand.icon, size: 48, color: AppColors.stone),
+          const SizedBox(height: 16),
+          Text('Sign in to ${AppBrand.name}', style: const TextStyle(fontFamily: appSerif, fontSize: 20)),
+          const SizedBox(height: 8),
+          const Text(
+            'Use the email address your administrator added.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13, color: Colors.black54),
+          ),
+          const SizedBox(height: 24),
+          if (_useEmail)
+            SizedBox(
+              width: 280,
+              child: AutofillGroup(
                 child: Column(children: [
-                  Icon(AppBrand.icon, size: 48, color: AppColors.stone),
-                  const SizedBox(height: 16),
-                  Text('Sign in to ${AppBrand.name}', style: const TextStyle(fontFamily: appSerif, fontSize: 20)),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Use the email address your administrator added.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 13, color: Colors.black54),
+                  TextField(
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.username],
+                    textInputAction: TextInputAction.next,
+                    decoration: const InputDecoration(labelText: 'Email'),
                   ),
-                  const SizedBox(height: 24),
-                  if (_useEmail)
-                    SizedBox(
-                      width: 280,
-                      child: AutofillGroup(
-                        child: Column(children: [
-                          TextField(
-                            controller: _email,
-                            keyboardType: TextInputType.emailAddress,
-                            autofillHints: const [AutofillHints.username],
-                            textInputAction: TextInputAction.next,
-                            decoration: const InputDecoration(labelText: 'Email'),
-                          ),
-                          const SizedBox(height: 10),
-                          TextField(
-                            controller: _password,
-                            obscureText: true,
-                            autofillHints: const [AutofillHints.password],
-                            onSubmitted: _busy ? null : (_) => _signIn(),
-                            decoration: const InputDecoration(labelText: 'Password'),
-                          ),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: TextButton(onPressed: _busy ? null : _reset, child: const Text('Set or forgot password?', style: TextStyle(fontSize: 12))),
-                          ),
-                          const SizedBox(height: 4),
-                          FilledButton.icon(style: style, onPressed: _busy ? null : _signIn, icon: icon, label: const Text('Sign In')),
-                        ]),
-                      ),
-                    )
-                  else
-                    FilledButton.icon(style: style, onPressed: _busy ? null : _google, icon: icon, label: const Text('Sign in with Google')),
-                  if (_message != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 360),
-                        child: Text(_message!, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600)),
-                      ),
-                    ),
-                  const SizedBox(height: 12),
-                  if (_googleWorks)
-                    TextButton(
-                      onPressed: _busy ? null : () => setState(() => _useEmail = !_useEmail),
-                      child: Text(_useEmail ? 'Use Google Sign-In instead' : 'Use email and password instead'),
-                    ),
-                  WhenOpen(child: TextButton(onPressed: () => Navigator.of(context).pushNamed('/start'), child: const Text('Start with your business'))),
-                  TextButton(onPressed: () => Navigator.of(context).pushNamed('/jobs'), child: const Text('Look for a job')),
-                  TextButton(onPressed: () => Navigator.of(context).pushNamed('/tenders'), child: const Text('Tenders')),
-                  TextButton(onPressed: () => launchUrl(Uri.parse(Env.docsUrl)), child: const Text('Help')),
-                  const PoweredByBadge(),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _password,
+                    obscureText: true,
+                    autofillHints: const [AutofillHints.password],
+                    onSubmitted: _busy ? null : (_) => _signIn(),
+                    decoration: const InputDecoration(labelText: 'Password'),
+                  ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(onPressed: _busy ? null : _reset, child: const Text('Set or forgot password?', style: TextStyle(fontSize: 12))),
+                  ),
+                  const SizedBox(height: 4),
+                  FilledButton.icon(style: style, onPressed: _busy ? null : _signIn, icon: icon, label: const Text('Sign In')),
                 ]),
               ),
+            )
+          else
+            FilledButton.icon(style: style, onPressed: _busy ? null : _google, icon: icon, label: const Text('Sign in with Google')),
+          if (_message != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 360),
+                child: Text(_message!, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600)),
+              ),
             ),
-          ),
-        ),
-      ]),
+          const SizedBox(height: 12),
+          if (_googleWorks)
+            TextButton(
+              onPressed: _busy ? null : () => setState(() => _useEmail = !_useEmail),
+              child: Text(_useEmail ? 'Use Google Sign-In instead' : 'Use email and password instead'),
+            ),
+          const PoweredByBadge(),
+        ]),
+      ),
     );
   }
 }

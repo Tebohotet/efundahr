@@ -7,6 +7,7 @@ import '../../models/jobs.dart';
 import '../../models/models.dart';
 import '../../models/status_book.dart';
 import '../../models/tenders.dart';
+import '../../widgets/account_menu.dart';
 import '../../widgets/common.dart';
 import '../payments/bank_details.dart';
 
@@ -17,6 +18,7 @@ class MyBidsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AdminSectionHost(
         title: 'My bids',
+        actions: const [PersonMenu()],
         help: 'myBids',
         child: StreamBuilder<User?>(
           stream: FirebaseAuth.instance.authStateChanges(),

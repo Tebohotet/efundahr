@@ -2,7 +2,7 @@
 
 Anybody can look and apply. You do not have to work at a business that uses eFundaHR.
 
-1. On the sign-in page, choose **Look for a job**. Or open a link that somebody sent you.
+1. Choose **Jobs** in the bar at the bottom. You do not have to sign in. Or open a link that somebody sent you.
 2. Open a job and choose **Apply**.
 3. No account? Choose **Make an account**, type your email address, and open the email to set a password. With a Google address you can sign in with Google straight away.
 4. Fill in the form, add the documents, and choose **Send application**. **Save for later** also works.

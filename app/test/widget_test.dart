@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:efundahr/features/auth/login_screen.dart';
 import 'package:efundahr/features/chat/chat_panel.dart';
 import 'package:efundahr/features/chat/chat_setup.dart';
 import 'package:efundahr/features/billing/plan_page.dart';
@@ -30,6 +31,7 @@ import 'package:efundahr/models/models.dart';
 import 'package:efundahr/models/tenders.dart';
 import 'package:efundahr/models/open_items.dart';
 import 'package:efundahr/models/status_book.dart';
+import 'package:efundahr/widgets/account_menu.dart';
 import 'package:efundahr/widgets/common.dart';
 import 'package:efunda_style/efunda_style.dart';
 import 'package:flutter/material.dart';
@@ -478,5 +480,36 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.tap(find.text('Work is done'));
     expect(sent?.id, 'c1');
+  });
+
+  testWidgets('signing in on a phone: only the details to sign in', (tester) async {
+    tester.view.physicalSize = const Size(340, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(theme: efundaTheme(), home: const Scaffold(body: LoginView())));
+    await tester.tap(find.text('Use email and password instead'));
+    await tester.pump();
+    expect(find.text('Password'), findsOneWidget);
+    for (final other in ['Look for a job', 'Tenders', 'Start with your business', 'Help']) {
+      expect(find.text(other), findsNothing, reason: other);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the person icon: log out only when somebody is signed in', (tester) async {
+    Future<void> open(String? name) async {
+      await tester.pumpWidget(MaterialApp(theme: efundaTheme(), home: Scaffold(key: ValueKey(name), body: AccountMenu(name: name))));
+      await tester.tap(find.byTooltip('Account menu'));
+      await tester.pumpAndSettle();
+    }
+
+    await open(null);
+    expect(find.text('You are not signed in'), findsOneWidget);
+    expect(find.text('Log out'), findsNothing);
+    await tester.tapAt(const Offset(700, 500));
+    await tester.pumpAndSettle();
+    await open('Zandi Demo');
+    expect(find.text('Zandi Demo'), findsOneWidget);
+    expect(find.text('Log out'), findsOneWidget);
   });
 }
