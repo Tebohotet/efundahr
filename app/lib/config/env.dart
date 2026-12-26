@@ -17,7 +17,7 @@ class Env {
   /// Must match functions/src/config.ts.
   static const String functionsRegion = 'africa-south1';
 
-  /// The two documentation sites. Change these when the custom domains are connected.
-  static const String docsUrl = 'https://efundahr-docs.web.app';
-  static const String developerUrl = 'https://efundahr-developer.web.app';
+  /// The two documentation sites, for dev or live. Change these when the custom domains are connected.
+  static const String docsUrl = appEnv == 'prod' ? 'https://efundahr-docs.web.app' : 'https://efundahr-dev-docs.web.app';
+  static const String developerUrl = appEnv == 'prod' ? 'https://efundahr-developer.web.app' : 'https://efundahr-dev-developer.web.app';
 }

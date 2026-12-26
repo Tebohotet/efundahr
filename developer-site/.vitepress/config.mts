@@ -1,5 +1,8 @@
 import { defineConfig } from 'vitepress'
 
+// GitHub builds the live sites from main. Every other build links to the dev sites.
+const live = process.env.APP_ENV === 'prod' || process.env.GITHUB_REF === 'refs/heads/main'
+
 export default defineConfig({
   title: 'eFundaHR Developer',
   description: 'Technical reference for eFundaHR: architecture, API, data model, statuses, logs and setup.',
@@ -18,7 +21,7 @@ export default defineConfig({
       { text: 'Design', link: '/design/style' },
       { text: 'Project Setup', link: '/setup/run-locally' },
       { text: 'Contributing', link: '/contributing/workflow' },
-      { text: 'User Docs', link: 'https://efundahr-docs.web.app' },
+      { text: 'User Docs', link: live ? 'https://efundahr-docs.web.app' : 'https://efundahr-dev-docs.web.app' },
     ],
     sidebar: [
       {

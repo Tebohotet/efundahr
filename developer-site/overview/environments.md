@@ -21,4 +21,6 @@ A third way needs no project at all: the [local emulators](/setup/run-locally).
 | User docs | `efundahr-docs.web.app` | `efundahr-dev-docs.web.app` |
 | Developer docs | `efundahr-developer.web.app` | `efundahr-dev-developer.web.app` |
 
-These are the planned names. Site names are unique across all of Firebase, so if one is taken, choose another and change it in `.firebaserc`, `app/lib/config/env.dart` and the two `config.mts` files. Custom domains are added in the Firebase console under Hosting.
+The links between the app and the two sites follow the same choice: only a build for live (`APP_ENV=prod`, or `main` on GitHub) links to the live sites.
+
+The live names are planned and do not exist yet. Site names are unique across all of Firebase, so if one is taken, choose another and change it in `.firebaserc`, `app/lib/config/env.dart` and the two `config.mts` files. Custom domains are added in the Firebase console under Hosting.
