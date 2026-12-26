@@ -24,8 +24,9 @@ class PricesPage extends StatelessWidget {
         title: 'Prices',
         intro: 'In rand a month, with VAT when we are registered. When businesses have a plan already, new prices need a day at least 30 days ahead.',
         fields: [
-          for (final m in moduleNames.entries) FieldSpec(m.key, m.value, required: true),
-          const FieldSpec('perPerson', 'For each active person', required: true, hint: 'Added to People and pay'),
+          const FieldSpec('company', 'For each business', required: true, hint: 'One price, whatever they use'),
+          for (final m in moduleNames.entries) FieldSpec(m.key, 'Extra for ${m.value}', required: true, hint: '0 when it is in the price for the business'),
+          const FieldSpec('perPerson', 'Extra for each active person', required: true, hint: 'Only with People and pay'),
           const FieldSpec('from', 'New prices from', isDate: true, hint: 'Only when you change a price'),
           const FieldSpec('sellerName', 'Our name on the invoice', required: true),
           const FieldSpec('sellerAddress', 'Our address', required: true),
@@ -38,8 +39,9 @@ class PricesPage extends StatelessWidget {
         function: 'savePrices',
         data: const {},
         initial: {
-          for (final m in moduleNames.keys) m: p == null ? null : _typed((now['modules'] as Map?)?[m]),
-          'perPerson': p == null ? null : _typed(now['perPersonCents']),
+          for (final m in moduleNames.keys) m: _typed((now['modules'] as Map?)?[m]),
+          'company': p == null ? '500' : _typed(now['companyCents']),
+          'perPerson': _typed(now['perPersonCents']),
           'sellerName': seller?['name'], 'sellerAddress': seller?['address'], 'sellerRegNo': seller?['regNo'], 'sellerVatNo': seller?['vatNo'], 'sellerBank': seller?['bank'],
           'signup': p?.signup == true ? 'yes' : 'no', 'termsUrl': p?.termsUrl,
         },

@@ -4,7 +4,7 @@ What your business pays for eFundaHR. Administrators find it in the account menu
 
 ## What it costs
 
-A price a month for each [part you use](/admin/company-details#parts-you-use), and with People and pay a price for each **active** person. You see the next invoice as it looks today.
+One price a month for your business. There can be an extra price for a [part you use](/admin/company-details#parts-you-use), or for each **active** person with People and pay. The page shows all prices, and the next invoice as it looks today.
 
 Prices change at least 30 days after you can see it here.
 

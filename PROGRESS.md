@@ -4,6 +4,23 @@ Nothing counts as working until you have tried it in the running app.
 
 ✅ tested by an automated test · 🟡 built, try it by hand · ⚠️ known gap
 
+## Step 8a: contracts, finished work, proof of payment, one price (2026-12-26)
+
+- ✅ 149 server tests here. 🟡 Expected on your computer: 149 server, 28 rules, 29 app, 7 look
+
+### Then try
+
+Stop the emulators, start them again and run `npm run seed`. Ben has a contract, and sent the work of last month.
+
+- 🟡 `ben@demo.test`: **My bids**, **Contracts and money**. Add a photo to the work. Send the same month again: it is refused.
+- 🟡 `hr@demo.test`: account menu, **Payments**, **Contracts and work**, the work of Ben, **Yes, it was done**.
+- 🟡 `approver@demo.test`: approve that payment. `buyer` and `boss` cannot: they chose Ben.
+- 🟡 `payroll@demo.test`: **Make a bank file**, **It is paid**, open the payment, **Payment slip**, **Add the proof**.
+- 🟡 `ben@demo.test`: **Contracts and money**: the slip and the proof are there.
+- 🟡 `buyer@demo.test`: a new contract for West Coast Stationery, **Send for approval**. `hr` approves it. `buyer`: **Write down work**.
+- 🟡 `staff@demo.test`: **Prices** shows R500 for each business.
+- ⚠️ No signing in the app, deposits, or prices that go up by themselves. Drivers and vehicles come in step 8b.
+
 ## Step 7: sign-up, plans and our own fees (2026-12-26)
 
 - ✅ 142 server tests here. 🟡 Expected on your computer: 142 server, 27 rules, 27 app, 7 look

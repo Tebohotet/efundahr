@@ -5,9 +5,16 @@
     "summary": "The yearly tax certificates for employees and the reconciliation for SARS."
   },
   {
-    "title": "Payment requests: refunds and suppliers",
+    "title": "Drivers, vehicles and staff transport",
     "status": "next",
-    "summary": "Request, papers, payee check, approval and proof of payment. Starts with refunds from Ilapha."
+    "summary": "Licences, permits and roadworthy papers of a transport company with their last day, and who is picked up when for every shift."
+  },
+  {
+    "date": "2026-12-26",
+    "title": "Contracts, finished work and proof of payment",
+    "status": "testing",
+    "summary": "A contract with a supplier, work that somebody must confirm before there is a payment, a payment slip, and the proof of the bank. Also one price a month for each business.",
+    "nextSteps": "Try it with ben, hr, approver and payroll on the emulators."
   },
   {
     "date": "2026-12-26",

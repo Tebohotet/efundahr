@@ -10,6 +10,8 @@ export const NOTICE_DAYS = 30;
 export const VAT_PERCENT = 15;
 
 export interface Prices {
+  /** For the business itself, whatever it uses. Missing in prices from before this existed. */
+  companyCents?: number;
   /** Cents a month, VAT included when we are registered for VAT. */
   modules: Record<Module, number>;
   /** For every active person, when "People and pay" is on. */
@@ -29,7 +31,8 @@ export interface InvoiceLine {
   cents: number;
 }
 export function linesFor(p: Prices, modules: Module[], people: number): InvoiceLine[] {
-  const out = MODULES.filter((m) => modules.includes(m) && p.modules[m] > 0).map((m) => ({ label: `${MODULE_NAMES[m]}, 1 month`, cents: p.modules[m] }));
+  const out: InvoiceLine[] = p.companyCents ? [{ label: 'eFundaHR, 1 month', cents: p.companyCents }] : [];
+  out.push(...MODULES.filter((m) => modules.includes(m) && p.modules[m] > 0).map((m) => ({ label: `${MODULE_NAMES[m]}, 1 month`, cents: p.modules[m] })));
   if (modules.includes('hr') && people > 0 && p.perPersonCents > 0) out.push({ label: `${people} active ${people === 1 ? 'person' : 'people'}, 1 month`, cents: people * p.perPersonCents });
   return out;
 }

@@ -109,7 +109,8 @@ export function useFakes(): void {
     collection,
     collectionGroup: (name: string) => {
       const group = (filters: ((d: Data) => boolean)[]): any => ({
-        where: (f: string, _op: string, v: any) => group([...filters, (d) => d[f] === v]),
+        where: (f: string, op: string, v: any) => group([...filters, (d) => (op === '<=' ? d[f] != null && d[f] <= v : d[f] === v)]),
+        limit: () => group(filters),
         get: async () => ({ docs: [...store.keys()].filter((k) => k.split('/').at(-2) === name).map(snap).filter((d) => filters.every((x) => x(d.data()!))) }),
       });
       return group([]);

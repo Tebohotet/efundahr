@@ -65,13 +65,16 @@ class BidCard extends StatelessWidget {
         if (b.status == 'awarded')
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: FilledButton(
-              onPressed: () async {
-                final r = await editPayeeBank(context, {'bidId': b.id}, '${b.map('company')?['name'] ?? ''}');
-                if (r != null && context.mounted) say(context, 'Sent. The business checks them before it pays.');
-              },
-              child: const Text('Add or change my bank details'),
-            ),
+            child: Wrap(spacing: 8, runSpacing: 8, children: [
+              FilledButton(onPressed: () => Navigator.of(context).pushNamed('/money'), child: const Text('Contracts and money')),
+              OutlinedButton(
+                onPressed: () async {
+                  final r = await editPayeeBank(context, {'bidId': b.id}, '${b.map('company')?['name'] ?? ''}');
+                  if (r != null && context.mounted) say(context, 'Sent. The business checks them before it pays.');
+                },
+                child: const Text('Add or change my bank details'),
+              ),
+            ]),
           ),
         if (can)
           Padding(

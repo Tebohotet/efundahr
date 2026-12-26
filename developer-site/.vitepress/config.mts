@@ -13,14 +13,21 @@ export default defineConfig({
   themeConfig: {
     logo: { light: '/logo-light.svg', dark: '/logo-dark.svg' },
     siteTitle: false,
+    // At most seven entries, or they do not fit on a laptop. Put more pages in a group.
     nav: [
-      { text: 'Overview', link: '/overview/architecture' },
-      { text: 'API', link: '/api/overview' },
-      { text: 'Reference', link: '/reference/data-model' },
-      { text: 'Plug and Play', link: '/plug-and-play/new-company' },
-      { text: 'Design', link: '/design/style' },
-      { text: 'Project Setup', link: '/setup/run-locally' },
-      { text: 'Contributing', link: '/contributing/workflow' },
+      { text: 'Overview', link: '/overview/architecture', activeMatch: '^/overview/' },
+      { text: 'API', link: '/api/overview', activeMatch: '^/api/' },
+      { text: 'Reference', link: '/reference/data-model', activeMatch: '^/reference/' },
+      { text: 'Plug and Play', link: '/plug-and-play/new-company', activeMatch: '^/plug-and-play/' },
+      {
+        text: 'Project',
+        activeMatch: '^/(setup|design|contributing)/',
+        items: [
+          { text: 'Setup', link: '/setup/run-locally', activeMatch: '^/setup/' },
+          { text: 'Design', link: '/design/style', activeMatch: '^/design/' },
+          { text: 'Contributing', link: '/contributing/workflow', activeMatch: '^/contributing/' },
+        ],
+      },
       { text: 'User Docs', link: live ? 'https://efundahr-docs.web.app' : 'https://efundahr-dev-docs.web.app' },
     ],
     sidebar: [

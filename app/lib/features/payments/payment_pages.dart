@@ -10,6 +10,7 @@ import '../../models/status_book.dart';
 import '../../services/save_file.dart';
 import '../../services/uploads.dart';
 import '../../widgets/common.dart';
+import 'contract_pages.dart';
 import 'payee_pages.dart';
 
 /// Invoices of suppliers, and refunds. What waits is on top.
@@ -73,6 +74,11 @@ class PaymentsPage extends StatelessWidget {
             return ListView(padding: const EdgeInsets.all(20), children: [
               Wrap(spacing: 8, runSpacing: 8, children: [
                 if (preparesPayments(me)) FilledButton.icon(onPressed: () => edit(context, me), icon: const Icon(Icons.add, size: 18), label: const Text('New payment')),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ContractsPage(me: me))),
+                  icon: const Icon(Icons.handshake_outlined, size: 18),
+                  label: const Text('Contracts and work'),
+                ),
                 if (seesPayees(me))
                   OutlinedButton.icon(
                     onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PayeesPage(me: me))),
@@ -114,6 +120,12 @@ class PaymentsPage extends StatelessWidget {
           },
         ),
       );
+}
+
+/// Our own slip of a payment. For the business and for the supplier.
+Future<void> saveSlip(BuildContext context, Map<String, dynamic> ids) async {
+  final f = await runChange(context, 'openPaymentSlip', ids);
+  if (f != null && context.mounted) await saveFile(context, f);
 }
 
 class PaymentFileCard extends StatelessWidget {
@@ -183,6 +195,13 @@ class _PaymentPageState extends State<PaymentPage> {
     if (f != null) await runChange(context, 'addMoneyFile', {'tenantId': me.tenantId, 'area': 'payments', 'id': widget.paymentId, ...f}, done: 'Added.');
   }
 
+  Future<void> _addProof() async {
+    final f = await uploadFile(context, 'tenants/${me.tenantId}/payments/${widget.paymentId}', 'proof', () => setState(() => _uploading = true));
+    if (!mounted) return;
+    setState(() => _uploading = false);
+    if (f != null) await runChange(context, 'addPaymentProof', {..._ids, ...f}, done: 'Added.');
+  }
+
   Future<void> _why(String title, String function, String label, Map<String, dynamic> data, String action, [String key = 'reason']) =>
       FormDialog.show(context, FormDialog(title: title, fields: [FieldSpec(key, label, required: true, lines: 2)], function: function, data: {..._ids, ...data}, action: action));
 
@@ -210,7 +229,7 @@ class _PaymentPageState extends State<PaymentPage> {
               Wrap(spacing: 8, runSpacing: 8, children: [
                 if (draft && prepares) ...[
                   FilledButton(onPressed: () => runChange(context, 'submitPayment', _ids, done: 'Sent for approval.'), child: const Text('Send for approval')),
-                  OutlinedButton(onPressed: () => PaymentsPage.edit(context, me, payment: x), child: const Text('Change')),
+                  if (x.text('workId').isEmpty) OutlinedButton(onPressed: () => PaymentsPage.edit(context, me, payment: x), child: const Text('Change')),
                 ],
                 if (x.status == 'submitted' && approvesPayments(me)) ...[
                   FilledButton(
@@ -225,6 +244,7 @@ class _PaymentPageState extends State<PaymentPage> {
                 ],
                 if (prepares && x.text('fileId').isEmpty && ['draft', 'submitted', 'approved'].contains(x.status))
                   TextButton(onPressed: () => _why('Cancel this payment?', 'cancelPayment', 'Reason', const {}, 'Cancel the payment'), child: const Text('Cancel the payment')),
+                if (x.status == 'paid') FilledButton.icon(onPressed: () => saveSlip(context, _ids), icon: const Icon(Icons.download_outlined, size: 18), label: const Text('Payment slip')),
                 if (x.status == 'paid' && me.isAdmin)
                   TextButton(onPressed: () => _why('The bank sent it back', 'paymentReturned', 'What the bank wrote', const {}, 'Save'), child: const Text('The bank sent it back')),
               ]),
@@ -248,9 +268,27 @@ class _PaymentPageState extends State<PaymentPage> {
                   alignment: Alignment.centerLeft,
                   child: OutlinedButton.icon(onPressed: _uploading ? null : _addFile, icon: const Icon(Icons.upload_file, size: 18), label: Text(_uploading ? 'Uploading...' : 'Add a document')),
                 ),
+              if (x.status == 'paid') ...[
+                const SizedBox(height: 24),
+                const SectionLabel(numeral: 'III', title: 'Proof of the bank'),
+                const Text('Add the proof of payment that your bank gives. A supplier with a login can open it.'),
+                const SizedBox(height: 8),
+                for (final (i, n) in x.proofNames.indexed)
+                  AdminMenuCard(icon: Icons.visibility_outlined, title: n, subtitle: 'Open', onTap: () => openFrom(context, me.email, n, 'openPaymentSlip', {..._ids, 'proof': i})),
+                if (makesFiles(me))
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(onPressed: _uploading ? null : _addProof, icon: const Icon(Icons.upload_file, size: 18), label: Text(_uploading ? 'Uploading...' : 'Add the proof')),
+                  ),
+              ],
+              if (x.text('contractId').isNotEmpty) ...[
+                const SizedBox(height: 24),
+                SectionLabel(numeral: x.status == 'paid' ? 'IV' : 'III', title: 'Contract'),
+                AdminMenuCard(icon: Icons.handshake_outlined, title: x.text('contract'), subtitle: 'What was agreed, and the work', onTap: () => ContractPage.open(context, me, x.text('contractId'))),
+              ],
               if (seesPayees(me)) ...[
                 const SizedBox(height: 24),
-                const SectionLabel(numeral: 'III', title: 'Who gets it'),
+                SectionLabel(numeral: ['III', 'IV', 'V'][(x.status == 'paid' ? 1 : 0) + (x.text('contractId').isNotEmpty ? 1 : 0)], title: 'Who gets it'),
                 Loaded<JobData?>(
                   source: 'PaymentPage',
                   stream: Repository.payee(me.tenantId, x.text('payeeId')),

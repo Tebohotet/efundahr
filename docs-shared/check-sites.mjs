@@ -25,6 +25,8 @@ function pages(dir, base = dir) {
 for (const site of ['docs-site', 'developer-site']) {
   const config = read(`${site}/.vitepress/config.mts`);
   const [nav, sidebar] = config.split('sidebar: [');
+  const entries = (nav.split('nav: [')[1].match(/^ {6}\{/gm) ?? []).length;
+  if (entries > 7) problems.push(`${site}: ${entries} entries in the top menu do not fit on a laptop. Use at most 7 and put the rest in a group.`);
   const links = (s) => [...s.matchAll(/link: '(\/[^']+)'/g)].map((m) => m[1]);
   for (const l of [...links(nav), ...links(sidebar), ...links(read(`${site}/index.md`).replace(/link: (\/\S+)/g, "link: '$1'"))]) {
     if (!existsSync(join(root, site, `${l}.md`))) problems.push(`${site}: the menu links to ${l}, but there is no such page.`);

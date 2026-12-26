@@ -136,6 +136,28 @@ Group name in code: `bid`
 | `unsuccessful` | Not successful | Another bid was chosen, or this one did not meet the requirements. | nothing (final) |
 | `stopped` | Tender cancelled | The business stopped this tender. | nothing (final) |
 
+## contract
+
+Group name in code: `contract`
+
+| Status | Shown as | Meaning | Can become |
+| --- | --- | --- | --- |
+| `draft` | Draft | Being prepared. The supplier does not see it. | `submitted`, `stopped` |
+| `submitted` | Waiting for approval | An administrator who did not prepare it must approve it or send it back. | `active`, `draft`, `stopped` |
+| `active` | Running | Work can be sent, confirmed and paid. | `ended`, `stopped` |
+| `ended` | Ended | The last day is over. Work from before the end can still be sent for 60 days. | nothing (final) |
+| `stopped` | Stopped | Stopped before the end. Work from before that day can still be sent for 60 days. | nothing (final) |
+
+## work
+
+Group name in code: `work`
+
+| Status | Shown as | Meaning | Can become |
+| --- | --- | --- | --- |
+| `waiting` | Waiting for a check | The supplier says that it is done. Somebody of the business must confirm it. | `confirmed`, `rejected` |
+| `confirmed` | Confirmed | It was done. There is a payment for it. | `waiting` |
+| `rejected` | Not confirmed | Not done, or not as agreed, with a reason. It can be sent again. | nothing (final) |
+
 ## payee
 
 Group name in code: `payee`

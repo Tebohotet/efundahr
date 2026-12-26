@@ -29,7 +29,7 @@ Until the closing time you can send your bid again, or choose **Take back** unde
 - **After it:** two people open all bids together. You get a message. Then the business can write to you in the [chat](/chat/messages).
 - **With the award:** every bidder gets an answer. Not chosen because something was missing? Then you see what.
 
-**Chosen?** Under **My bids**, choose **Add or change my bank details**. The business checks them before it pays.
+**Chosen?** Under **My bids**, choose **Add or change my bank details**. The business checks them before it pays. Then see [Getting paid as a supplier](/payments/for-suppliers).
 
 Bids that were not chosen are deleted after one year.
 

@@ -9,11 +9,13 @@ import '../../data/repository.dart';
 import '../../models/hours.dart';
 import '../../models/jobs.dart';
 import '../../models/models.dart';
+import '../../models/payments.dart';
 import '../../models/status_book.dart';
 import '../../models/tenders.dart';
 import '../../services/hr_api.dart';
 import '../../services/uploads.dart';
 import '../../widgets/common.dart';
+import '../payments/contract_pages.dart';
 import '../jobs/job_pages.dart';
 import '../people/invite_link.dart';
 import 'public_tenders.dart';
@@ -294,6 +296,20 @@ class _TenderPageState extends State<TenderPage> {
                   await _run(runChange(context, 'decideAward', {..._ids, 'bidId': award['bidId'], 'approve': true}, done: 'Awarded.'));
                 }
               }, onBack: () => _form('Send it back', 'decideAward', const [FieldSpec('note', 'What must change', required: true, lines: 2)], 'Send back', data: {'bidId': award['bidId'], 'approve': false})),
+              if (status == 'awarded' && award != null && runs && preparesPayments(widget.me))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: FilledButton.icon(
+                      onPressed: () => ContractsPage.edit(context, widget.me, from: {
+                        'payeeId': 'b_${'${award['bidId']}'.split('_').last}', 'tender': t.text('number'), 'title': t.text('title'), 'what': t.text('description'), 'price': typed(award['priceCents']), 'unit': 'job',
+                      }),
+                      icon: const Icon(Icons.handshake_outlined, size: 18),
+                      label: const Text('Make the contract'),
+                    ),
+                  ),
+                ),
               for (final b in bids)
                 BidderCard(
                   b: b,

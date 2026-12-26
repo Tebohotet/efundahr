@@ -91,6 +91,18 @@ export const STATUSES = {
     unsuccessful: { label: 'Not successful', tone: 'outline', help: 'Another bid was chosen, or this one did not meet the requirements.', next: [] },
     stopped: { label: 'Tender cancelled', tone: 'red', help: 'The business stopped this tender.', next: [] },
   },
+  contract: {
+    draft: { label: 'Draft', tone: 'outline', help: 'Being prepared. The supplier does not see it.', next: ['submitted', 'stopped'] },
+    submitted: { label: 'Waiting for approval', tone: 'brass', help: 'An administrator who did not prepare it must approve it or send it back.', next: ['active', 'draft', 'stopped'] },
+    active: { label: 'Running', tone: 'sage', help: 'Work can be sent, confirmed and paid.', next: ['ended', 'stopped'] },
+    ended: { label: 'Ended', tone: 'outline', help: 'The last day is over. Work from before the end can still be sent for 60 days.', next: [] },
+    stopped: { label: 'Stopped', tone: 'red', help: 'Stopped before the end. Work from before that day can still be sent for 60 days.', next: [] },
+  },
+  work: {
+    waiting: { label: 'Waiting for a check', tone: 'brass', help: 'The supplier says that it is done. Somebody of the business must confirm it.', next: ['confirmed', 'rejected'] },
+    confirmed: { label: 'Confirmed', tone: 'sage', help: 'It was done. There is a payment for it.', next: ['waiting'] },
+    rejected: { label: 'Not confirmed', tone: 'red', help: 'Not done, or not as agreed, with a reason. It can be sent again.', next: [] },
+  },
   payee: {
     active: { label: 'Active', tone: 'sage', help: 'Can be paid when the bank details are checked.', next: ['blocked'] },
     blocked: { label: 'Blocked', tone: 'red', help: 'Nothing is paid to this supplier or person.', next: ['active'] },

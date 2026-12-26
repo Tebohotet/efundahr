@@ -13,16 +13,35 @@ export default defineConfig({
   themeConfig: {
     logo: { light: '/logo-light.svg', dark: '/logo-dark.svg' },
     siteTitle: false,
+    // At most seven entries, or they do not fit on a laptop. Put more pages in a group.
     nav: [
-      { text: 'Getting Started', link: '/getting-started/signing-in' },
-      { text: 'People', link: '/people/adding-people' },
-      { text: 'Jobs', link: '/jobs/applying' },
-      { text: 'Tenders', link: '/tenders/bidding' },
-      { text: 'Payments', link: '/payments/paying' },
-      { text: 'Payroll', link: '/payroll/pay-runs' },
-      { text: 'Help & Chat', link: '/chat/help-panel' },
-      { text: 'Administrators', link: '/admin/access-and-roles' },
-      { text: 'Security & Activity Log', link: '/security/activity-log' },
+      { text: 'Start', link: '/getting-started/signing-in', activeMatch: '^/getting-started/' },
+      {
+        text: 'HR',
+        activeMatch: '^/(people|jobs|payroll)/',
+        items: [
+          { text: 'People', link: '/people/adding-people', activeMatch: '^/people/' },
+          { text: 'Jobs', link: '/jobs/applying', activeMatch: '^/jobs/' },
+          { text: 'Payroll', link: '/payroll/pay-runs', activeMatch: '^/payroll/' },
+        ],
+      },
+      {
+        text: 'Tenders & Payments',
+        activeMatch: '^/(tenders|payments)/',
+        items: [
+          { text: 'Tenders', link: '/tenders/bidding', activeMatch: '^/tenders/' },
+          { text: 'Payments', link: '/payments/paying', activeMatch: '^/payments/' },
+        ],
+      },
+      { text: 'Help & Chat', link: '/chat/help-panel', activeMatch: '^/chat/' },
+      {
+        text: 'Admin',
+        activeMatch: '^/(admin|security)/',
+        items: [
+          { text: 'Access and settings', link: '/admin/access-and-roles', activeMatch: '^/admin/' },
+          { text: 'Security & Activity Log', link: '/security/activity-log', activeMatch: '^/security/' },
+        ],
+      },
       { text: 'Developer Docs', link: live ? 'https://efundahr-developer.web.app' : 'https://efundahr-dev-developer.web.app' },
     ],
     sidebar: [
@@ -63,7 +82,9 @@ export default defineConfig({
         text: 'Payments',
         items: [
           { text: 'Paying suppliers and refunds', link: '/payments/paying' },
+          { text: 'Contracts and finished work', link: '/payments/contracts' },
           { text: 'Suppliers and bank details', link: '/payments/suppliers' },
+          { text: 'Getting paid as a supplier', link: '/payments/for-suppliers' },
           { text: 'Getting money from a business', link: '/payments/getting-money' },
         ],
       },

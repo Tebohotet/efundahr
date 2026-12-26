@@ -107,6 +107,8 @@ service cloud.firestore {
       match /payees/{s} { allow read: if hasRole(t, ['admin', 'buyer', 'payroll']); allow write: if false; }
       match /payeeBanks/{s} { allow read, write: if false; }
       match /payments/{p} { allow read: if hasRole(t, ['admin', 'buyer', 'approver', 'payroll']); allow write: if false; }
+      match /contracts/{c} { allow read: if hasRole(t, ['admin', 'buyer', 'approver', 'payroll']); allow write: if false; }
+      match /work/{w} { allow read: if hasRole(t, ['admin', 'buyer', 'approver', 'payroll']); allow write: if false; }
       match /paymentFiles/{f} { allow read: if hasRole(t, ['admin', 'buyer', 'approver', 'payroll']); allow write: if false; }
       // What the business owes eFundaHR. Totals only, no people, so staff may read it too.
       match /invoices/{i} { allow read: if hasRole(t, ['admin', 'viewer']) || isPlatformAdmin(); allow write: if false; }

@@ -113,6 +113,15 @@ class Repository {
   static Stream<List<JobData>> payments(String t) => _rows('tenants/$t/payments', 'number');
   static Stream<JobData?> payment(String t, String id) => _row('tenants/$t/payments/$id');
   static Stream<List<JobData>> paymentFiles(String t) => _rows('tenants/$t/paymentFiles', 'number');
+  static Stream<List<JobData>> contracts(String t) => _rows('tenants/$t/contracts', 'number');
+  static Stream<JobData?> contract(String t, String id) => _row('tenants/$t/contracts/$id');
+
+  /// Finished work, of the business or of one contract. The newest first.
+  static Stream<List<JobData>> work(String t, [String? contractId]) => _db
+      .collection('tenants/$t/work')
+      .where(contractId == null ? 'status' : 'contractId', isEqualTo: contractId ?? 'waiting')
+      .snapshots()
+      .map((s) => [for (final d in s.docs) JobData(d.id, d.data())]..sort((a, b) => b.text('to').compareTo(a.text('to'))));
   static Stream<List<JobData>> payees(String t) => _rows('tenants/$t/payees', 'number').map((all) => all..sort((a, b) => a.text('name').toLowerCase().compareTo(b.text('name').toLowerCase())));
   static Stream<JobData?> payee(String t, String id) => _row('tenants/$t/payees/$id');
 

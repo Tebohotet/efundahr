@@ -23,12 +23,23 @@ if (process.env.FIRESTORE_EMULATOR_HOST || process.env.FIREBASE_AUTH_EMULATOR_HO
 }
 const keyFile = process.env.GOOGLE_APPLICATION_CREDENTIALS;
 if (!keyFile) throw new Error('Set GOOGLE_APPLICATION_CREDENTIALS to the service-account key file.');
-const keyProject = JSON.parse(readFileSync(keyFile, 'utf8')).project_id;
+const { project_id: keyProject, client_email: account } = JSON.parse(readFileSync(keyFile, 'utf8'));
 if (keyProject !== o.project) throw new Error(`The key file is for "${keyProject}", not "${o.project}".`);
 
 initializeApp({ credential: applicationDefault(), projectId: o.project });
 const auth = getAuth();
-const user = await auth.getUserByEmail(o.email.trim().toLowerCase());
+const user = await auth.getUserByEmail(o.email.trim().toLowerCase()).catch((e) => {
+  if (e.code === 'auth/user-not-found') {
+    console.error(`${o.email} has no account in ${o.project}. Add it first: Firebase console, Authentication, Users, Add user.`);
+  } else if (e.code === 'auth/insufficient-permission') {
+    console.error(`The key belongs to ${account}. That account may not manage users in ${o.project}.
+Open https://console.cloud.google.com/iam-admin/iam?project=${o.project}
+Give ${account} the role "Firebase Authentication Admin", wait two minutes and run this again.`);
+  } else {
+    console.error(`${e.code ?? ''} ${e.message}`);
+  }
+  process.exit(1);
+});
 const claims = { ...(user.customClaims ?? {}) };
 if (o.remove === 'yes') delete claims.platformAdmin;
 else claims.platformAdmin = true;

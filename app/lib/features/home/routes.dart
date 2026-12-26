@@ -5,6 +5,7 @@ import '../chat/chat_setup.dart';
 import '../jobs/my_applications.dart';
 import '../jobs/public_jobs.dart';
 import '../payments/bank_details.dart';
+import '../payments/my_money.dart';
 import '../people/invite_link.dart';
 import '../tenders/my_bids.dart';
 import '../tenders/public_tenders.dart';
@@ -18,6 +19,7 @@ Route<Object>? appRoute(RouteSettings settings) {
     ['tenders'] => const PublicTendersPage(),
     ['tenders', final id] => PublicTenderPage(tenderId: id),
     ['bids'] => const MyBidsPage(),
+    ['money'] => const MyMoneyPage(),
     ['bank', final token] => PayLinkPage(token: token),
     ['start'] => const StartBusinessPage(),
     ['applications'] => const MyApplicationsPage(),

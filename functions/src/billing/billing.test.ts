@@ -14,7 +14,7 @@ const code = (c: string) => (e: { code?: string }) => e.code === c;
 const as = (uid: string, fn: unknown, data = {}, verified = true) => call(fn, uid, data, { email: `${uid}@x.test`, email_verified: verified });
 const staff = (fn: unknown, data = {}) => call(fn, 'staff1', data, { platformAdmin: true });
 const PRICES = {
-  hr: '200', procurement: '150', payments: '0', perPerson: '10', signup: 'yes', termsUrl: 'https://x.test/terms',
+  company: '0', hr: '200', procurement: '150', payments: '0', perPerson: '10', signup: 'yes', termsUrl: 'https://x.test/terms',
   sellerName: 'eFundaSA (Pty) Ltd', sellerAddress: '1 Demo Street', sellerBank: 'FNB 62000000000, branch 250655',
 };
 const NEW = { name: 'Bakery', adminName: 'Anna', modules: ['hr', 'procurement'], agree: true };
@@ -49,6 +49,7 @@ test('prices: parts, people, VAT inside, and the last day of a month', () => {
   assert.deepEqual(linesFor(p, ['procurement'], 3).map((l) => l.cents), [150_00]);
   assert.equal(vatIn(115_00), 15_00);
   assert.deepEqual([nextMonth('2027-01-31', 31), nextMonth('2027-02-28', 31), nextMonth('2026-12-15', 15)], ['2027-02-28', '2027-03-31', '2027-01-15']);
+  assert.deepEqual(linesFor({ companyCents: 500_00, modules: { hr: 0, procurement: 0, payments: 0 }, perPersonCents: 0 }, ['hr', 'payments'], 40), [{ label: 'eFundaHR, 1 month', cents: 500_00 }]);
   const doc = { current: p, next: { ...p, perPersonCents: 12_00, from: '2027-02-01' } };
   assert.deepEqual([pricesOn(doc, '2027-01-31').perPersonCents, pricesOn(doc, '2027-02-01').perPersonCents], [10_00, 12_00]);
 });

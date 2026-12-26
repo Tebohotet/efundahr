@@ -19,6 +19,8 @@ export { decideAward, proposeAward, scoreBid, setBidAside, tenderReview } from '
 export { addTenderFile, answerQuestion, listTenders, openBids, openTenderFile, removeTenderFile, saveTender, setTenderStatus } from './procurement/tenders';
 export { addMoneyFile, decidePayeeBank, openMoneyFile, openPayeeBank, savePayee, savePayeeBank, setPayeeStatus } from './payments/payees';
 export { cancelPayment, closePaymentFile, decidePayment, makePaymentFile, paymentReturned, savePayment, submitPayment } from './payments/payments';
+export { addWorkFile, contractsNightly, decideWork, myContracts, openWorkFile, saveContract, saveWork, setContract } from './payments/contracts';
+export { addPaymentProof, openPaymentSlip } from './payments/slip';
 export { createPayLink, openPayLink, savePayLinkBank } from './payments/refunds';
 export { billingNightly, billingOverview, checkInvoice, closeInvoice, openInvoice, payInvoice, paystackHook, savePrices, setBilling, setSubscription, startBusiness } from './billing/billing';
 export { countHelpdeskWork } from './hours/proof';

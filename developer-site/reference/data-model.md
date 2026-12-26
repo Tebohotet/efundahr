@@ -103,9 +103,9 @@ And `tenants/{t}/jobs`. See [Jobs](/overview/jobs).
 
 And `tenants/{t}/invoices`, and the fields `billing` and `suspendedFor` of a business. See [Plans and fees](/overview/billing).
 
-## `payees`, `payeeBanks`, `payments`, `paymentFiles`, `payLinks`
+## `payees`, `payeeBanks`, `payments`, `paymentFiles`, `contracts`, `work`, `payLinks`
 
-The first four are under `tenants/{t}`. See [Payments](/overview/payments).
+All but the last are under `tenants/{t}`. See [Payments](/overview/payments).
 
 ## `publicTenders`, `tenderInvites`, `bids`
 

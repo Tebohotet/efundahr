@@ -13,6 +13,7 @@ It makes a file. You load it into your own bank and release it there.
 3. **Make a bank file.** An administrator or payroll officer. All approved payments with [checked bank details](/payments/suppliers#checking-bank-details) are in it.
 4. **Release it in your bank.**
 5. **Say that it is paid.** Choose **It is paid** on the bank file. A supplier who won a tender gets a message.
+6. **Keep the proof.** Open the payment for the [payment slip](/payments/contracts#proof-that-it-was-paid), and add the proof of your bank.
 
 ## Who may approve
 
@@ -26,6 +27,7 @@ Somebody who did not prepare the payment, and did not help to choose the supplie
 | The same amount for the same supplier | Shows it in red |
 | Together more than the tenders were awarded for | Shows it in red |
 | No invoice with it | Shows it in red |
+| A running [contract](/payments/contracts), but no confirmed work | Shows it in red |
 
 ## When something goes wrong
 

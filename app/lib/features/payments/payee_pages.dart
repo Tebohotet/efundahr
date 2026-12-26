@@ -182,7 +182,19 @@ class _PayeePageState extends State<PayeePage> {
       );
 }
 
-/// Invoices and bank letters. Opened inside the app, and logged.
+/// Shows a file that a function gives, with the reader's address over it.
+Future<void> openFrom(BuildContext context, String email, String name, String function, Map<String, dynamic> data) => openSecureDoc(
+      context,
+      title: name,
+      details: '',
+      watermark: '$email ${DateTime.now().toString().substring(0, 16)}',
+      load: () async {
+        final d = await HrApi.call(function, data);
+        return DocBytes(base64Decode(d['data'] as String), '${d['type']}', '${d['name']}');
+      },
+    );
+
+/// Invoices, bank letters and signed contracts. Opened inside the app, and logged.
 class MoneyFiles extends StatelessWidget {
   const MoneyFiles({super.key, required this.me, required this.area, required this.id, required this.names});
   final Member me;
@@ -196,16 +208,7 @@ class MoneyFiles extends StatelessWidget {
             icon: Icons.visibility_outlined,
             title: n,
             subtitle: 'Open',
-            onTap: () => openSecureDoc(
-              context,
-              title: n,
-              details: '',
-              watermark: '${me.email} ${DateTime.now().toString().substring(0, 16)}',
-              load: () async {
-                final d = await HrApi.call('openMoneyFile', {'tenantId': me.tenantId, 'area': area, 'id': id, 'index': i});
-                return DocBytes(base64Decode(d['data'] as String), '${d['type']}', '${d['name']}');
-              },
-            ),
+            onTap: () => openFrom(context, me.email, n, 'openMoneyFile', {'tenantId': me.tenantId, 'area': area, 'id': id, 'index': i}),
           ),
       ]);
 }

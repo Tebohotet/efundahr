@@ -313,7 +313,7 @@ export const savePrices = onCall(async (req) => {
     if (v === null) throw new HttpsError('invalid-argument', `${label} looks like 250 or 249.50. Free is 0.`);
     return v;
   };
-  const prices: Prices = { modules: Object.fromEntries(MODULES.map((m) => [m, cents(m, 'A price')])) as Record<Module, number>, perPersonCents: cents('perPerson', 'The price for each person') };
+  const prices: Prices = { companyCents: cents('company', 'The price for each business'), modules: Object.fromEntries(MODULES.map((m) => [m, cents(m, 'A price')])) as Record<Module, number>, perPersonCents: cents('perPerson', 'The price for each person') };
   const seller: Seller = { name: str(p.sellerName, 'Our name', 2, 150), address: str(p.sellerAddress, 'Our address', 5, 300), regNo: optStr(p.sellerRegNo, 'Registration number', 20), vatNo: optStr(p.sellerVatNo, 'VAT number', 20), bank: str(p.sellerBank, 'Our bank account', 10, 300) };
   if (seller.vatNo && !/^4\d{9}$/.test(seller.vatNo)) throw new HttpsError('invalid-argument', 'A VAT number is 4 followed by 9 digits.');
   const signup = oneOf(p.signup, 'Sign-up', ['yes', 'no']) === 'yes';
@@ -324,9 +324,9 @@ export const savePrices = onCall(async (req) => {
   await db.runTransaction(async (tx) => {
     const old = (await tx.get(pricesRef())).data() as PriceDoc | undefined;
     const now = old ? pricesOn(old, today) : null;
-    const plain = (x: Prices) => JSON.stringify([MODULES.map((m) => x.modules[m] ?? 0), x.perPersonCents]);
+    const plain = (x: Prices) => JSON.stringify([x.companyCents ?? 0, MODULES.map((m) => x.modules[m] ?? 0), x.perPersonCents]);
     let next = old?.next && old.next.from > today ? old.next : null;
-    let current: Prices = now ? { modules: now.modules, perPersonCents: now.perPersonCents } : prices;
+    let current: Prices = now ? { companyCents: now.companyCents ?? 0, modules: now.modules, perPersonCents: now.perPersonCents } : prices;
     if (now && plain(prices) !== plain(now)) {
       // Before anybody has a plan a price can change at once.
       const customers = (await tx.get(db.collection('tenants').where('billing.nextOn', '>=', ''))).size;

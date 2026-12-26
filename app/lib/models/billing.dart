@@ -40,8 +40,11 @@ class Prices {
 
   /// "People and pay: R 200.00" for every part, and the price for each person.
   static List<String> lines(Map<String, dynamic> p) => [
-        for (final m in moduleNames.entries) '${m.value}: ${rands((p['modules'] as Map?)?[m.key])}',
-        'For each active person, with People and pay: ${rands(p['perPersonCents'])}',
+        if ((p['companyCents'] as num? ?? 0) > 0) 'For each business: ${rands(p['companyCents'])} a month',
+        for (final m in moduleNames.entries)
+          if (((p['modules'] as Map?)?[m.key] as num? ?? 0) > 0) '${m.value}: ${rands((p['modules'] as Map)[m.key])} a month',
+        if ((p['perPersonCents'] as num? ?? 0) > 0) 'For each active person, with People and pay: ${rands(p['perPersonCents'])} a month',
+        if ((p['companyCents'] as num? ?? 0) + (p['perPersonCents'] as num? ?? 0) + moduleNames.keys.fold<num>(0, (n, m) => n + ((p['modules'] as Map?)?[m] as num? ?? 0)) == 0) 'Free',
       ];
 }
 

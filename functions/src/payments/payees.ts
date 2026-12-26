@@ -182,8 +182,8 @@ export const decidePayeeBank = onCall(async (req) => {
   return { ok: true };
 });
 
-/** A bank letter with a supplier, or an invoice with a payment. */
-const AREAS = { payees: 'This supplier does not exist.', payments: 'This payment does not exist.' } as const;
+/** A bank letter with a supplier, an invoice with a payment, or the signed contract. */
+const AREAS = { payees: 'This supplier does not exist.', payments: 'This payment does not exist.', contracts: 'This contract does not exist.' } as const;
 const place = (p: Params) => ({ area: oneOf(p.area, 'area', Object.keys(AREAS) as (keyof typeof AREAS)[]), docId: id(p.id, 'id') });
 export const addMoneyFile = onCall(async (req) => {
   const { by, p, tenantId } = await begin(req, ['admin', 'buyer']);
@@ -198,10 +198,11 @@ export const addMoneyFile = onCall(async (req) => {
     if (!d) throw new HttpsError('not-found', AREAS[area]);
     // What somebody approved must stay what they saw.
     if (area === 'payments' && d.status !== 'draft') throw new HttpsError('failed-precondition', 'This payment was sent for approval, so it cannot change. Ask the approver to send it back.');
+    if (area === 'contracts' && d.status === 'stopped') throw new HttpsError('failed-precondition', 'This contract was stopped.');
     if (d.files.length >= 10) throw new HttpsError('failed-precondition', 'At most 10 files.');
     if ((d.files as StoredFile[]).some((f) => f.path === path)) return;
     tx.update(ref, { files: [...d.files, file] });
-    auditIn(tx, tenantId, { action: 'payment.file', actorUid: by, targetId: docId, details: { name: file.name } });
+    auditIn(tx, tenantId, { action: 'payment.file', actorUid: by, targetId: docId, details: { name: file.name, area } });
   });
   return { ok: true };
 });

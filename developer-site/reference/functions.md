@@ -48,6 +48,15 @@ The app calls these with `HrApi.call(name, data)`. All of them check the role fi
 | `decidePayment` | Admin, approver, not involved | Approve or send back |
 | `makePaymentFile`, `closePaymentFile` | Admin, payroll | The bank file, and whether it was paid |
 | `paymentReturned` | Admin | The bank sent it back |
+| `saveContract` | Admin, buyer | A draft [contract](/overview/payments#contracts-and-work) |
+| `setContract` | Admin; sending also buyer | For approval, approve (not who made it), send back, stop |
+| `saveWork`, `addWorkFile` | The supplier, admin, buyer | Finished work |
+| `openWorkFile` | The supplier; admin, buyer, approver, payroll | A document of work. Logged |
+| `decideWork` | Admin, buyer, not who sent it | Confirmed (makes the payment), or not |
+| `myContracts` | Signed in | Contracts, work and payments of this supplier |
+| `openPaymentSlip` | The supplier; admin, buyer, approver, payroll | The slip, or a proof of the bank. Only when paid |
+| `addPaymentProof` | Admin, payroll | The proof of the bank |
+| `contractsNightly` | Every night | Warns before the end, and closes |
 | `openMoneyFile` | Admin, buyer; invoices also approver, payroll | A document. Logged |
 | `startBusiness` | Signed in, with a proven email address | A trial of 30 days. See [Plans and fees](/overview/billing) |
 | `billingOverview`, `payInvoice`, `checkInvoice`, `setSubscription` | Admin | Also while the business is read-only |

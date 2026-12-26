@@ -43,11 +43,13 @@ Example with 60 points for the price: R100 000 gets 60, and R200 000 gets 30.
 
 An administrator or procurement officer chooses **Propose** and gives a reason. It may be a bid without the most points, but the approver then sees a warning. **Another administrator approves** it or sends it back. After approval every bidder gets an answer at once, and it cannot be undone.
 
-The winner is then in the list of [suppliers](/payments/suppliers) and can add bank details. Who proposed or approved the winner cannot approve those details or a payment, as long as somebody else can.
+Then choose **Make the contract**, and see [Contracts and finished work](/payments/contracts).
+
+The winner is in the list of [suppliers](/payments/suppliers) and can add bank details. Who proposed or approved the winner cannot approve those details or a payment, as long as somebody else can.
 
 ## Not possible yet
 
-- A contract or order to sign in the app
+- Signing the contract in the app
 - The rules for government tenders, such as the 80/20 preference points. A government body cannot use this for its tenders
 - Two rounds of prices, or splitting a tender between suppliers
 - Checking a tax status, B-BBEE certificate or company registration. A person must do that

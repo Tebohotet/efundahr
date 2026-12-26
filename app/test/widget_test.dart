@@ -18,10 +18,13 @@ import 'package:efundahr/features/people/next_steps.dart';
 import 'package:efundahr/models/help_book.dart';
 import 'package:efundahr/models/hours.dart';
 import 'package:efundahr/features/payments/bank_details.dart';
+import 'package:efundahr/features/payments/contract_pages.dart';
+import 'package:efundahr/features/payments/my_money.dart';
 import 'package:efundahr/features/payments/payment_pages.dart';
 import 'package:efundahr/features/tenders/my_bids.dart';
 import 'package:efundahr/features/tenders/tender_pages.dart';
 import 'package:efundahr/models/billing.dart';
+import 'package:efundahr/models/contracts.dart';
 import 'package:efundahr/models/jobs.dart';
 import 'package:efundahr/models/models.dart';
 import 'package:efundahr/models/tenders.dart';
@@ -423,5 +426,57 @@ void main() {
     await show(const StartForm(name: 'Anna', termsUrl: 'https://x.test'));
     expect(find.text('Suppliers and refunds'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  test('contracts and prices in words', () {
+    JobData w(String unit, num quantity) => JobData('w', {'unit': unit, 'quantity': quantity});
+    expect([w('month', 1).quantityLine, w('month', 0.5).quantityLine, w('trip', 22).quantityLine, w('job', 40).quantityLine], ['1 month', '0.5 months', '22 trips', '40% of the job']);
+    expect(JobData('c', const {'unit': 'trip', 'priceCents': 85000}).priceLine, 'R 850.00 a trip');
+    expect(Prices.lines(const {'companyCents': 50000, 'modules': {'hr': 0}, 'perPersonCents': 0}), ['For each business: R 500.00 a month']);
+    expect(Prices.lines(const {'modules': {'hr': 20000}, 'perPersonCents': 1000}), ['People and pay: R 200.00 a month', 'For each active person, with People and pay: R 10.00 a month']);
+    expect(Prices.lines(const {}), ['Free']);
+  });
+
+  testWidgets('finished work on a phone: the business answers while it waits, the supplier sees what was paid', (tester) async {
+    tester.view.physicalSize = const Size(340, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Future<void> show(Widget w) => tester.pumpWidget(MaterialApp(theme: efundaTheme(), home: Scaffold(body: SingleChildScrollView(child: Padding(padding: const EdgeInsets.all(20), child: w)))));
+    Map<String, dynamic> work(String status) => {
+          'id': 'w1', 'contractId': 'c1', 'unit': 'month', 'quantity': 1, 'amountCents': 850000, 'from': '2026-11-01', 'to': '2026-11-30', 'invoiceNo': 'BEN-01', 'status': status,
+          'reason': status == 'rejected' ? 'The hall was not cleaned' : null, 'files': [{'name': 'a photo with a very long name of the hall after cleaning.jpg'}],
+        };
+    await show(WorkCard(w: JobData('w1', work('waiting')), onOpenFile: (_) {}, onConfirm: () {}, onReject: () {}, onAddFile: () {}));
+    expect(find.text('Yes, it was done'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await show(WorkCard(w: JobData('w1', work('rejected')), onOpenFile: (_) {}, onConfirm: () {}, onReject: () {}, onAddFile: () {}));
+    expect(find.text('Yes, it was done'), findsNothing);
+    expect(find.textContaining('The hall was not cleaned'), findsOneWidget);
+    JobData? sent;
+    await show(SupplierBusiness(
+      numeral: '1',
+      busy: false,
+      b: {
+        'business': 'Sunrise Academy',
+        'contracts': [{'id': 'c1', 'number': 'C0001', 'title': 'Clean the school every day', 'what': 'All classrooms', 'startsOn': '2026-11-01', 'endsOn': '2027-10-31', 'unit': 'month', 'priceCents': 850000, 'status': 'active'}],
+        'work': [work('waiting')],
+        'payments': [
+          {'id': 'p1', 'reference': 'BEN-00', 'amountCents': 850000, 'status': 'paid', 'paidOn': '2026-11-05', 'proofs': [{'name': 'bank.pdf'}]},
+          {'id': 'p2', 'reference': 'BEN-02', 'amountCents': 850000, 'status': 'approved', 'proofs': <Object>[]},
+        ],
+      },
+      onSend: (c) => sent = c,
+      onAddFile: (_) {},
+      onOpenFile: (_, _) {},
+      onSlip: (_) {},
+      onProof: (_, _) {},
+    ));
+    expect(find.text('Yes, it was done'), findsNothing);
+    expect(find.text('Payment slip'), findsOneWidget);
+    expect(find.text('Proof of the bank'), findsOneWidget);
+    expect(find.text('Approved, not paid yet'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Work is done'));
+    expect(sent?.id, 'c1');
   });
 }

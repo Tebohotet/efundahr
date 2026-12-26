@@ -131,10 +131,16 @@
     background-color: var(--vp-sidebar-bg-color) !important;
   }
 }
-/* A small laptop or tablet: tighter, so that seven links fit. */
-@media (min-width: 960px) and (max-width: 1239px) {
+/* A small laptop or tablet: tighter, so that the links fit. */
+@media (min-width: 960px) and (max-width: 1339px) {
   .VPNavBar .VPNavBarMenuLink {
     padding: 0 7px;
+    font-size: 13px;
+  }
+  .VPNavBar .VPNavBarMenuGroup > .button {
+    padding: 0 7px;
+  }
+  .VPNavBar .VPNavBarMenuGroup > .button > .text {
     font-size: 13px;
   }
   .VPNavBar .VPNavBarSearch .DocSearch-Button-Keys,
@@ -167,6 +173,31 @@
 .VPNavBar:not(.home.top) .VPNavBarMenuLink.active,
 .VPNavBar:not(.home.top) .VPNavBarMenuLink:hover {
   color: #d9b45a;
+}
+.VPNavBar:not(.home.top) .VPNavBarMenuGroup > .button > .text {
+  color: #ece6d6;
+}
+.VPNavBar:not(.home.top) .VPNavBarMenuGroup.active > .button > .text,
+.VPNavBar:not(.home.top) .VPNavBarMenuGroup:hover > .button > .text {
+  color: #d9b45a;
+}
+/* The list that opens under a group: paper or stone, like the rest of the site. */
+.VPNavBar .VPFlyout .VPMenu {
+  background-color: var(--vp-c-bg-alt);
+}
+/* Between a phone and a small laptop there is no room for the links: use the menu button, as on a phone. */
+@media (min-width: 768px) and (max-width: 959px) {
+  .VPNavBar .VPNavBarMenu,
+  .VPNavBar .VPNavBarExtra,
+  .VPNavBar .VPNavBarSearch .DocSearch-Button-Keys {
+    display: none;
+  }
+  .VPNavBar .VPNavBarHamburger {
+    display: flex;
+  }
+  .Layout .VPNav .VPNavScreen {
+    display: block;
+  }
 }
 .VPNavBar:not(.home.top) .VPNavBarHamburger .container > span {
   background-color: #ece6d6;

@@ -60,7 +60,7 @@ beforeEach(async () => {
     await setDoc(doc(db, 'tenderInvites/t2_limpho@x.test'), { email: 'limpho@x.test', tenderId: 't2' });
     await setDoc(doc(db, `tenants/${T}/payees/s1`), { name: 'Ben' });
     await setDoc(doc(db, `tenants/${T}/payeeBanks/s1`), { account: 'secret' });
-    for (const c of ['payments', 'paymentFiles']) await setDoc(doc(db, `tenants/${T}/${c}/p1`), { amountCents: 1 });
+    for (const c of ['payments', 'paymentFiles', 'contracts', 'work']) await setDoc(doc(db, `tenants/${T}/${c}/p1`), { amountCents: 1 });
     await setDoc(doc(db, 'payLinks/h1'), { tenantId: T, payeeId: 's1' });
     await setDoc(doc(db, `tenants/${T}/invoices/EF1`), { totalCents: 1 });
     for (const p of ['platform/prices', 'platform/seller', 'platform/counters', 'feePayments/x']) await setDoc(doc(db, p), { a: 1 });
@@ -220,7 +220,7 @@ test('bids: only the bidder; tenders and scores only through the server', async 
 test('suppliers and payments: only the roles that work with them, account numbers for nobody, and nobody writes', async () => {
   for (const u of ['hr', 'pay']) await assertSucceeds(getDocs(collection(as(u), `tenants/${T}/payees`)));
   for (const u of ['approver', 'viewer', 'limpho', 'outsider']) await assertFails(getDoc(doc(as(u), `tenants/${T}/payees/s1`)));
-  for (const c of ['payments', 'paymentFiles']) {
+  for (const c of ['payments', 'paymentFiles', 'contracts', 'work']) {
     for (const u of ['hr', 'pay', 'approver']) await assertSucceeds(getDocs(collection(as(u), `tenants/${T}/${c}`)));
     for (const u of ['viewer', 'limpho', 'outsider']) await assertFails(getDoc(doc(as(u), `tenants/${T}/${c}/p1`)));
     await assertFails(updateDoc(doc(as('hr'), `tenants/${T}/${c}/p1`), { amountCents: 2 }));

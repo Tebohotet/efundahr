@@ -39,9 +39,28 @@ service firebase.storage {
         && file.matches('^file-[0-9]{10,16}[.](pdf|jpg|png)$');
       allow read, update, delete: if false;
     }
-    // Bank letters of suppliers, and invoices. Opened through openMoneyFile.
+    // Bank letters of suppliers, invoices and signed contracts. Opened through openMoneyFile.
     match /tenants/{t}/{area}/{id}/{file} {
-      allow create: if area in ['payees', 'payments'] && resource == null && request.auth != null && me(t).status == 'active' && me(t).roles.hasAny(['admin', 'buyer'])
+      allow create: if area in ['payees', 'payments', 'contracts'] && resource == null && request.auth != null && me(t).status == 'active' && me(t).roles.hasAny(['admin', 'buyer'])
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/jpeg|image/png|application/pdf')
+        && file.matches('^file-[0-9]{10,16}[.](pdf|jpg|png)$');
+      allow read, update, delete: if false;
+    }
+    // The proof of the bank with a payment. Opened through openPaymentSlip.
+    match /tenants/{t}/payments/{id}/{file} {
+      allow create: if resource == null && request.auth != null && me(t).status == 'active' && me(t).roles.hasAny(['admin', 'payroll'])
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/jpeg|image/png|application/pdf')
+        && file.matches('^proof-[0-9]{10,16}[.](pdf|jpg|png)$');
+      allow read, update, delete: if false;
+    }
+    // Photos, job cards and invoices with finished work: by the supplier of that contract, or by the business. Opened through
+    // openWorkFile.
+    function supplierOf(t, c) { return firestore.get(/databases/(default)/documents/tenants/$(t)/contracts/$(c)).data.payeeId == 'b_' + request.auth.uid; }
+    match /tenants/{t}/contracts/{c}/{person}/{file} {
+      allow create: if resource == null && request.auth != null && request.auth.uid == person
+        && (supplierOf(t, c) || (me(t).status == 'active' && me(t).roles.hasAny(['admin', 'buyer'])))
         && request.resource.size <= 10 * 1024 * 1024
         && request.resource.contentType.matches('image/jpeg|image/png|application/pdf')
         && file.matches('^file-[0-9]{10,16}[.](pdf|jpg|png)$');

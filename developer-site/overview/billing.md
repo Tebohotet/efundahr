@@ -13,6 +13,8 @@ How a business starts by itself, and how we charge it. The code is in `functions
 | `tenants/{t}/invoices/{EF00001}` | The invoice as it was sent | Administrator, viewer, staff |
 | `feePayments/{reference}` | A payment page that was opened | Nobody |
 
+A price has `companyCents` (for every business), `modules` (extra for a part) and `perPersonCents` (extra for each active person). Zero is not on the invoice.
+
 No price is in the code. Staff fill them in under **Prices**. Until then nothing is charged and sign-up is closed.
 
 ## Every night

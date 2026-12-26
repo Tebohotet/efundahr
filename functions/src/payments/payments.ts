@@ -36,6 +36,14 @@ export interface PaymentDoc {
   fileId: string | null;
   paidOn: string | null;
   source: { app: string; externalRef: string } | null;
+  /** Only for confirmed work of a contract (contracts.ts). */
+  workId?: string;
+  contractId?: string;
+  contract?: string;
+  /** The account when the bank file was made. */
+  paidTo?: { bank: string; last4: string };
+  /** Documents of the bank, after it was paid (slip.ts). */
+  proofs?: StoredFile[];
 }
 export const payments = (tenantId: string) => db.collection(`tenants/${tenantId}/payments`);
 const files = (tenantId: string) => db.collection(`tenants/${tenantId}/paymentFiles`);
@@ -43,19 +51,24 @@ const same = (a: string, b: string) => a.toLowerCase().replace(/[^a-z0-9]/g, '')
 const rand = (cents: number) => `R${(cents / 100).toFixed(2)}`;
 
 type Row = PaymentDoc & { id: string };
-const othersOf = async (tx: Transaction, tenantId: string, payeeId: string, but: string): Promise<Row[]> =>
+/** The number of a contract that runs with this supplier, or null. */
+const contractWith = async (tx: Transaction, tenantId: string, payeeId: string): Promise<string | null> =>
+  ((await tx.get(db.collection(`tenants/${tenantId}/contracts`).where('payeeId', '==', payeeId))).docs.map((d) => d.data()).find((c) => c.status === 'active')?.number as string | undefined) ?? null;
+export const othersOf = async (tx: Transaction, tenantId: string, payeeId: string, but: string): Promise<Row[]> =>
   (await tx.get(payments(tenantId).where('payeeId', '==', payeeId))).docs.map((d) => ({ id: d.id, ...(d.data() as PaymentDoc) })).filter((x) => x.id !== but && x.status !== 'cancelled');
 
 /** The same invoice twice is refused. What only looks strange is shown to the approver. */
-export function lookAt(now: Pick<PaymentDoc, 'amountCents' | 'reference' | 'kind'>, others: Row[], payee: PayeeDoc, hasFile: boolean): string[] {
+export function lookAt(now: Pick<PaymentDoc, 'amountCents' | 'reference' | 'kind' | 'workId'>, others: Row[], payee: PayeeDoc, hasFile: boolean, contract: string | null = null): string[] {
   const twice = others.find((x) => same(x.reference, now.reference));
   if (twice) throw new HttpsError('already-exists', `${twice.number} already has the reference "${twice.reference}" for ${payee.name}. An invoice is paid once.`);
   const out: string[] = [];
   const amount = others.find((x) => x.amountCents === now.amountCents);
-  if (amount) out.push(`${amount.number} is for the same amount. Is this the same invoice with another number?`);
+  // The same amount every month is what a contract is for.
+  if (amount && !(now.workId && amount.workId)) out.push(`${amount.number} is for the same amount. Is this the same invoice with another number?`);
   const awarded = payee.awards.reduce((n, a) => n + a.cents, 0);
   const total = others.reduce((n, x) => n + x.amountCents, now.amountCents);
   if (awarded && total > awarded) out.push(`Together ${rand(total)}, and the tenders were awarded for ${rand(awarded)}.`);
+  if (contract && !now.workId && now.kind === 'supplier') out.push(`Contract ${contract} runs with this supplier, but nobody confirmed work for this payment.`);
   if (!hasFile && now.kind === 'supplier') out.push('There is no invoice with it.');
   return out;
 }
@@ -76,6 +89,7 @@ export const savePayment = onCall(async (req) => {
     if (p.paymentId && !old) throw new HttpsError('not-found', 'This payment does not exist.');
     if (!payee || payee.status !== 'active') throw new HttpsError('failed-precondition', 'This supplier does not exist, or is blocked.');
     if (old && old.status !== 'draft') throw new HttpsError('failed-precondition', 'This payment was sent for approval, so it cannot change. Ask the approver to send it back.');
+    if (old?.workId) throw new HttpsError('failed-precondition', 'This payment comes from confirmed work, so it cannot change. Cancel it, and look at the work again.');
     lookAt(fields, await othersOf(tx, tenantId, fields.payeeId, ref.id), payee, true);
     if (old) {
       tx.update(ref, { ...fields, payeeName: payee.name, preparedBy: [...new Set([...old.preparedBy, by])], updatedAt: FieldValue.serverTimestamp() });
@@ -99,7 +113,7 @@ export const submitPayment = onCall(async (req) => {
     const payee = (await tx.get(payeeRef(tenantId, x.payeeId))).data() as PayeeDoc;
     const problem = changeProblem('payment', x.status, 'submitted');
     if (problem) throw new HttpsError('failed-precondition', problem);
-    const warnings = lookAt(x, await othersOf(tx, tenantId, x.payeeId, ref.id), payee, x.files.length > 0);
+    const warnings = lookAt(x, await othersOf(tx, tenantId, x.payeeId, ref.id), payee, x.files.length > 0, x.workId ? null : await contractWith(tx, tenantId, x.payeeId));
     tx.update(ref, { status: 'submitted', warnings, note: null, preparedBy: [...new Set([...x.preparedBy, by])] });
     auditIn(tx, tenantId, { action: 'payment.submit', actorUid: by, targetId: ref.id, details: { payee: x.payeeName, amountCents: x.amountCents } });
     return x;
@@ -144,6 +158,8 @@ export const cancelPayment = onCall(async (req) => {
     if (problem) throw new HttpsError('failed-precondition', problem);
     if (x.fileId) throw new HttpsError('failed-precondition', 'This payment is in a bank file. First say on the file that it was not used.');
     tx.update(ref, { status: 'cancelled', note: reason });
+    // The work itself was done, or not: somebody looks at it again.
+    if (x.workId) tx.update(db.doc(`tenants/${tenantId}/work/${x.workId}`), { status: 'waiting', paymentId: null });
     auditIn(tx, tenantId, { action: 'payment.cancel', actorUid: by, targetId: ref.id, details: { reason } });
   });
   return { ok: true };
@@ -182,7 +198,10 @@ export const makePaymentFile = onCall(async (req) => {
     n?.save();
     if (!again) {
       tx.create(files(tenantId).doc(fileId), { number: fileId, status: 'made', count: ready.length, totalCents, payments: ready.map((x) => x.id), createdBy: by, createdAt: FieldValue.serverTimestamp() });
-      for (const x of ready) tx.update(payments(tenantId).doc(x.id), { fileId });
+      for (const x of ready) {
+        const b = people.get(x.payeeId)!.b!;
+        tx.update(payments(tenantId).doc(x.id), { fileId, paidTo: { bank: b.bank, last4: b.account.slice(-4) } });
+      }
     }
     auditIn(tx, tenantId, { action: 'payment.bankfile', actorUid: by, targetId: fileId, details: { count: ready.length, totalCents, ...(again ? { again: true } : {}) } });
     return { name: `${fileId}_${date}.${made.extension}`, type: made.type, data: made.bytes.toString('base64'), fileId, count: ready.length, totalCents, waiting };
@@ -224,7 +243,7 @@ export const paymentReturned = onCall(async (req) => {
     const x = (await tx.get(ref)).data() as PaymentDoc | undefined;
     const b = x && ((await tx.get(bankRef(tenantId, x.payeeId))).data() as PayeeBank | undefined);
     if (!x || x.status !== 'paid') throw new HttpsError('failed-precondition', 'This payment is not paid.');
-    tx.update(ref, { status: 'approved', fileId: null, paidOn: null, note: `The bank sent it back: ${reason}` });
+    tx.update(ref, { status: 'approved', fileId: null, paidOn: null, proofs: [], note: `The bank sent it back: ${reason}` });
     // The account has to be looked at again before the next file.
     if (b) {
       tx.update(bankRef(tenantId, x.payeeId), { status: 'rejected' });

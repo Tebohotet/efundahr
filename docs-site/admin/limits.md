@@ -22,7 +22,8 @@ Read this before you decide to use it, and tell your accountant.
 
 ## Tenders
 
-- [Tenders](/tenders/asking) have no contract or order to sign.
+- A [contract](/payments/contracts) is signed on paper, not in the app.
+- The drivers and vehicles of a transport company are not checked.
 - The rules for government tenders are not built in.
 
 ## The app

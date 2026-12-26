@@ -141,17 +141,40 @@ await t.collection('system').doc('payingAccount').set({
   layout: { columns: ['name', 'bank', 'branch', 'account', 'type', 'amount', 'theirRef', 'ownRef', 'date'], headings: true, file: 'csv', separator: ',', date: 'YYYY-MM-DD' },
 });
 await t.update({ payingAccount: { bank: 'FNB', last4: '0001', layout: 'general' } });
-await t.collection('system').doc('counters').set({ payees: 2, payments: 2 }, { merge: true });
+// Ben won an earlier tender: a running contract, and work of last month that somebody must confirm.
+const boss = await uidOf('boss@demo.test');
+const [first, last] = [`${day(-31).slice(0, 7)}-01`, new Date(Date.parse(`${day(0).slice(0, 7)}-01T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10)];
+const clean = { title: 'Clean the school every day', number: 'T0002' };
+const award = { bidId: `oldtender_${ben}`, company: company.name, reason: 'The best plan of work', by: buyer, approvedBy: boss, priceCents: 8_500_00, points: { total: 90, price: 60, criteria: [] }, highest: true };
+await t.collection('tenders').doc('oldtender').set({ ...tender, ...clean, kind: 'services', description: 'Clean all classrooms and toilets on school days.', closesAt: Date.parse(`${day(-60)}T09:00:00Z`), invited: [], panel: [boss], status: 'awarded', openedBy: [buyer, boss], openedAt: now, setAside: {}, award, createdAt: now });
+await db.doc(`bids/oldtender_${ben}`).set({
+  uid: ben, email: 'ben@demo.test', tenantId: 'sunrise', business: 'Sunrise Academy', tenderId: 'oldtender', tenderTitle: clean.title, number: clean.number, closesAt: Date.parse(`${day(-60)}T09:00:00Z`), company, priceCents: 8_500_00, note: null,
+  worksHere: false, papers: {}, status: 'awarded', message: null, asked: 0, forgetOn: null,
+});
+await t.collection('payees').doc(`b_${ben}`).set({
+  number: 'S0003', type: 'supplier', ...company, email: 'ben@demo.test', status: 'active', bank: { status: 'verified', name: 'FNB', last4: '0003', note: null }, files: [], chosenBy: [buyer, boss], awards: [{ number: clean.number, title: clean.title, cents: 102_000_00 }], bidId: `oldtender_${ben}`, createdAt: now,
+});
+await t.collection('payeeBanks').doc(`b_${ben}`).set({ holder: company.name, bank: 'FNB', branchCode: '250655', account: '00000000003', type: 'cheque', status: 'verified', savedBy: ben });
+await t.collection('contracts').doc('democontract').set({
+  number: 'C0001', payeeId: `b_${ben}`, payeeName: company.name, tender: clean.number, title: clean.title, what: 'All classrooms and toilets, every school day before 07:00. Soap and mops are in the price.', startsOn: first, endsOn: day(330), unit: 'month', priceCents: 8_500_00, limitCents: 102_000_00,
+  status: 'active', preparedBy: [buyer], approvedBy: boss, note: null, files: [], wakeOn: day(300), reminded: false, createdAt: now,
+});
+await t.collection('work').doc('demowork').set({
+  contractId: 'democontract', contract: 'C0001', title: clean.title, payeeId: `b_${ben}`, payeeName: company.name, unit: 'month', from: first, to: last, quantity: 1, amountCents: 8_500_00, invoiceNo: 'BEN-01', note: 'Every school day, and the hall twice.', files: [],
+  status: 'waiting', by: ben, bySupplier: true, reason: null, paymentId: null, createdAt: now,
+});
+await t.collection('system').doc('counters').set({ tenders: 2, contracts: 1 }, { merge: true });
+await t.collection('system').doc('counters').set({ payees: 3, payments: 2 }, { merge: true });
 
 // Made-up prices, so that a business can start by itself, and one invoice of eFundaHR for Sunrise Academy.
 const seller = { name: 'eFundaSA (demo)', address: '9 Demo Street, Vredenburg', regNo: null, vatNo: null, bank: 'Demo Bank 0000000000, branch 000000' };
-await db.doc('platform/prices').set({ current: { modules: { hr: 100_00, procurement: 100_00, payments: 100_00 }, perPersonCents: 10_00 }, next: null, signup: true, termsUrl: 'https://example.com/terms', vat: false });
+await db.doc('platform/prices').set({ current: { companyCents: 500_00, modules: { hr: 0, procurement: 0, payments: 0 }, perPersonCents: 0 }, next: null, signup: true, termsUrl: 'https://example.com/terms', vat: false });
 await db.doc('platform/seller').set(seller);
 await db.doc('platform/counters').set({ invoices: 1 });
 await t.update({ billing: { trialEndsOn: null, nextOn: day(27), day: Number(day(27).slice(8)), dueOn: day(11), stop: false } });
 await t.collection('invoices').doc('EF00001').set({
   number: 'EF00001', status: 'open', issuedOn: day(-3), dueOn: day(11), from: day(-3), to: day(26), seller, vatCents: 0, paidOn: null, paidBy: null,
-  lines: [{ label: 'People and pay, 1 month', cents: 100_00 }, { label: 'Tenders, 1 month', cents: 100_00 }, { label: 'Suppliers and refunds, 1 month', cents: 100_00 }, { label: '2 active people, 1 month', cents: 20_00 }], totalCents: 320_00,
+  lines: [{ label: 'eFundaHR, 1 month', cents: 500_00 }], totalCents: 500_00,
   buyer: { name: 'Sunrise Academy NPC', address: '1 Demo Street, Vredenburg', regNo: null, vatNo: null },
 });
 console.log('Ready. Sign in as hr@demo.test with Demo-Pass-2026.');

@@ -102,7 +102,7 @@ test('tenders: only people who write them add a document, and a bid is added bef
 
 test('bank letters and invoices: only people who prepare payments add one, and nobody reads it from the app', async () => {
   await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'tenants/sunrise/members/buyer'), { uid: 'buyer', roles: ['buyer'], status: 'active' }));
-  for (const area of ['payees', 'payments']) {
+  for (const area of ['payees', 'payments', 'contracts']) {
     const p = `tenants/sunrise/${area}/x1/${paper('file')}`;
     for (const u of ['pay', 'limpho', 'stranger']) await assertFails(up(u, p));
     await assertSucceeds(up('buyer', p));
@@ -110,4 +110,21 @@ test('bank letters and invoices: only people who prepare payments add one, and n
     await assertFails(getBytes(ref(env.authenticatedContext('hr').storage(), p)));
   }
   await assertFails(up('hr', `tenants/sunrise/secrets/x1/${paper('file')}`));
+});
+
+test('finished work: the supplier of that contract adds a file, others not; the proof of the bank comes from payroll', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'tenants/sunrise/members/buyer'), { uid: 'buyer', roles: ['buyer'], status: 'active' });
+    for (const [c, u] of [['c1', 'ben'], ['c2', 'zandi']]) await setDoc(doc(ctx.firestore(), `tenants/sunrise/contracts/${c}`), { payeeId: `b_${u}` });
+  });
+  const p = `tenants/sunrise/contracts/c1/ben/${paper('file')}`;
+  await assertSucceeds(up('ben', p));
+  await assertFails(up('ben', p));
+  await assertFails(up('ben', `tenants/sunrise/contracts/c2/ben/${paper('file')}`));
+  await assertFails(up('ben', `tenants/sunrise/contracts/c1/zandi/${paper('file')}`));
+  for (const u of ['zandi', 'pay', 'limpho', 'gone']) await assertFails(up(u, `tenants/sunrise/contracts/c1/${u}/${paper('file')}`));
+  await assertSucceeds(up('buyer', `tenants/sunrise/contracts/c1/buyer/${paper('file')}`));
+  for (const u of ['ben', 'hr']) await assertFails(getBytes(ref(env.authenticatedContext(u).storage(), p)));
+  for (const u of ['buyer', 'limpho', 'ben']) await assertFails(up(u, `tenants/sunrise/payments/x1/${paper('proof')}`));
+  await assertSucceeds(up('pay', `tenants/sunrise/payments/x1/${paper('proof')}`));
 });

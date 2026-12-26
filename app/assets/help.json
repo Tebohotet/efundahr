@@ -624,7 +624,8 @@
         "Open the tender to change your bid.",
         "Take back deletes your price and files. You can bid again until the closing time.",
         "After the bids are opened you get a message, and the business can write to you in the chat.",
-        "Chosen? Choose Add or change my bank details, so that you can be paid."
+        "Chosen? Choose Add or change my bank details, so that you can be paid.",
+        "Is there a contract? Choose Contracts and money."
       ],
       "tips": [
         "Chosen? Wait for the contract or the order before you start working."
@@ -682,11 +683,12 @@
         "Choose New payment, or open one that waits.",
         "Approvers: open every payment under Waiting for approval.",
         "Choose Make a bank file, load it into your bank and release it there.",
-        "Saw that the money left? Then choose It is paid."
+        "Saw that the money left? Then choose It is paid, and add the proof of your bank to the payment."
       ],
       "tips": [
         "Make one bank file a day or a week, not one for each invoice.",
-        "A payment without checked bank details stays out of the file, and you see its name."
+        "A payment without checked bank details stays out of the file, and you see its name.",
+        "Work of a contract comes here by itself, after somebody confirmed it."
       ],
       "limits": [
         "eFundaHR never sends money.",
@@ -701,7 +703,8 @@
       "steps": [
         "Add the invoice, then choose Send for approval.",
         "Approver: open the invoice, read the red lines, and choose Approve or Send back.",
-        "Did the money come back from the bank? An administrator chooses The bank sent it back."
+        "Did the money come back from the bank? An administrator chooses The bank sent it back.",
+        "Paid? Choose Payment slip, and add the proof of your bank."
       ],
       "tips": [
         "A red line is something to ask about. It is no proof."
@@ -709,7 +712,8 @@
       "limits": [
         "After sending it for approval nothing can change. Ask the approver to send it back.",
         "Nobody approves a payment that they prepared, or a supplier that they chose.",
-        "The same invoice number of one supplier is refused."
+        "The same invoice number of one supplier is refused.",
+        "A payment for confirmed work cannot change. Cancel it, and look at the work again."
       ],
       "link": "/payments/paying"
     },
@@ -786,7 +790,7 @@
       "title": "Plan and invoices",
       "summary": "What your business uses, what it costs, and the invoices of eFundaHR.",
       "steps": [
-        "Look at the next invoice: it changes with the parts you use and your active people.",
+        "Look at the next invoice, as it looks today.",
         "Choose Pay online, or pay by EFT with the invoice number as the reference.",
         "Choose Download for the PDF.",
         "Choose Stop using eFundaHR when you want to leave."
@@ -806,12 +810,14 @@
       "title": "Prices",
       "summary": "For eFundaHR staff: what we charge.",
       "steps": [
-        "Fill in the prices, our details and our bank account.",
+        "Fill in one price for each business. Leave the extras at 0.",
+        "Fill in our details and our bank account.",
         "Ask a lawyer for terms, and add the link.",
         "Set Businesses can start by themselves to Yes."
       ],
       "tips": [
-        "Prices are with VAT when our VAT number is filled in."
+        "Prices are with VAT when our VAT number is filled in.",
+        "Extras are for later: more for a part, or for each active person."
       ],
       "limits": [
         "New prices for businesses with a plan start at least 30 days later. Tell them yourself.",
@@ -834,6 +840,61 @@
         "You see how many people a business has on an invoice, never who."
       ],
       "link": "/admin/plan"
+    },
+    "contracts": {
+      "title": "Contracts and work",
+      "summary": "What you agreed with suppliers, and the work that somebody must confirm.",
+      "steps": [
+        "Open work under Finished work to check, and say whether it was done.",
+        "Choose New for a contract. After a tender, choose Make the contract on the page of the tender.",
+        "Send it for approval. Another administrator approves it."
+      ],
+      "tips": [
+        "You get a message 30 days before a contract ends."
+      ],
+      "limits": [
+        "A supplier without a login does not see it here. You write down their work.",
+        "Nobody signs in the app. Add the signed paper."
+      ],
+      "link": "/payments/contracts"
+    },
+    "contract": {
+      "title": "One contract",
+      "summary": "The price, the dates, the signed paper and all work.",
+      "steps": [
+        "Look at the photos or the invoice of finished work, or go and look yourself.",
+        "Choose Yes, it was done. A payment is made, and somebody else approves it.",
+        "Not done? Choose No and say what is missing. The supplier can send it again."
+      ],
+      "tips": [
+        "Goes the work on after the last day? Choose New contract from this one.",
+        "Send late work within 60 days after the end."
+      ],
+      "limits": [
+        "After sending it for approval a contract cannot change. Stop it, and make a new one.",
+        "Who wrote down the work does not confirm it.",
+        "The same month cannot be sent twice, and a job never costs more than its price."
+      ],
+      "link": "/payments/contracts"
+    },
+    "myMoney": {
+      "title": "Contracts and money",
+      "summary": "For suppliers: your contracts, your work, and what was paid, at every business.",
+      "steps": [
+        "Is the work done? Choose Work is done, and fill in the dates and your invoice number.",
+        "Choose Add a photo or invoice.",
+        "After the business confirmed and approved it, you see it under Money.",
+        "Paid? Choose Payment slip."
+      ],
+      "tips": [
+        "Not confirmed? Read the reason, and send it again when it is right.",
+        "Add your bank details under My bids first. Without them nothing can be paid."
+      ],
+      "limits": [
+        "You can send work until 60 days after the end of the contract.",
+        "Paid means that the business confirmed it. It can take a day or two before you see the money."
+      ],
+      "link": "/payments/for-suppliers"
     }
   },
   "courses": [
@@ -874,6 +935,8 @@
         "tender",
         "payments",
         "payment",
+        "contracts",
+        "contract",
         "payees",
         "payee",
         "plan",
@@ -943,6 +1006,8 @@
         "tender",
         "payments",
         "payment",
+        "contracts",
+        "contract",
         "payees",
         "payee",
         "chat"
@@ -950,13 +1015,14 @@
     },
     {
       "id": "supplier",
-      "title": "Bidding for a tender with eFundaHR",
-      "description": "Find a tender, ask questions and send a bid in time.",
+      "title": "Bidding and getting paid with eFundaHR",
+      "description": "Find a tender, bid in time, send finished work and get your payment slip.",
       "lessons": [
         "publicTenders",
         "publicTender",
         "bid",
-        "myBids"
+        "myBids",
+        "myMoney"
       ]
     },
     {

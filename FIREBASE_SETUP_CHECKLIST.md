@@ -87,6 +87,9 @@ export GOOGLE_APPLICATION_CREDENTIALS=/c/eFundaSA/keys/efundahr-dev.json
 npm run set-platform-admin -- --project efundahr-dev --email you@example.com
 ```
 
+If it says that the account may not manage users, open IAM in the Google Cloud console and give the account it names the
+role **Firebase Authentication Admin**. Wait two minutes and run it again.
+
 Sign out and in again. **eFundaHR staff** appears, where you add the first business.
 
 ## 7. Automatic deploys (when you want them)
