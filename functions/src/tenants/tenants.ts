@@ -2,6 +2,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { accountFor } from '../lib/accounts';
 import { auditIn } from '../lib/audit';
+import { notInDemo } from '../lib/demoMode';
 import { db } from '../lib/db';
 import { requireAuth, requireEditor, requirePlatformAdmin } from '../lib/guards';
 import { cleanModules } from '../lib/modules';
@@ -32,6 +33,7 @@ export const createTenant = onCall(async (req) => {
 
 /** Company details: they are printed on payslips later, so only administrators change them. */
 export const updateTenant = onCall(async (req) => {
+  notInDemo();
   const by = requireAuth(req);
   const p = (req.data ?? {}) as Record<string, unknown>;
   const tenantId = id(p.tenantId, 'tenantId');
@@ -63,6 +65,7 @@ export const updateTenant = onCall(async (req) => {
 
 /** Which parts of the platform the business uses. Switching one off hides it and stops new work; nothing is deleted. */
 export const setModules = onCall(async (req) => {
+  notInDemo();
   const by = requireAuth(req);
   const p = (req.data ?? {}) as Record<string, unknown>;
   const tenantId = id(p.tenantId, 'tenantId');

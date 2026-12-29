@@ -31,6 +31,12 @@ export function birthDateFromSaId(id: string, today: string): string {
   return date(turns15 <= today ? '20' : '19');
 }
 
+/**
+ * The only ID numbers that the demo takes: a birth date, and a 9 as the 11th digit. Real ones have 0, 1 or 2 there, so
+ * nobody can leave a real ID number in the demo.
+ */
+export const demoSaId = (id: string): boolean => /^\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{4}9\d{2}$/.test(id);
+
 export const validPassport = (number: string, country: string): boolean => /^[A-Z0-9]{6,12}$/.test(number) && /^[A-Z]{2}$/.test(country);
 
 /** Income tax reference: 10 digits starting with 0, 1, 2, 3 or 9. This checks the shape only, not with SARS. */
@@ -49,11 +55,17 @@ export interface PrivateDetails {
 }
 
 /** Cleans what was typed, or says what is wrong. */
-export function privateFrom(p: Record<string, unknown>, today: string): PrivateDetails | string {
+export function privateFrom(p: Record<string, unknown>, today: string, demo = false): PrivateDetails | string {
   const clean = (v: unknown) => String(v ?? '').toUpperCase().replace(/[\s-]/g, '');
   const idNumber = clean(p.idNumber);
   const taxNumber = clean(p.taxNumber);
   if (taxNumber && !validTaxNumber(taxNumber)) return 'A tax number has 10 digits and starts with 0, 1, 2, 3 or 9.';
+  if (demo && taxNumber && taxNumber !== '0000000000') return 'This is the demo: never type a real tax number. Use 0000000000.';
+  if (demo && p.idType === 'passport' && !idNumber.startsWith('DEMO')) return 'This is the demo: never type a real passport number. Use DEMO1234.';
+  if (demo && p.idType === 'sa_id') {
+    if (!demoSaId(idNumber)) return 'This is the demo: never type a real ID number. Use 9005200001990: a birth date, and a 9 as the 11th digit.';
+    return { idType: 'sa_id', idNumber, idCountry: null, taxNumber: taxNumber || null, birthDate: birthDateFromSaId(idNumber, today) };
+  }
   if (p.idType === 'sa_id') {
     if (!validSaId(idNumber)) return 'That is not a valid South African ID number. Check all 13 digits.';
     return { idType: 'sa_id', idNumber, idCountry: null, taxNumber: taxNumber || null, birthDate: birthDateFromSaId(idNumber, today) };

@@ -5,6 +5,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { auditIn } from '../lib/audit';
 import { db } from '../lib/db';
+import { notInDemo } from '../lib/demoMode';
 import { requireAuth, requireEditor, requireMember } from '../lib/guards';
 import { id, oneOf, str } from '../lib/validate';
 
@@ -27,6 +28,7 @@ export function secretMatches(secret: string, hash: unknown): boolean {
 }
 
 export const createApiKey = onCall(async (req) => {
+  notInDemo();
   const by = requireAuth(req);
   const p = (req.data ?? {}) as Record<string, unknown>;
   const tenantId = id(p.tenantId, 'tenantId');
@@ -44,6 +46,7 @@ export const createApiKey = onCall(async (req) => {
 });
 
 export const revokeApiKey = onCall(async (req) => {
+  notInDemo();
   const by = requireAuth(req);
   const p = (req.data ?? {}) as Record<string, unknown>;
   const tenantId = id(p.tenantId, 'tenantId');

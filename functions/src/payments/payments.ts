@@ -8,6 +8,7 @@ import { tellBidder, tellPayment } from '../chat/notices';
 import { addDays } from '../hours/time';
 import { auditIn } from '../lib/audit';
 import { db } from '../lib/db';
+import { demoLimit, isDemo } from '../lib/demoMode';
 import { requireModule } from '../lib/modules';
 import { assertNotInvolved } from '../lib/ownWork';
 import { todaySA } from '../lib/time';
@@ -81,7 +82,10 @@ export const savePayment = onCall(async (req) => {
     kind: oneOf(p.kind, 'What it is for', ['supplier', 'refund', 'other']), payeeId: id(p.payeeId, 'payeeId'), amountCents,
     reference: str(p.reference, 'The invoice number or reference', 1, 40), reason: str(p.reason, 'What it is for', 5, 500), dueDate: optDate(p.dueDate, 'Pay before'),
   };
-  if (!p.paymentId) await requireModule(tenantId, 'payments');
+  if (!p.paymentId) {
+    await requireModule(tenantId, 'payments');
+    await demoLimit(by, 'payments');
+  }
   const ref = p.paymentId ? payments(tenantId).doc(id(p.paymentId, 'paymentId')) : payments(tenantId).doc();
   await db.runTransaction(async (tx) => {
     const old = (await tx.get(ref)).data() as PaymentDoc | undefined;
@@ -204,7 +208,7 @@ export const makePaymentFile = onCall(async (req) => {
       }
     }
     auditIn(tx, tenantId, { action: 'payment.bankfile', actorUid: by, targetId: fileId, details: { count: ready.length, totalCents, ...(again ? { again: true } : {}) } });
-    return { name: `${fileId}_${date}.${made.extension}`, type: made.type, data: made.bytes.toString('base64'), fileId, count: ready.length, totalCents, waiting };
+    return { name: `${isDemo() ? 'DEMO_' : ''}${fileId}_${date}.${made.extension}`, type: made.type, data: made.bytes.toString('base64'), fileId, count: ready.length, totalCents, waiting };
   });
 });
 

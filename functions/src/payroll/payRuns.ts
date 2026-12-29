@@ -6,6 +6,7 @@ import { tellPayRun } from '../chat/notices';
 import { approvedTime, payTime, type ApprovedTime } from '../hours/payTime';
 import { auditIn } from '../lib/audit';
 import { db } from '../lib/db';
+import { demoLimit } from '../lib/demoMode';
 import { requireAuth, requireEditor, type MemberDoc } from '../lib/guards';
 import { requireModule } from '../lib/modules';
 import { assertSecondPerson } from '../lib/ownWork';
@@ -130,6 +131,7 @@ function writeLines(tx: Transaction, tenantId: string, runId: string, b: Built):
 export const createPayRun = onCall(async (req) => {
   const { by, p, tenantId } = await start(req, ['admin', 'payroll']);
   await requireModule(tenantId, 'hr');
+  await demoLimit(by, 'payRuns');
   const day = (k: string, label: string) => optDate(p[k], label) ?? (() => { throw new HttpsError('invalid-argument', `${label} is required.`); })();
   const period: Period = {
     frequency: oneOf(p.frequency, 'How often', Object.keys(PERIODS_PER_YEAR) as PayFrequency[]),

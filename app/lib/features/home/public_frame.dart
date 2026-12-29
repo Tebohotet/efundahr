@@ -2,10 +2,12 @@ import 'package:efunda_style/efunda_style.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../config/env.dart';
 import '../../data/repository.dart';
 import '../../models/billing.dart';
 import '../../widgets/account_menu.dart';
 import '../auth/login_screen.dart';
+import '../demo/demo_view.dart';
 import '../billing/start_business.dart';
 import '../jobs/public_jobs.dart';
 import '../tenders/public_tenders.dart';
@@ -24,6 +26,9 @@ class PublicFrame extends StatefulWidget {
   final PublicTab open;
 
   static const signIn = FrameTab(label: 'Sign in', help: 'signIn', title: 'Account', subtitle: 'Sign in to see your business or your own record.', icon: Icons.login, selectedIcon: Icons.login, page: LoginView());
+
+  /// The demo has no accounts: you choose who you want to be.
+  static const demo = FrameTab(label: 'Demo', help: 'demo', title: 'Try eFundaHR', subtitle: 'Without an account, on made-up data.', icon: Icons.play_circle_outline, selectedIcon: Icons.play_circle, page: DemoView());
 
   @override
   State<PublicFrame> createState() => _PublicFrameState();
@@ -46,7 +51,7 @@ class _PublicFrameState extends State<PublicFrame> {
               if (onTop)
                 FrameTab(label: signedIn ? 'Home' : 'Sign in', help: 'signIn', icon: signedIn ? Icons.home_outlined : Icons.login, selectedIcon: Icons.home, page: const SizedBox.shrink(), onOpen: () => toFirstPage(context))
               else
-                widget.home ?? PublicFrame.signIn,
+                widget.home ?? (Env.isDemo ? PublicFrame.demo : PublicFrame.signIn),
               const FrameTab(label: 'Jobs', help: 'publicJobs', icon: Icons.work_outline, selectedIcon: Icons.work, page: CenteredContent(child: PublicJobsView())),
               const FrameTab(label: 'Tenders', help: 'publicTenders', icon: Icons.gavel_outlined, selectedIcon: Icons.gavel, page: CenteredContent(child: PublicTendersView())),
               // Last, because it comes and goes with the choice of staff whether businesses can start by themselves.

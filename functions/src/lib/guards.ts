@@ -2,6 +2,7 @@
 // one person can be, for example, both payroll and approver (they still may not approve their own work).
 import { HttpsError, type CallableRequest } from 'firebase-functions/v2/https';
 import { db } from './db';
+import { demoLimit } from './demoMode';
 import type { Role } from './roles';
 
 export interface MemberDoc {
@@ -47,6 +48,7 @@ export async function requireMember(tenantId: string, uid: string, roles: Role[]
 /** Membership check plus "business is open", for functions that change something. */
 export async function requireEditor(tenantId: string, uid: string, roles: Role[]): Promise<MemberDoc> {
   const m = await requireMember(tenantId, uid, roles);
+  await demoLimit(uid, 'changes');
   await requireOpenTenant(tenantId);
   return m;
 }

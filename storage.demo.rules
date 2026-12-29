@@ -1,0 +1,8 @@
+rules_version = '2';
+
+// The public demo: nobody uploads or reads a file directly. The server makes a made-up page (functions/src/demo/demo.ts).
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{all=**} { allow read, write: if false; }
+  }
+}

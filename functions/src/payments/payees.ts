@@ -5,6 +5,7 @@ import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/
 import { tellPayee } from '../chat/notices';
 import { audit, auditIn } from '../lib/audit';
 import { db } from '../lib/db';
+import { isDemo } from '../lib/demoMode';
 import { checkUpload, readFile } from '../lib/files';
 import { requireAuth, requireEditor, requireMember, requireOpenTenant, type MemberDoc } from '../lib/guards';
 import { requireModule } from '../lib/modules';
@@ -104,7 +105,7 @@ export const setPayeeStatus = onCall(async (req) => {
 
 /** Saves new bank details and puts them back to "waiting". [by] is a uid, or "link" for somebody without a login. */
 export async function saveBankOf(tenantId: string, payeeId: string, by: string, p: Params, check?: (s: PayeeDoc, tx: Transaction) => Promise<void> | void): Promise<void> {
-  const details = ok(bankFrom(p));
+  const details = ok(bankFrom(p, isDemo()));
   await db.runTransaction(async (tx) => {
     const s = (await tx.get(payeeRef(tenantId, payeeId))).data() as PayeeDoc | undefined;
     const before = (await tx.get(bankRef(tenantId, payeeId))).data() as PayeeBank | undefined;

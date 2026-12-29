@@ -11,7 +11,9 @@ A push to either branch runs all tests and then deploys the app, functions, rule
 
 The build is told which one it is with `--dart-define=APP_ENV=prod`. Without it the app uses dev, so a build cannot reach real people by accident. Everything except live shows a **TEST** label.
 
-A third way needs no project at all: the [local emulators](/setup/run-locally).
+A public [demo](/setup/demo) has a project of its own, `efundahr-demo`. You deploy it by hand, with its own config file.
+
+Another way needs no project at all: the [local emulators](/setup/run-locally).
 
 ## Addresses
 

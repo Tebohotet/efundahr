@@ -5,7 +5,9 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions/v2';
 import { HttpsError, onRequest, type Request } from 'firebase-functions/v2/https';
 import { appUrl } from '../config';
-import { adminAuth, db } from '../lib/db';
+import { findAccount } from '../lib/accounts';
+import { db } from '../lib/db';
+import { DEMO_API_LIMIT, demoCount, isDemo } from '../lib/demoMode';
 import { auditIn } from '../lib/audit';
 import { requireOpenTenant, type MemberDoc } from '../lib/guards';
 import { todaySA } from '../lib/time';
@@ -47,16 +49,13 @@ async function publicView(c: Caller, employeeId: string): Promise<Record<string,
     id: employeeId, externalRef, employeeNumber: e.employeeNumber, status: e.status, workerType: e.workerType,
     ready: r.open.length === 0, openItems: r.open.length,
     forPerson: r.open.filter((o) => o.who === 'person').length, forBusiness: r.open.filter((o) => o.who === 'business').length,
-    invited: !!e.loginUid, link: appUrl(),
+    invited: !!e.loginUid, link: isDemo() ? `${appUrl()}/#/try/${c.tenantId}/${employeeId}` : appUrl(),
   };
 }
 
 /** The record of somebody who already works here, found by their login: from another app, or added by hand. */
 async function knownRecord(tenantId: string, mail: string): Promise<string | null> {
-  const uid = await adminAuth.getUserByEmail(mail).then((u) => u.uid, (e: { code?: string }) => {
-    if (e.code !== 'auth/user-not-found') throw e;
-    return null;
-  });
+  const uid = await findAccount(mail);
   if (!uid) return null;
   const m = (await db.doc(`tenants/${tenantId}/members/${uid}`).get()).data() as MemberDoc | undefined;
   return m?.employeeId ?? null;
@@ -169,7 +168,10 @@ export async function route(method: string, path: string, query: Record<string, 
   if (area === 'payments' && !extra) {
     const c = await callerOf(auth);
     const seenOf = (v: unknown) => refDoc(c, `payment:${str(v, 'externalRef', 1, 128)}`);
-    if (method === 'POST' && !item) return refundFromApp(c.tenantId, c.app, `api:${c.keyId}`, seenOf((body as { externalRef?: unknown } | null)?.externalRef), body);
+    if (method === 'POST' && !item) {
+      await demoCount(c.keyId, 'payments', DEMO_API_LIMIT);
+      return refundFromApp(c.tenantId, c.app, `api:${c.keyId}`, seenOf((body as { externalRef?: unknown } | null)?.externalRef), body);
+    }
     if (method === 'GET') {
       const found = item ?? ((await seenOf(query.externalRef).get()).data()?.paymentId as string | undefined);
       if (!found || !/^[A-Za-z0-9_-]{1,128}$/.test(found)) throw new HttpsError('not-found', 'Payment not found.');
@@ -178,7 +180,10 @@ export async function route(method: string, path: string, query: Record<string, 
   }
   if (area === 'employees' && !extra) {
     const c = await callerOf(auth);
-    if (method === 'POST' && !item) return createEmployee(c, body);
+    if (method === 'POST' && !item) {
+      await demoCount(c.keyId, 'people', DEMO_API_LIMIT);
+      return createEmployee(c, body);
+    }
     if (method === 'GET' && item) {
       if (!/^[A-Za-z0-9_-]{1,128}$/.test(item)) throw new HttpsError('invalid-argument', 'That is not a valid id.');
       return { status: 200, body: await publicView(c, item) };

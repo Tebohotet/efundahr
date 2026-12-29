@@ -4,6 +4,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { auditIn } from '../lib/audit';
 import { db } from '../lib/db';
+import { isDemo } from '../lib/demoMode';
 import { requireAuth, requireEditor } from '../lib/guards';
 import { todaySA } from '../lib/time';
 import { id, ok, oneOf } from '../lib/validate';
@@ -19,7 +20,7 @@ export const savePayingAccount = onCall(async (req) => {
   const p = (req.data ?? {}) as Record<string, unknown>;
   const tenantId = id(p.tenantId, 'tenantId');
   await requireEditor(tenantId, by, ['admin']);
-  const account = ok(bankFrom(p));
+  const account = ok(bankFrom(p, isDemo()));
   const layoutId = oneOf(p.layout, 'Bank file', [...Object.keys(LAYOUTS), 'own'] as LayoutId[]);
   const layout: Layout = layoutId === 'own' ? ok(ownLayoutFrom(p)) : LAYOUTS[layoutId];
   const batch = db.batch();
@@ -81,6 +82,6 @@ export const makeBankFile = onCall(async (req) => {
       byAccount.set(account, [...(byAccount.get(account) ?? []), w.line.name]);
     }
     const sameAccount = [...byAccount.values()].filter((names) => names.length > 1).map((names) => names.join(' and '));
-    return { name: `${run.number}_${fileId}_${date}.${file.extension}`, type: file.type, data: file.bytes.toString('base64'), count, totalCents, date, waiting, sameAccount };
+    return { name: `${isDemo() ? 'DEMO_' : ''}${run.number}_${fileId}_${date}.${file.extension}`, type: file.type, data: file.bytes.toString('base64'), count, totalCents, date, waiting, sameAccount };
   });
 });

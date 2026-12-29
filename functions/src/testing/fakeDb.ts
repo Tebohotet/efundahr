@@ -142,11 +142,13 @@ export function useFakes(): void {
   });
   Object.assign(getStorage(), {
     bucket: () => ({
+      deleteFiles: async () => files.clear(),
       file: (path: string) => ({
         exists: async () => [files.has(path)],
         getMetadata: async () => [{ size: files.get(path)!.length }],
         download: async (o?: { start: number; end: number }) => [o ? files.get(path)!.subarray(o.start, o.end + 1) : files.get(path)!],
         delete: async () => files.delete(path),
+        save: async (b: Buffer) => void files.set(path, b),
       }),
     }),
   });

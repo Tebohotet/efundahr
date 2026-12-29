@@ -4,6 +4,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { FieldValue } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { notInDemo } from '../lib/demoMode';
 import { tellRecord } from '../chat/notices';
 import { appUrl } from '../config';
 import { accountFor } from '../lib/accounts';
@@ -21,6 +22,7 @@ const gone = () => new HttpsError('not-found', 'This link does not work any more
 const isEmpty = (e: FirebaseFirestore.DocumentData) => !e.idType && Object.keys(e.docs ?? {}).length === 0 && (e.bank?.status ?? 'missing') === 'missing';
 
 export const createInviteLink = onCall(async (req) => {
+  notInDemo('There are no invitations in the demo. On the first page, choose Try as a new colleague.');
   const by = requireAuth(req);
   const p = (req.data ?? {}) as Record<string, unknown>;
   const tenantId = id(p.tenantId, 'tenantId');

@@ -3,6 +3,7 @@ import 'package:efunda_style/efunda_style.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../config/env.dart';
 import '../../data/repository.dart';
 import '../../models/models.dart';
 import '../../models/status_book.dart';
@@ -59,7 +60,7 @@ class _SignedInRootState extends State<SignedInRoot> {
       );
 
   Widget _choose(List<Member> mine, bool staff) => PublicFrame(
-        home: FrameTab(label: 'Home', help: 'businesses', title: 'Businesses', subtitle: 'Choose where you want to work.', icon: Icons.home_outlined, selectedIcon: Icons.home, page: _home(mine, staff)),
+        home: Env.isDemo && mine.isEmpty ? PublicFrame.demo : FrameTab(label: 'Home', help: 'businesses', title: 'Businesses', subtitle: 'Choose where you want to work.', icon: Icons.home_outlined, selectedIcon: Icons.home, page: _home(mine, staff)),
       );
 
   Widget _home(List<Member> mine, bool staff) => CenteredContent(

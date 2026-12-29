@@ -8,7 +8,7 @@ For servers of other apps. Do not call it from a phone or browser: the key would
 https://africa-south1-<project>.cloudfunctions.net/api/v1
 ```
 
-`<project>` is `efundahr-dev` or `efundahr-prod`. On the emulators: `http://127.0.0.1:5001/demo-efundahr/africa-south1/api/v1`.
+`<project>` is `efundahr-dev`, `efundahr-prod`, or `efundahr-demo` for [the demo](/setup/demo). On the emulators: `http://127.0.0.1:5001/demo-efundahr/africa-south1/api/v1`.
 
 The full description is in [openapi.yaml](/openapi.yaml){target="_self"}, which Postman and code generators can read.
 

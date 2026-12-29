@@ -4,6 +4,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { accountFor } from '../lib/accounts';
 import { auditIn } from '../lib/audit';
+import { notInDemo } from '../lib/demoMode';
 import { db } from '../lib/db';
 import { requireAuth, requireEditor } from '../lib/guards';
 import { cleanRoles } from '../lib/roles';
@@ -11,6 +12,7 @@ import { email, id, ok, oneOf, optStr, str } from '../lib/validate';
 import { changeProblem } from '../status/statuses';
 
 export const addMember = onCall(async (req) => {
+  notInDemo();
   const by = requireAuth(req);
   const p = (req.data ?? {}) as Record<string, unknown>;
   const tenantId = id(p.tenantId, 'tenantId');
@@ -41,6 +43,7 @@ export const addMember = onCall(async (req) => {
 });
 
 export const updateMember = onCall(async (req) => {
+  notInDemo();
   const by = requireAuth(req);
   const p = (req.data ?? {}) as Record<string, unknown>;
   const tenantId = id(p.tenantId, 'tenantId');

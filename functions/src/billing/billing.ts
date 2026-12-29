@@ -9,6 +9,7 @@ import { tellBilling } from '../chat/notices';
 import { appUrl } from '../config';
 import { addDays } from '../hours/time';
 import { auditIn } from '../lib/audit';
+import { isDemo, notInDemo } from '../lib/demoMode';
 import { db } from '../lib/db';
 import { requireAuth, requireMember, requirePlatformAdmin } from '../lib/guards';
 import { cleanModules, MODULES, modulesOf, type Module } from '../lib/modules';
@@ -62,12 +63,13 @@ const pricesRef = () => db.doc('platform/prices');
 const sellerRef = () => db.doc('platform/seller');
 const tenantRef = (t: string) => db.doc(`tenants/${t}`);
 const invoices = (t: string) => db.collection(`tenants/${t}/invoices`);
-const demo = () => (process.env.GCLOUD_PROJECT ?? '').startsWith('demo-');
+const demo = () => (process.env.GCLOUD_PROJECT ?? '').startsWith('demo-') || isDemo();
 const rand = (cents: number) => `R${(cents / 100).toFixed(2)}`;
 
 // ---- Starting ----
 
 export const startBusiness = onCall(async (req) => {
+  notInDemo();
   const uid = requireAuth(req);
   const mail = String(req.auth?.token.email ?? '').toLowerCase();
   // Otherwise somebody could start a business with the address of somebody else.

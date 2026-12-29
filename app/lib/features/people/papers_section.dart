@@ -2,12 +2,12 @@ import 'dart:convert';
 
 import 'package:efunda_docs/efunda_docs.dart';
 import 'package:efunda_style/efunda_style.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/models.dart';
 import '../../models/paper_kinds.dart';
 import '../../services/hr_api.dart';
+import '../../services/uploads.dart';
 import '../../widgets/common.dart';
 
 /// Papers with upload, view and check, built from efunda_docs (the same parts Ilapha uses).
@@ -28,19 +28,15 @@ class _PapersSectionState extends State<PapersSection> {
 
   Future<void> _upload(DocKind kind) async {
     try {
-      final f = await pickDocument();
-      if (f == null || !mounted) return;
-      setState(() => _busy = kind.id);
-      final path = 'tenants/${widget.me.tenantId}/employees/${widget.employee.id}/documents/${kind.id}-${DateTime.now().millisecondsSinceEpoch}.${f.extension}';
-      await FirebaseStorage.instance.ref(path).putData(f.bytes, SettableMetadata(contentType: f.contentType));
-      await HrApi.call('documentUploaded', {..._ids(kind.id), 'path': path, 'name': f.name});
+      final folder = 'tenants/${widget.me.tenantId}/employees/${widget.employee.id}/documents';
+      final f = await uploadFile(context, folder, kind.id, () {
+        if (mounted) setState(() => _busy = kind.id);
+      });
+      if (f == null) return;
+      await HrApi.call('documentUploaded', {..._ids(kind.id), ...f});
       if (mounted) say(context, '${kind.label} uploaded. It now waits for a check.');
-    } on DocPickError catch (e) {
-      if (mounted) say(context, e.message);
     } on ApiException catch (e) {
       if (mounted) say(context, e.message);
-    } on FirebaseException {
-      if (mounted) say(context, 'The upload did not go through. Try again.');
     } finally {
       if (mounted) setState(() => _busy = null);
     }

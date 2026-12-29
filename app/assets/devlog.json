@@ -5,6 +5,13 @@
     "summary": "The yearly tax certificates for employees and the reconciliation for SARS."
   },
   {
+    "date": "2026-12-29",
+    "title": "The public demo",
+    "status": "testing",
+    "summary": "Try as employer, payroll officer, employee, new colleague or accountant, without an account. Made-up data, wiped every night. The demo of iLapha can connect to it.",
+    "nextSteps": "Make the project efundahr-demo and run the nightly job once by hand."
+  },
+  {
     "date": "2026-12-26",
     "title": "The bar, the person icon and links in Help on every page",
     "status": "testing",

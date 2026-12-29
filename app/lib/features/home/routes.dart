@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../config/env.dart';
 import '../chat/chat_setup.dart';
+import '../demo/demo_view.dart';
 import '../jobs/my_applications.dart';
 import '../jobs/public_jobs.dart';
 import '../payments/bank_details.dart';
@@ -25,6 +27,7 @@ Route<Object>? appRoute(RouteSettings settings) {
     ['bids'] => const MyBidsPage(),
     ['money'] => const MyMoneyPage(),
     ['bank', final token] => PayLinkPage(token: token),
+    ['try', final business, final person] when Env.isDemo => DemoPersonPage(tenantId: business, employeeId: person),
     ['start'] => const PublicFrame.at(PublicTab.business),
     ['applications'] => const MyApplicationsPage(),
     _ => null,

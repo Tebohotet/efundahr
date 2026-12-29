@@ -26,7 +26,7 @@ class AccountMenu extends StatelessWidget {
       ProfileMenuItem(label: 'Help', icon: Icons.help_outline, onTap: () => launchUrl(Uri.parse(Env.docsUrl))),
       if (name != null)
         ProfileMenuItem(
-          label: 'Log out',
+          label: Env.isDemo ? 'Log out, or start again as somebody else' : 'Log out',
           icon: Icons.logout,
           danger: true,
           onTap: () {

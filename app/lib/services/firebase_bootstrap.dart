@@ -6,6 +6,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 
 import '../config/env.dart';
+import '../firebase_options_demo.dart' as demo;
 import '../firebase_options_dev.dart' as dev;
 import '../firebase_options_prod.dart' as prod;
 
@@ -17,7 +18,9 @@ Future<void> initFirebase() async {
         ? _emulatorOptions
         : Env.isProd
             ? prod.DefaultFirebaseOptions.currentPlatform
-            : dev.DefaultFirebaseOptions.currentPlatform,
+            : Env.isDemo
+                ? demo.DefaultFirebaseOptions.currentPlatform
+                : dev.DefaultFirebaseOptions.currentPlatform,
   );
   FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: false);
 

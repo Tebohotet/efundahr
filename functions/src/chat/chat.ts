@@ -9,6 +9,7 @@ import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 import { onCall } from 'firebase-functions/v2/https';
 import { REGION } from '../config';
 import { adminAuth, db } from '../lib/db';
+import { isDemo, notInDemo } from '../lib/demoMode';
 import { requireAuth, requireMember, type MemberDoc } from '../lib/guards';
 import { ROLES, type Role } from '../lib/roles';
 import { id } from '../lib/validate';
@@ -101,6 +102,7 @@ const nameOf = async (tenantId: string): Promise<string> => ((await db.doc(`tena
 
 /** A request goes to the administrators of the business. One from the only administrator goes to eFundaHR. */
 async function routeTicket({ uid }: { uid: string }) {
+  notInDemo('There is no chat in the demo.');
   for (const { tenantId } of await businessesOf(uid)) {
     if ((await adminsOf(tenantId)).some((a) => a !== uid)) return { team: tenantId, teamName: await nameOf(tenantId) };
   }
@@ -124,6 +126,7 @@ async function personName(uid: string): Promise<string> {
   return p?.firstName ? `${p.firstName} ${p.lastName}` : ((p?.company?.name as string | undefined) ?? (p?.driverName as string | undefined) ?? 'Someone');
 }
 
+const NO_CHAT = { ok: false as const, reason: 'There is no chat in the demo.' };
 export const chatOptions: ChatServerOptions = {
   app: 'efundahr',
   region: REGION,
@@ -131,8 +134,9 @@ export const chatOptions: ChatServerOptions = {
   // Papers, voice notes and videos do not belong in a work chat. Papers go through the record of the person.
   kinds: ['text', 'image', 'file'],
   retentionDays: 90,
-  canTalk,
-  canSend,
+  // Strangers must not be able to write to each other in the demo.
+  canTalk: async (...a) => (isDemo() ? NO_CHAT : canTalk(...a)),
+  canSend: async (...a) => (isDemo() ? NO_CHAT : canSend(...a)),
   isModerator,
   displayName: async (_db, uid) => (await businessesOf(uid))[0]?.m.displayName || ((await isStaff(uid)) ? APP_TEAM_NAME : await personName(uid)),
   // No push notifications yet: nothing is saved about devices.

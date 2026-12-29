@@ -3,6 +3,7 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { tellRecord } from '../chat/notices';
 import { audit, auditIn } from '../lib/audit';
 import { db } from '../lib/db';
+import { demoLimit, isDemo } from '../lib/demoMode';
 import { requireAuth, requireEditor, requireMember } from '../lib/guards';
 import { requireModule } from '../lib/modules';
 import { todaySA } from '../lib/time';
@@ -21,6 +22,7 @@ export const saveEmployee = onCall(async (req) => {
   const fields = employeeFields(p);
   if (!p.employeeId) {
     await requireModule(tenantId, 'hr');
+    await demoLimit(by, 'people');
     return db.runTransaction(async (tx) => {
       const { ref, employeeNumber } = await createEmployeeIn(tx, tenantId, fields, { app: 'manual', externalRef: null }, by);
       return { employeeId: ref.id, employeeNumber };
@@ -82,7 +84,7 @@ export const saveEmployeePrivate = onCall(async (req) => {
   const member = await requireEditor(tenantId, by, ['admin', 'employee']);
   const self = !member.roles.includes('admin');
   if (self && member.employeeId !== employeeId) throw new HttpsError('permission-denied', 'You can only add your own numbers.');
-  const details = ok(privateFrom(p, todaySA()));
+  const details = ok(privateFrom(p, todaySA(), isDemo()));
   const ref = db.doc(`tenants/${tenantId}/employees/${employeeId}`);
   const privateRef = db.doc(`tenants/${tenantId}/employeePrivate/${employeeId}`);
   const others = db.collection(`tenants/${tenantId}/employeePrivate`).where('idNumber', '==', details.idNumber).limit(2);

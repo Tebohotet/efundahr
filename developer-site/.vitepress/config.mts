@@ -85,6 +85,7 @@ export default defineConfig({
         items: [
           { text: 'Run it locally', link: '/setup/run-locally' },
           { text: 'New Firebase project', link: '/setup/firebase-project-setup' },
+          { text: 'The demo', link: '/setup/demo' },
         ],
       },
       {

@@ -70,7 +70,8 @@ class HrChat {
     SidePanels.setup = SidePanelsSetup(
       help: help,
       chat: (_, {required inSheet}) => ChatPanel(inSheet: inSheet),
-      chatReady: () => EfundaChat.service.uid != null,
+      // Strangers must not be able to write to each other in the demo.
+      chatReady: () => !Env.isDemo && EfundaChat.service.uid != null,
       unread: () => EfundaChat.service.unreadTotal(),
     );
   }

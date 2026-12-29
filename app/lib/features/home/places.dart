@@ -2,6 +2,7 @@ import 'package:efunda_style/efunda_style.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../config/env.dart';
 import '../../models/jobs.dart';
 import '../../models/models.dart';
 import '../../models/payments.dart';
@@ -137,7 +138,10 @@ class HrPlaces {
     Place('developerHub', 'Developer Hub', Icons.checklist, page: () => const DeveloperHubPage(), menu: false),
   ];
 
-  static List<Place> all() => allFor(signedIn: FirebaseAuth.instance.currentUser != null);
+  static List<Place> all() => [
+        for (final p in allFor(signedIn: FirebaseAuth.instance.currentUser != null))
+          if (!Env.isDemo || !const ['chat', 'getHelp'].contains(p.id)) p,
+      ];
 
   static List<Place> allFor({required bool signedIn}) {
     if (!signedIn) return _signedOut;

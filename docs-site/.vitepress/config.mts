@@ -51,6 +51,7 @@ export default defineConfig({
         items: [
           { text: 'Signing in', link: '/getting-started/signing-in' },
           { text: 'Finding your way', link: '/getting-started/finding-your-way' },
+          { text: 'The demo', link: '/getting-started/demo' },
           { text: 'Starting with your business', link: '/getting-started/your-business' },
           { text: 'My record (employees)', link: '/getting-started/my-record' },
           { text: 'My hours (employees)', link: '/getting-started/my-hours' },

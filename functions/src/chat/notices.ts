@@ -17,6 +17,7 @@ import { chatAppApi } from 'efunda_chat_functions';
 import { FieldValue } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions/v2';
 import { db } from '../lib/db';
+import { isDemo } from '../lib/demoMode';
 import { adminsOf, chatOptions } from './chat';
 
 export interface Notice {
@@ -57,7 +58,7 @@ export const outbox = {
 
 /** Never throws: the change itself is already saved, and a message that fails must not look like a failed change. */
 async function send(n: Notice): Promise<void> {
-  if (n.members.length === 0) return;
+  if (n.members.length === 0 || isDemo()) return;
   await outbox.post({ ...n, members: [...new Set(n.members)].slice(0, 50) }).catch((e: unknown) => logger.error('notice not sent', { kind: n.kind, tenantId: n.tenantId, id: n.id, error: String(e) }));
 }
 

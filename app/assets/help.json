@@ -23,6 +23,28 @@
         "publicTenders"
       ]
     },
+    "demo": {
+      "title": "The demo",
+      "summary": "Look around in eFundaHR without an account. All businesses and people are made up.",
+      "steps": [
+        "Choose a business.",
+        "Choose who you want to be, for example Employer.",
+        "To see how two people work together, prepare something as Payroll officer. Then choose Log out, and approve it as Employer."
+      ],
+      "tips": [
+        "In the demo, the ID number 9005200001990, the tax number 0000000000 and the account number 0000123456 work.",
+        "Uploading a paper puts a made-up page there. You do not need a file."
+      ],
+      "limits": [
+        "Nothing is real: no money, no SARS, no messages, no chat.",
+        "Everything you add is gone tomorrow."
+      ],
+      "link": "/getting-started/demo",
+      "go": [
+        "publicJobs",
+        "publicTenders"
+      ]
+    },
     "businesses": {
       "title": "Choosing a business",
       "summary": "You see every business that gave you access. Your role can be different in each one.",

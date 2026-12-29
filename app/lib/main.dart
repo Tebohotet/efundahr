@@ -49,6 +49,6 @@ class EFundaHrApp extends StatelessWidget {
           },
         ),
         // A clear corner label on the test system, so nobody captures real people there by mistake.
-        builder: (context, child) => Env.isProd ? child! : Banner(message: 'TEST', location: BannerLocation.topEnd, child: child!),
+        builder: (context, child) => Env.isProd ? child! : Banner(message: Env.isDemo ? 'DEMO' : 'TEST', location: BannerLocation.topEnd, child: child!),
       );
 }

@@ -2,7 +2,8 @@
   "projects": {
     "default": "efundahr-dev",
     "dev": "efundahr-dev",
-    "live": "efundahr-prod"
+    "live": "efundahr-prod",
+    "demo": "efundahr-demo"
   },
   "targets": {
     "efundahr-dev": {
@@ -10,6 +11,9 @@
     },
     "efundahr-prod": {
       "hosting": { "app": ["efundahr-prod"], "docs": ["efundahr-docs"], "developer": ["efundahr-developer"] }
+    },
+    "efundahr-demo": {
+      "hosting": { "app": ["efundahr-demo"] }
     }
   }
 }

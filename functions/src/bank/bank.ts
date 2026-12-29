@@ -5,6 +5,7 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { tellRecord } from '../chat/notices';
 import { audit, auditIn } from '../lib/audit';
 import { db } from '../lib/db';
+import { isDemo } from '../lib/demoMode';
 import { requireAuth, requireEditor, requireMember } from '../lib/guards';
 import { assertSecondPerson } from '../lib/ownWork';
 import { id, ok, oneOf, optStr } from '../lib/validate';
@@ -23,7 +24,7 @@ export const saveBank = onCall(async (req) => {
   const employeeId = id(p.employeeId, 'employeeId');
   const member = await requireEditor(tenantId, by, ['admin', 'employee']);
   if (!member.roles.includes('admin') && member.employeeId !== employeeId) throw new HttpsError('permission-denied', 'You can only change your own bank details.');
-  const details = ok(bankFrom(p));
+  const details = ok(bankFrom(p, isDemo()));
   const { employee, bank } = refs(tenantId, employeeId);
   await db.runTransaction(async (tx) => {
     const [e, before] = [await tx.get(employee), (await tx.get(bank)).data()];

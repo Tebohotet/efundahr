@@ -3,6 +3,7 @@
 // name of that business, in the colours of the eFundaHR app.
 import { join } from 'node:path';
 import { print } from '../payroll/pdfText';
+import { isDemo } from './demoMode';
 
 export interface Theme {
   /** Big words and numbers. White on it can be read. */
@@ -200,6 +201,13 @@ export async function openSheet(o: { title: string; author: string; theme: Theme
         text(`Page ${i - start + 1} of ${count}`, RIGHT - 80, 801, 80, { size: 7.5, color: t.soft, right: true });
         doc.rect(0, 834, PAGE * 0.72, 8).fill(t.sheets[1]);
         doc.rect(PAGE * 0.72, 834, PAGE * 0.28, 8).fill(t.sheets[0]);
+      }
+      if (isDemo()) {
+        const { start, count } = doc.bufferedPageRange();
+        for (let i = start; i < start + count; i++) {
+          doc.switchToPage(i);
+          doc.save().rotate(-45, { origin: [PAGE / 2, 421] }).fillOpacity(0.12).font('Helvetica-Bold').fontSize(150).fillColor('#9B3B32').text('DEMO', 0, 350, { width: PAGE, align: 'center', lineBreak: false }).restore();
+        }
       }
       doc.end();
       return done;

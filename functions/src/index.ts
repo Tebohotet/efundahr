@@ -38,6 +38,8 @@ export { declareEmp201, payEmp201 } from './payroll/declarations';
 export { openPayslip, saveEarlierPay } from './payroll/payslips';
 export { createApiKey, revokeApiKey } from './api/keys';
 export { api } from './api/api';
+// "Try as ..." of the public demo. Refuses everywhere else.
+export { demoFile, demoNightly, demoStart } from './demo/demo';
 
 // The shared chat. Its server code is the package efunda_chat_functions, pinned to a version in package.json.
 export { chatPeople, chatReportToBusiness } from './chat/chat';

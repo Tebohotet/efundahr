@@ -7,7 +7,7 @@ info:
 servers:
   - url: https://africa-south1-{project}.cloudfunctions.net/api/v1
     variables:
-      project: { default: efundahr-dev, enum: [efundahr-dev, efundahr-prod] }
+      project: { default: efundahr-dev, enum: [efundahr-dev, efundahr-prod, efundahr-demo] }
   - url: http://127.0.0.1:5001/demo-efundahr/africa-south1/api/v1
     description: Local emulators
 security: [{ key: [] }]

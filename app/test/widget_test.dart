@@ -6,6 +6,7 @@ import 'package:efundahr/features/chat/chat_panel.dart';
 import 'package:efundahr/features/chat/chat_setup.dart';
 import 'package:efundahr/features/billing/plan_page.dart';
 import 'package:efundahr/features/billing/start_business.dart';
+import 'package:efundahr/features/demo/demo_view.dart';
 import 'package:efundahr/features/home/places.dart';
 import 'package:efundahr/features/home/routes.dart';
 import 'package:efundahr/features/hours/hours_page.dart';
@@ -152,6 +153,22 @@ void main() {
       expect(find.text(topic.title), findsWidgets, reason: key);
       expect(tester.takeException(), isNull, reason: key);
     }
+  });
+
+  testWidgets('the front door of the demo: a warning, a business and who you want to be, also on a phone', (tester) async {
+    tester.view.physicalSize = const Size(360, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(theme: efundaTheme(), home: const Scaffold(body: DemoView())));
+    expect(find.textContaining('never type real names'), findsOneWidget);
+    for (final (_, _, title, _) in demoRoles) {
+      expect(find.text(title), findsOneWidget, reason: title);
+    }
+    final server = File('../functions/src/demo/data.ts').readAsStringSync();
+    for (final id in demoBusinesses.keys) {
+      expect(server, contains("id: '$id'"), reason: id);
+    }
+    expect(tester.takeException(), isNull);
   });
 
   test('every person has places to go to, by role, and never one twice', () {

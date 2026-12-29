@@ -7,6 +7,7 @@ import { tellApplication } from '../chat/notices';
 import { addDays } from '../hours/time';
 import { accountFor } from '../lib/accounts';
 import { audit, auditIn } from '../lib/audit';
+import { notInDemo } from '../lib/demoMode';
 import { db } from '../lib/db';
 import { checkUpload, deleteFile, readFile } from '../lib/files';
 import { requireAuth, requireOpenTenant, type MemberDoc } from '../lib/guards';
@@ -46,6 +47,7 @@ const PER_DAY = 20;
 
 /** An account for somebody who wants to apply. The answer is always the same, so nobody can find out who has an account. */
 export const makeAccount = onCall(async (req) => {
+  notInDemo();
   const mail = email((req.data as Params | undefined)?.email);
   const from = createHash('sha256').update(`${req.rawRequest?.ip ?? ''}|${todaySA()}`).digest('hex');
   const limit = db.doc(`limits/${from}`);
