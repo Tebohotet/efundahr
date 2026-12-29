@@ -6,6 +6,13 @@
   },
   {
     "date": "2026-12-29",
+    "title": "Partner apps: iLapha opens eFundaHR without a second sign-in",
+    "status": "testing",
+    "summary": "iLapha makes a business here with one partner key, and hands its people over with a signed ticket that works once, for 2 minutes, and for one business. The business stops it by stopping the key.",
+    "nextSteps": "The colours of iLapha and a dark theme. The partner agreement before live."
+  },
+  {
+    "date": "2026-12-29",
     "title": "The public demo",
     "status": "testing",
     "summary": "Try as employer, payroll officer, employee, new colleague or accountant, without an account. Made-up data, wiped every night. The demo of iLapha can connect to it.",

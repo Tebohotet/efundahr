@@ -15,7 +15,11 @@ service cloud.firestore {
 
     function memberPath(t) { return /databases/$(database)/documents/tenants/$(t)/members/$(uid()); }
     function me(t) { return get(memberPath(t)).data; }
-    function isMember(t) { return signedIn() && exists(memberPath(t)) && me(t).status == 'active'; }
+    // A session that a partner app started (iLapha) is for one business, until a fixed time. See functions/src/partners.
+    function here(t) {
+      return request.auth.token.get('only', t) == t && request.auth.token.get('until', 9999999999999) > request.time.toMillis();
+    }
+    function isMember(t) { return signedIn() && here(t) && exists(memberPath(t)) && me(t).status == 'active'; }
     function hasRole(t, roles) { return isMember(t) && me(t).roles.hasAny(roles); }
 
     match /tenants/{t} {
@@ -129,6 +133,11 @@ service cloud.firestore {
     }
 
     match /apiKeyHashes/{k} { allow read, write: if false; }
+    match /partners/{p} { allow read, write: if false; }
+    match /partnerEmployers/{e} { allow read, write: if false; }
+    match /partnerPeople/{p} { allow read, write: if false; }
+    match /ssoUsed/{j} { allow read, write: if false; }
+    match /ssoPending/{c} { allow read, write: if false; }
     match /inviteLinks/{h} { allow read, write: if false; }
     match /quoteLinks/{h} { allow read, write: if false; }
     match /payLinks/{h} { allow read, write: if false; }

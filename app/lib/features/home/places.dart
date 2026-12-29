@@ -14,6 +14,7 @@ import '../billing/staff_billing.dart';
 import '../connections/connections_page.dart';
 import '../hours/hours_page.dart';
 import '../jobs/job_pages.dart';
+import '../partners/partners_page.dart';
 import '../payments/contract_pages.dart';
 import '../payments/payee_pages.dart';
 import '../payments/payment_pages.dart';
@@ -134,6 +135,7 @@ class HrPlaces {
   static final _staff = [
     Place('staffBusinesses', 'All businesses', Icons.business, page: () => const BusinessesPage(), menu: false),
     Place('prices', 'Prices', Icons.sell_outlined, page: () => const PricesPage(), menu: false),
+    Place('partners', 'Partner apps', Icons.handshake_outlined, page: () => const PartnersPage(), menu: false),
     Place('errorLogs', 'Error logs', Icons.bug_report_outlined, page: () => const ErrorLogsPage(), menu: false),
     Place('developerHub', 'Developer Hub', Icons.checklist, page: () => const DeveloperHubPage(), menu: false),
   ];

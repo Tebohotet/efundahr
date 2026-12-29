@@ -10,7 +10,7 @@ import '../../services/hr_api.dart';
 import '../../services/uploads.dart';
 import '../../widgets/common.dart';
 
-/// Papers with upload, view and check, built from efunda_docs (the same parts Ilapha uses).
+/// Papers with upload, view and check, built from efunda_docs (the same parts iLapha uses).
 class PapersSection extends StatefulWidget {
   const PapersSection({super.key, required this.me, required this.employee});
   final Member me;

@@ -1,6 +1,6 @@
 # API: payments
 
-For a refund that your app cannot pay back by itself, such as a cash trip in Ilapha. eFundaHR gets the approval, the bank details and the payment. Needs the part **Suppliers and refunds**.
+For a refund that your app cannot pay back by itself, such as a cash trip in iLapha. eFundaHR gets the approval, the bank details and the payment. Needs the part **Suppliers and refunds**.
 
 ## Send one
 
@@ -55,4 +55,4 @@ Sending the same `externalRef` again never makes a second payment. While there a
 ## Do not send
 
 - A refund that Paystack or another provider pays back to the card. Then the person gets it twice.
-- Commission of drivers. Ilapha pays that itself.
+- Commission of drivers. iLapha pays that itself.

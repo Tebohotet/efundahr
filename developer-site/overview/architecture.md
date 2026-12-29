@@ -8,7 +8,7 @@ Flutter app ──reads──▶ Firestore (security rules decide)
      ├──changes──▶ Cloud Functions ──▶ Firestore + audit log
      └──add only──▶ Storage (papers)
 
-Ilapha / eFundaSA / CatholicSA servers ──HTTPS + key──▶ api function
+iLapha / eFundaSA / CatholicSA servers ──HTTPS + key──▶ api function
 ```
 
 ## Why every change is a function
@@ -43,4 +43,4 @@ Firestore, Storage and functions are in `africa-south1` (Johannesburg).
 
 ## What comes next
 
-Connecting Ilapha, eFundaSA and CatholicSA, and leave. Something new becomes a new folder in `functions/src` and `app/lib/features`, with its statuses added to the list.
+Connecting iLapha, eFundaSA and CatholicSA, and leave. Something new becomes a new folder in `functions/src` and `app/lib/features`, with its statuses added to the list.

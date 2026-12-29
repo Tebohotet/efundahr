@@ -51,6 +51,7 @@ This differs from CatholicSA on purpose. There a super admin can clear the audit
 | `emp201.declare`, `emp201.pay` | month, amount, day of payment; `again` for a correction |
 | `payrun.create`, `payrun.line`, `payrun.submit`, `payrun.decide`, `payrun.cancel` | run number, people, net total; result and reason; `ownPayIncluded` when the approver is in the run |
 | `apiKey.create`, `apiKey.revoke` | name, app |
+| `partner.connect`, `partner.signin`, `partner.link` | app |
 
 `soleAdminOverride: true` marks a check that someone did on their own work.
 

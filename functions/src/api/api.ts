@@ -20,6 +20,7 @@ import { tellRecord } from '../chat/notices';
 import { invite, mayInvite } from '../people/invite';
 import { readiness } from '../rules/employee';
 import { STATUSES } from '../status/statuses';
+import { partnerEmployer, partnerOf } from '../partners/partners';
 import { parseKey, secretMatches } from './keys';
 
 export interface Caller { keyId: string; tenantId: string; app: string }
@@ -163,6 +164,7 @@ export async function route(method: string, path: string, query: Record<string, 
     const c = await callerOf(auth);
     return { status: 200, body: { name: (await requireOpenTenant(c.tenantId)).name, app: c.app } };
   }
+  if (method === 'POST' && area === 'partner' && item === 'employers' && !extra) return partnerEmployer(await partnerOf(auth), body);
   if (method === 'PUT' && area === 'ended' && !item) return roleEnded(await callerOf(auth), body);
   if (method === 'PUT' && area === 'work' && !item) return putWork(await callerOf(auth), body);
   if (area === 'payments' && !extra) {

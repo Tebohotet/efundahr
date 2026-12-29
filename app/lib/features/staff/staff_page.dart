@@ -13,7 +13,9 @@ import '../../models/models.dart';
 import '../../models/status_book.dart';
 import '../../services/app_log_sink.dart';
 import '../../widgets/common.dart';
+import '../../widgets/account_menu.dart';
 import '../billing/staff_billing.dart';
+import '../partners/partners_page.dart';
 
 /// eFundaHR's own staff, laid out like CatholicSA's Super Admin hub. Staff manage businesses, not their people.
 class StaffMenu extends StatelessWidget {
@@ -25,6 +27,12 @@ class StaffMenu extends StatelessWidget {
     return Column(children: [
       AdminMenuCard(icon: Icons.business, title: 'Businesses', subtitle: 'Add a business, change its status.', onTap: () => open(const BusinessesPage())),
       AdminMenuCard(icon: Icons.sell_outlined, title: 'Prices', subtitle: 'What we charge, and whether businesses can start by themselves.', onTap: () => open(const PricesPage())),
+      AdminMenuCard(
+        icon: Icons.handshake_outlined,
+        title: 'Partner apps',
+        subtitle: 'Apps that make businesses here and sign their people in.',
+        onTap: () => open(const PartnersPage()),
+      ),
       AdminMenuCard(
         icon: Icons.bug_report_outlined,
         title: 'Error logs',
@@ -72,15 +80,31 @@ class BusinessesPage extends StatelessWidget {
   }
 
   Future<void> _status(BuildContext context, Tenant t) async {
+    final mine = await Repository.myMemberships(FirebaseAuth.instance.currentUser!.uid).first;
+    if (!context.mounted) return;
+    final inside = mine.any((m) => m.tenantId == t.id);
     final to = await showDialog<String>(
       context: context,
       builder: (ctx) => SimpleDialog(title: Text(t.name), children: [
+        if (inside)
+          SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 'open'), child: const Text('Open: people, pay, connected apps'))
+        else
+          const Padding(
+            padding: EdgeInsets.fromLTRB(24, 0, 24, 12),
+            child: Text('You cannot open this one: its administrator has not given you access.', style: TextStyle(fontSize: 13)),
+          ),
         SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 'plan'), child: const Text('Plan and invoices')),
         for (final s in StatusBook.of('tenant', t.status).next)
           SimpleDialogOption(onPressed: () => Navigator.pop(ctx, s), child: Text('Change to ${StatusBook.of('tenant', s).label}')),
       ]),
     );
     if (to == null || !context.mounted) return;
+    if (to == 'open') {
+      openBusiness.value = null;
+      openBusiness.value = t.id;
+      toFirstPage(context);
+      return;
+    }
     if (to == 'plan') {
       await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => StaffPlanPage(tenantId: t.id)));
       return;

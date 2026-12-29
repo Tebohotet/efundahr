@@ -26,7 +26,7 @@ const workerTypes = {
   'clergy_volunteer': 'Clergy or volunteer',
 };
 
-const sourceApps = {'manual': 'eFundaHR', 'efundasa': 'eFundaSA LMS', 'catholicsa': 'CatholicSA', 'ilapha': 'Ilapha', 'other': 'Another app'};
+const sourceApps = {'manual': 'eFundaHR', 'efundasa': 'eFundaSA LMS', 'catholicsa': 'CatholicSA', 'ilapha': 'iLapha', 'other': 'Another app'};
 
 const payFrequencies = {'monthly': 'Every month', 'fortnightly': 'Every 2 weeks', 'weekly': 'Every week'};
 

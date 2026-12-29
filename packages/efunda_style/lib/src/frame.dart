@@ -10,6 +10,9 @@ class AppBrand {
   static String name = 'eFundaSA';
   static IconData icon = Icons.apartment;
 
+  /// A small line next to the name in every header, for example who makes this part. Null: none.
+  static String? by;
+
   /// The person icon that every page opened on top gets at the end of its header. Null: none.
   static Widget Function()? account;
 }
@@ -60,6 +63,11 @@ class AppPageHeader extends StatelessWidget {
             padding: EdgeInsets.only(bottom: 6),
             child: Center(child: AppLogo(horizontal: true, iconSize: 12, fontSize: 10, iconColor: Colors.white70, textColor: Colors.white70)),
           ),
+          if (AppBrand.by != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(AppBrand.by!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, color: Colors.white70)),
+            ),
           Row(children: [
             if (back)
               IconButton(tooltip: 'Back', icon: const Icon(Icons.arrow_back, color: Colors.white), onPressed: () => Navigator.maybePop(context))

@@ -20,9 +20,9 @@ Server code cannot be shared as a package yet, so these were copied. The file he
 | Here | From |
 | --- | --- |
 | `functions/src/lib/audit.ts`, `guards.ts`, `validate.ts` | eFundaSA LMS |
-| `functions/src/rules/identity.ts` (ID check digit) | Ilapha `rules/identity.ts` |
-| `functions/src/rules/bank.ts` (`bankFrom`, `maskAccount`) | Ilapha `rules/payouts.ts` |
-| `functions/src/rules/papers.ts`, `documents/documents.ts` | Ilapha `rules/papers.ts`, `papers.ts` |
+| `functions/src/rules/identity.ts` (ID check digit) | iLapha `rules/identity.ts` |
+| `functions/src/rules/bank.ts` (`bankFrom`, `maskAccount`) | iLapha `rules/payouts.ts` |
+| `functions/src/rules/papers.ts`, `documents/documents.ts` | iLapha `rules/papers.ts`, `papers.ts` |
 | `app/lib/services/firebase_bootstrap.dart`, `app_log_sink.dart` | eFundaSA LMS |
 
 ## Reusable inside this app

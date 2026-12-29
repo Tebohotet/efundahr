@@ -128,3 +128,10 @@ test('finished work: the supplier of that contract adds a file, others not; the 
   for (const u of ['buyer', 'limpho', 'ben']) await assertFails(up(u, `tenants/sunrise/payments/x1/${paper('proof')}`));
   await assertSucceeds(up('pay', `tenants/sunrise/payments/x1/${paper('proof')}`));
 });
+
+test('a session of a partner app adds papers only in its own business', async () => {
+  const from = (only, until) => uploadBytes(ref(env.authenticatedContext('hr', { only, until }).storage(), path('e1', paper())), PDF, { contentType: 'application/pdf' });
+  await assertSucceeds(from('sunrise', Date.now() + 3_600_000));
+  await assertFails(from('other', Date.now() + 3_600_000));
+  await assertFails(from('sunrise', Date.now() - 1000));
+});

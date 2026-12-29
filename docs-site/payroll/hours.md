@@ -54,6 +54,6 @@ Let a payroll practitioner check the first pay run with hours. Your contracts or
 - Pay for a public holiday that somebody did not work, for a night allowance, or a minimum number of hours. Type those in the pay run
 - Six working days with 8 hours a day: the app counts overtime from 9 hours
 - Clocking without internet, with a fingerprint, or only at a certain place
-- Drivers of Ilapha. Their trips are paid in Ilapha
+- Drivers of iLapha. Their trips are paid in iLapha
 
 You must keep a record of the time that people work for three years. Nobody can delete time in eFundaHR.

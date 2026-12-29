@@ -6,8 +6,10 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     function me(t) { return firestore.get(/databases/(default)/documents/tenants/$(t)/members/$(request.auth.uid)).data; }
+    // The same as in firestore.rules: a session of a partner app is for one business.
+    function here(t) { return request.auth.token.get('only', t) == t && request.auth.token.get('until', 9999999999999) > request.time.toMillis(); }
     function mayAdd(t, e) {
-      return request.auth != null && me(t).status == 'active'
+      return request.auth != null && here(t) && me(t).status == 'active'
         && ('admin' in me(t).roles || ('employee' in me(t).roles && me(t).get('employeeId', '') == e));
     }
 
@@ -33,7 +35,7 @@ service firebase.storage {
 
     // Documents of a tender, added by the people who write it. Opened through openTenderFile.
     match /tenants/{t}/tenders/{tender}/{file} {
-      allow create: if resource == null && request.auth != null && me(t).status == 'active' && me(t).roles.hasAny(['admin', 'buyer'])
+      allow create: if resource == null && request.auth != null && here(t) && me(t).status == 'active' && me(t).roles.hasAny(['admin', 'buyer'])
         && request.resource.size <= 10 * 1024 * 1024
         && request.resource.contentType.matches('image/jpeg|image/png|application/pdf')
         && file.matches('^file-[0-9]{10,16}[.](pdf|jpg|png)$');
@@ -42,7 +44,7 @@ service firebase.storage {
     // Bank letters of suppliers, invoices, signed contracts, quotations, and papers of drivers and vehicles. Opened through openMoneyFile
     // and openFleetPaper.
     match /tenants/{t}/{area}/{id}/{file} {
-      allow create: if area in ['payees', 'payments', 'contracts', 'quotes', 'drivers', 'vehicles'] && resource == null && request.auth != null && me(t).status == 'active' && me(t).roles.hasAny(['admin', 'buyer'])
+      allow create: if area in ['payees', 'payments', 'contracts', 'quotes', 'drivers', 'vehicles'] && resource == null && request.auth != null && here(t) && me(t).status == 'active' && me(t).roles.hasAny(['admin', 'buyer'])
         && request.resource.size <= 10 * 1024 * 1024
         && request.resource.contentType.matches('image/jpeg|image/png|application/pdf')
         && file.matches('^file-[0-9]{10,16}[.](pdf|jpg|png)$');
@@ -50,7 +52,7 @@ service firebase.storage {
     }
     // The proof of the bank with a payment. Opened through openPaymentSlip.
     match /tenants/{t}/payments/{id}/{file} {
-      allow create: if resource == null && request.auth != null && me(t).status == 'active' && me(t).roles.hasAny(['admin', 'payroll'])
+      allow create: if resource == null && request.auth != null && here(t) && me(t).status == 'active' && me(t).roles.hasAny(['admin', 'payroll'])
         && request.resource.size <= 10 * 1024 * 1024
         && request.resource.contentType.matches('image/jpeg|image/png|application/pdf')
         && file.matches('^proof-[0-9]{10,16}[.](pdf|jpg|png)$');
@@ -61,7 +63,7 @@ service firebase.storage {
     function supplierOf(t, c) { return firestore.get(/databases/(default)/documents/tenants/$(t)/contracts/$(c)).data.payeeId == 'b_' + request.auth.uid; }
     match /tenants/{t}/contracts/{c}/{person}/{file} {
       allow create: if resource == null && request.auth != null && request.auth.uid == person
-        && (supplierOf(t, c) || (me(t).status == 'active' && me(t).roles.hasAny(['admin', 'buyer'])))
+        && (supplierOf(t, c) || (here(t) && me(t).status == 'active' && me(t).roles.hasAny(['admin', 'buyer'])))
         && request.resource.size <= 10 * 1024 * 1024
         && request.resource.contentType.matches('image/jpeg|image/png|application/pdf')
         && file.matches('^file-[0-9]{10,16}[.](pdf|jpg|png)$');

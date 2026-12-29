@@ -1,6 +1,5 @@
 import 'package:efunda_style/efunda_style.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../config/env.dart';
@@ -8,7 +7,7 @@ import '../../data/repository.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
 
-/// Keys for other apps (Ilapha, eFundaSA, CatholicSA) that send people to eFundaHR.
+/// Keys for other apps (iLapha, eFundaSA, CatholicSA) that send people to eFundaHR.
 class ConnectionsPage extends StatelessWidget {
   const ConnectionsPage({super.key, required this.tenantId});
   final String tenantId;
@@ -19,7 +18,7 @@ class ConnectionsPage extends StatelessWidget {
       FormDialog(
         title: 'Connect an app',
         fields: [
-          const FieldSpec('name', 'Name', required: true, hint: 'For example: Ilapha live'),
+          const FieldSpec('name', 'Name', required: true, hint: 'For example: iLapha live'),
           FieldSpec('app', 'App', required: true, options: {...sourceApps}..remove('manual')),
         ],
         function: 'createApiKey',
@@ -28,25 +27,7 @@ class ConnectionsPage extends StatelessWidget {
       ),
     );
     if (r == null || !context.mounted) return;
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Copy the key now'),
-        content: SizedBox(
-          width: 460,
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('It is shown only once. Store it as a server secret, never in an app or in a chat.'),
-            const SizedBox(height: 12),
-            SelectableText('${r['key']}', style: const TextStyle(fontFamily: 'monospace')),
-          ]),
-        ),
-        actions: [
-          OutlinedButton(onPressed: () => Clipboard.setData(ClipboardData(text: '${r['key']}')), child: const Text('Copy')),
-          FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('I saved it')),
-        ],
-      ),
-    );
+    await showKeyOnce(context, '${r['key']}');
   }
 
   Future<void> _revoke(BuildContext context, Map<String, dynamic> k) async {

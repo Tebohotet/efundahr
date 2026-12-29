@@ -12,6 +12,7 @@ import 'models/help_book.dart';
 import 'models/status_book.dart';
 import 'services/app_log_sink.dart';
 import 'services/firebase_bootstrap.dart';
+import 'services/partner_session.dart';
 import 'widgets/account_menu.dart';
 
 /// Shown in error logs. Keep in step with pubspec.yaml.
@@ -45,6 +46,7 @@ class EFundaHrApp extends StatelessWidget {
           builder: (context, snap) {
             if (snap.connectionState == ConnectionState.waiting) return const Scaffold(body: Center(child: CircularProgressIndicator()));
             final user = snap.data;
+            if (user == null) PartnerSession.use(null);
             return user == null ? const PublicFrame() : SignedInRoot(key: ValueKey(user.uid), user: user);
           },
         ),

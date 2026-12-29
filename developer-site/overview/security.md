@@ -38,6 +38,8 @@ Not legal advice. A privacy lawyer must review the agreements before real people
 9. **An invitation link opens only an empty record**, once, for 7 days. The server keeps a hash. Whoever used it still needs the checks of two people before they can be paid, and the administrators see the email address.
 10. **Location is never used for hours.**
 
+11. **A partner app says who somebody is, never what they may do.** Its ticket works once, for 2 minutes, and opens one business for 8 hours. An account that was used before is joined only after its owner signed in here. See [Partner apps](/api/partner-apps).
+
 ## Still to decide
 
 - How long to keep records of people who left. Applications are deleted after one year: a lawyer must confirm it. The same for bids

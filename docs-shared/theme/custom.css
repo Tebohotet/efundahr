@@ -222,3 +222,53 @@ html:not(.dark) .VPNavBar.home:not(.top) .VPImage.logo.light {
     display: none;
   }
 }
+
+/* Workflow: steps next to each other, each with who does it. Below each other on a phone. In a page:
+   <ol class="flow"><li><b>Who</b>What</li>...</ol> */
+.vp-doc ol.flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px 26px;
+  list-style: none;
+  counter-reset: flow;
+  margin: 20px 0;
+  padding: 0;
+}
+.vp-doc ol.flow > li {
+  position: relative;
+  counter-increment: flow;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--vp-c-divider);
+  border-top: 3px solid var(--csa-brass);
+  border-radius: 4px;
+  background: var(--vp-c-bg-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.vp-doc ol.flow > li b {
+  display: block;
+}
+.vp-doc ol.flow > li b::before {
+  content: counter(flow) '. ';
+}
+.vp-doc ol.flow > li:not(:last-child)::after {
+  content: '\2192';
+  position: absolute;
+  top: 50%;
+  right: -21px;
+  transform: translateY(-50%);
+  font-size: 16px;
+}
+@media (max-width: 480px) {
+  .vp-doc ol.flow {
+    grid-template-columns: 1fr;
+  }
+  .vp-doc ol.flow > li:not(:last-child)::after {
+    content: '\2193';
+    top: auto;
+    bottom: -19px;
+    right: 50%;
+    transform: none;
+  }
+}

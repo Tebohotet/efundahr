@@ -43,6 +43,10 @@ Use `StatusPill('employee', status)` for a status: the text, colour and explanat
 
 Two things differ from CatholicSA on purpose. An open panel lies over the page, so nothing moves. On a phone there is a thin bar at the bottom instead of two round buttons, because those cover what is under them.
 
+## Workflows on these sites
+
+`<ol class="flow"><li><b>Payroll</b>Prepares it</li>...</ol>` shows steps next to each other with an arrow, and below each other on a phone. The style is at the end of `docs-shared/theme/custom.css`.
+
 ## These sites
 
 `custom.css` is CatholicSA's file with one extra block, "Top bar": the links are centered, the bar runs to the right edge and its text is light enough to read. CatholicSA's own sites do not have that block yet.

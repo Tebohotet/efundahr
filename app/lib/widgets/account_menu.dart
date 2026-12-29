@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../config/env.dart';
 import '../features/chat/chat_setup.dart';
 import '../features/home/places.dart';
+import '../services/partner_session.dart';
 
 /// The person icon at the end of the header, with the same menu as CatholicSA: who you are, your things, Help and Log out.
 /// Without somebody signed in: Sign in and Help.
@@ -31,7 +32,8 @@ class AccountMenu extends StatelessWidget {
           danger: true,
           onTap: () {
             Navigator.of(context).popUntil((r) => r.isFirst);
-            FirebaseAuth.instance.signOut();
+            // The next person on this computer signs in as usual.
+            FirebaseAuth.instance.signOut().then((_) => PartnerSession.keep(inThisTabOnly: false));
           },
         ),
     ];
@@ -66,6 +68,8 @@ class PersonMenu extends StatelessWidget {
         builder: (context, s) => AccountMenu(
           name: s.data == null ? null : HrChat.me?.displayName ?? s.data!.displayName ?? s.data!.email ?? 'Signed in',
           items: () => [
+            if (PartnerSession.now case PartnerSession(:final name, :final back?))
+              ProfileMenuItem(label: 'Back to $name', icon: Icons.arrow_back, onTap: () => launchUrl(back, webOnlyWindowName: '_self')),
             for (final p in HrPlaces.all())
               if (p.menu) ProfileMenuItem(label: p.label, icon: p.icon, onTap: () => p.open(context)),
           ],
@@ -75,6 +79,9 @@ class PersonMenu extends StatelessWidget {
 
 /// Changes when somebody must see the first tab of the first page: signing in, or the list of businesses.
 final firstTab = ValueNotifier<int>(0);
+
+/// A business that must be opened, one where this person has access.
+final openBusiness = ValueNotifier<String?>(null);
 void toFirstPage(BuildContext context) {
   Navigator.of(context).popUntil((r) => r.isFirst);
   firstTab.value++;

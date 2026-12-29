@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:efunda_core/efunda_core.dart';
 import 'package:efunda_style/efunda_style.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -7,6 +9,8 @@ import '../../config/env.dart';
 import '../../data/repository.dart';
 import '../../models/models.dart';
 import '../../models/status_book.dart';
+import '../../services/partner_session.dart';
+import '../../widgets/account_menu.dart';
 import '../../widgets/common.dart';
 import '../chat/chat_setup.dart';
 import '../staff/staff_page.dart';
@@ -24,13 +28,36 @@ class SignedInRoot extends StatefulWidget {
 }
 
 class _SignedInRootState extends State<SignedInRoot> {
-  late final Future<bool> _isStaff = widget.user.getIdTokenResult().then((r) => r.claims?['platformAdmin'] == true, onError: (_) => false);
+  late final Future<bool> _isStaff = widget.user.getIdTokenResult().then((r) {
+    _enter(PartnerSession.read(r.claims));
+    return r.claims?['platformAdmin'] == true;
+  }, onError: (_) => false);
   String? _chosen;
+  Timer? _over;
+
+  /// Somebody from a partner app sees only that business, and is signed out when the time is over.
+  void _enter(PartnerSession? s) {
+    PartnerSession.use(s);
+    if (s != null && mounted) _over = Timer(Duration(milliseconds: s.until - DateTime.now().millisecondsSinceEpoch), FirebaseAuth.instance.signOut);
+  }
+
+  void _open() {
+    if (mounted && openBusiness.value != null) setState(() => _chosen = openBusiness.value);
+  }
+
+  @override
+  void dispose() {
+    _over?.cancel();
+    openBusiness.removeListener(_open);
+    super.dispose();
+  }
 
   @override
   void initState() {
     super.initState();
     AppLog.currentOrgId = () => _chosen;
+    _chosen = openBusiness.value;
+    openBusiness.addListener(_open);
   }
 
   @override
@@ -42,7 +69,9 @@ class _SignedInRootState extends State<SignedInRoot> {
                 body: Loaded<List<Member>>(
                   source: 'SignedInRoot',
                   stream: Repository.myMemberships(widget.user.uid),
-                  builder: (context, mine) {
+                  builder: (context, all) {
+                    final only = PartnerSession.now?.tenantId;
+                    final mine = only == null ? all : all.where((m) => m.tenantId == only).toList();
                     if (mine.length == 1 && !staff.data!) _chosen = mine.first.tenantId;
                     final open = mine.where((m) => m.tenantId == _chosen).firstOrNull;
                     HrChat.me = open;
@@ -52,7 +81,10 @@ class _SignedInRootState extends State<SignedInRoot> {
                     return HomeShell(
                       key: ValueKey('${open.tenantId} ${open.roles} ${open.employeeId}'),
                       me: open,
-                      onSwitch: mine.length > 1 || staff.data! ? () => setState(() => _chosen = null) : null,
+                      onSwitch: mine.length > 1 || staff.data! ? () {
+                              openBusiness.value = null;
+                              setState(() => _chosen = null);
+                            } : null,
                     );
                   },
                 ),

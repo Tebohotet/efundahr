@@ -18,6 +18,13 @@ export interface MemberDoc {
 export function requireAuth(req: CallableRequest<unknown>): string {
   const uid = req.auth?.uid;
   if (!uid) throw new HttpsError('unauthenticated', 'Sign in first.');
+  // A session that another app started (partners/partners.ts) is for one business, and for one working day.
+  const { only, until } = req.auth!.token as { only?: string; until?: number };
+  if (only) {
+    if (!(Number(until) > Date.now())) throw new HttpsError('unauthenticated', 'Your session is over. Open eFundaHR again from the other app.');
+    const asked = (req.data as { tenantId?: unknown } | null | undefined)?.tenantId;
+    if (asked !== undefined && asked !== null && asked !== only) throw new HttpsError('permission-denied', 'You came from another app, for one business. Sign in to eFundaHR itself for the others.');
+  }
   return uid;
 }
 

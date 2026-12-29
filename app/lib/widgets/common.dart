@@ -1,6 +1,7 @@
 import 'package:efunda_core/efunda_core.dart';
 import 'package:efunda_style/efunda_style.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../services/hr_api.dart';
 
@@ -268,3 +269,24 @@ class Facts extends StatelessWidget {
           ),
       ]);
 }
+
+/// A key that the server gives only once.
+Future<void> showKeyOnce(BuildContext context, String key) => showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Copy the key now'),
+        content: SizedBox(
+          width: 460,
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('It is shown only once. Store it as a server secret, never in an app or in a chat.'),
+            const SizedBox(height: 12),
+            SelectableText(key, style: const TextStyle(fontFamily: 'monospace')),
+          ]),
+        ),
+        actions: [
+          OutlinedButton(onPressed: () => Clipboard.setData(ClipboardData(text: key)), child: const Text('Copy')),
+          FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('I saved it')),
+        ],
+      ),
+    );

@@ -25,4 +25,4 @@ Tells eFundaHR what somebody really did on a day in your app, next to the time t
 
 The answer is `200` with `{"ok": true}`. Sending the same day again **replaces** what your app sent before, so always send the total of the day.
 
-This does not pay anybody. A supervisor sees "Worked, but not clocked" and approves time. The commission of Ilapha drivers stays in Ilapha: never send trips as hours.
+This does not pay anybody. A supervisor sees "Worked, but not clocked" and approves time. The commission of iLapha drivers stays in iLapha: never send trips as hours.

@@ -34,7 +34,7 @@ Whoever opens the link first can fill in the record. It works once, for 7 days, 
 | --- | --- |
 | Employee | Someone who works for the business |
 | Contractor | Someone who sends invoices |
-| Commission driver | A driver who earns a share of trips, for example through Ilapha |
+| Commission driver | A driver who earns a share of trips, for example through iLapha |
 | Clergy or volunteer | People in a church who are not ordinary employees |
 
 The type can be changed later. If you are not sure whether someone is an employee, ask your accountant or labour lawyer: SARS and the labour laws look at how the person really works, not only at the contract.
@@ -43,4 +43,4 @@ The type can be changed later. If you are not sure whether someone is an employe
 
 Somebody with a role in two apps is one person here, when both apps use the same email address.
 
-If Ilapha, eFundaSA or CatholicSA is connected, people can arrive by themselves as **Draft**. Their page shows which app they came from.
+If iLapha, eFundaSA or CatholicSA is connected, people can arrive by themselves as **Draft**. Their page shows which app they came from.

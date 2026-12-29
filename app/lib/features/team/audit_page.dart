@@ -112,6 +112,9 @@ const auditLabels = {
   'bank.paying': 'Paying account changed',
   'apiKey.create': 'App connected',
   'apiKey.revoke': 'App key stopped',
+  'partner.connect': 'Partner app connected',
+  'partner.signin': 'Came in from a partner app',
+  'partner.link': 'Account joined to a partner app',
 };
 
 /// The last 200 entries. Nobody can change or delete them.
@@ -149,7 +152,7 @@ class AuditPage extends StatelessWidget {
                           itemBuilder: (context, i) {
                             final l = log[i];
                             final actor = '${l['actorUid']}';
-                            final who = names[actor] ?? (actor.startsWith('api:')
+                            final who = names[actor] ?? (actor.startsWith('api:') || actor.startsWith('partner:')
                                     ? 'Connected app'
                                     : actor == 'link'
                                         ? 'With the link'

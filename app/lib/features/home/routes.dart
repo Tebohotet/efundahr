@@ -7,6 +7,7 @@ import '../jobs/my_applications.dart';
 import '../jobs/public_jobs.dart';
 import '../payments/bank_details.dart';
 import '../payments/my_money.dart';
+import '../partners/sso_page.dart';
 import '../people/invite_link.dart';
 import '../tenders/my_bids.dart';
 import '../tenders/public_tenders.dart';
@@ -18,6 +19,7 @@ import 'public_frame.dart';
 Route<Object>? appRoute(RouteSettings settings) {
   final page = switch (Uri.tryParse(settings.name ?? '')?.pathSegments ?? const []) {
     ['join', final token] => JoinPage(token: token),
+    ['sso', final ticket] => SsoPage(ticket: ticket),
     ['jobs'] => const PublicFrame.at(PublicTab.jobs),
     ['jobs', final id] => PublicJobPage(jobId: id),
     ['tenders'] => const PublicFrame.at(PublicTab.tenders),

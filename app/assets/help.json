@@ -11,7 +11,8 @@
       "tips": [
         "Jobs and tenders are at the bottom. You can look without signing in.",
         "Log out is under the person icon at the top right.",
-        "A red TEST label in the corner means that you are on the test system. Do not enter real people there."
+        "A red TEST label in the corner means that you are on the test system. Do not enter real people there.",
+        "Did you come from iLapha? Then you are signed in already. Only if you used eFundaHR before, you sign in here once."
       ],
       "limits": [
         "To apply for a job or to bid you can make an account. For work at a business an administrator adds you.",
@@ -375,7 +376,7 @@
     },
     "connectedApps": {
       "title": "Connected apps",
-      "summary": "Another app, such as Ilapha, can send people to eFundaHR and ask how far their onboarding is.",
+      "summary": "Another app, such as iLapha, can send people to eFundaHR and ask how far their onboarding is.",
       "steps": [
         "Choose Connect an app, give it a name and choose the app.",
         "Copy the key. It is shown only once.",
@@ -383,7 +384,8 @@
         "A key may have leaked? Choose it, then Stop the key, and make a new one."
       ],
       "tips": [
-        "The other app sees only the people it sent itself."
+        "The other app sees only the people it sent itself.",
+        "Did iLapha set this up for you? Then its key is in this list. Stopping it also stops opening eFundaHR from iLapha."
       ],
       "limits": [
         "Another app never sees ID, tax or bank numbers or papers.",
@@ -495,7 +497,8 @@
       "summary": "Every business that uses eFundaHR.",
       "steps": [
         "Choose Add, and give the name of the business and its first administrator.",
-        "Choose a business to change its status. Give a reason when you suspend it."
+        "Choose a business to change its status. Give a reason when you suspend it.",
+        "Choose Open to work inside a business. You only see that choice when its administrator gave you access."
       ],
       "tips": [
         "The first administrator gets an email to set a password."
@@ -506,6 +509,7 @@
       ],
       "link": null,
       "go": [
+        "partners",
         "prices",
         "errorLogs",
         "businesses"
@@ -944,7 +948,7 @@
       ],
       "tips": [
         "Who wins a tender is added here by itself.",
-        "A refund from Ilapha is added here by itself too."
+        "A refund from iLapha is added here by itself too."
       ],
       "limits": [
         "Employees are not here. They are under People."
@@ -1340,6 +1344,28 @@
       "go": [
         "publicTenders",
         "publicJobs"
+      ]
+    },
+    "partners": {
+      "title": "Partner apps (eFundaHR staff)",
+      "summary": "An app such as iLapha can make businesses here for its customers, and sign its people in without a second password.",
+      "steps": [
+        "Choose Add, choose the app, and fill in the address of its public keys and the addresses of the app.",
+        "Choose Make its key, and give the key to the developer through a password manager.",
+        "Something wrong? Choose the partner and set Working to No. Its key and its sign-in stop at once."
+      ],
+      "tips": [
+        "A new key stops the one before it.",
+        "One business can stop a partner itself, under Connected apps."
+      ],
+      "limits": [
+        "On the live system only after the partner agreement is signed.",
+        "A partner opens only the one business of the person, for 8 hours. Never an account of eFundaHR staff."
+      ],
+      "link": null,
+      "go": [
+        "staffBusinesses",
+        "errorLogs"
       ]
     }
   },

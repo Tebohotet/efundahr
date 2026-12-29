@@ -36,6 +36,7 @@ Authorization: Bearer efhr_<key id>_<secret>
 | `GET /v1/employees/{id}` | Yes | Where a person stands |
 | `GET /v1/employees?externalRef=` | Yes | The same, by your own id |
 | `PUT /v1/ended` | Yes | [A role ended](/api/connecting-an-app#_4-when-the-role-ends) in your app |
+| `POST /v1/partner/employers` | Partner key | [Make or connect a business](/api/partner-apps) |
 | `PUT /v1/work` | Yes | [What somebody did](/api/work) on a day |
 
 ## What the API will never do

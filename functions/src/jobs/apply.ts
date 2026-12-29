@@ -7,6 +7,7 @@ import { tellApplication } from '../chat/notices';
 import { addDays } from '../hours/time';
 import { accountFor } from '../lib/accounts';
 import { audit, auditIn } from '../lib/audit';
+import { tidyPartners } from '../partners/partners';
 import { notInDemo } from '../lib/demoMode';
 import { db } from '../lib/db';
 import { checkUpload, deleteFile, readFile } from '../lib/files';
@@ -239,4 +240,5 @@ export async function tidyJobs(today: string): Promise<{ forgotten: number; clos
 /** Schedules do not exist in Johannesburg. Only the start comes from Belgium; the data stays where it is. */
 export const tidyJobsNightly = onSchedule({ schedule: 'every day 01:30', timeZone: 'Africa/Johannesburg', region: 'europe-west1', timeoutSeconds: 540 }, async () => {
   await tidyJobs(todaySA());
+  await tidyPartners();
 });

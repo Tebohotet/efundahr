@@ -5,7 +5,7 @@ const live = process.env.APP_ENV === 'prod' || process.env.GITHUB_REF === 'refs/
 
 export default defineConfig({
   title: 'eFundaHR Developer',
-  description: 'Technical reference for eFundaHR: architecture, API, data model, statuses, logs and setup.',
+  description: 'What eFundaHR is, who uses it, workflows and scenarios, and the technical reference: architecture, API, data model and setup.',
   lang: 'en',
   cleanUrls: true,
   lastUpdated: true,
@@ -15,6 +15,7 @@ export default defineConfig({
     siteTitle: false,
     // At most seven entries, or they do not fit on a laptop. Put more pages in a group.
     nav: [
+      { text: 'Product', link: '/product/what-it-is', activeMatch: '^/product/' },
       { text: 'Overview', link: '/overview/architecture', activeMatch: '^/overview/' },
       { text: 'API', link: '/api/overview', activeMatch: '^/api/' },
       { text: 'Reference', link: '/reference/data-model', activeMatch: '^/reference/' },
@@ -31,6 +32,15 @@ export default defineConfig({
       { text: 'User Docs', link: live ? 'https://efundahr-docs.web.app' : 'https://efundahr-dev-docs.web.app' },
     ],
     sidebar: [
+      {
+        text: 'Product',
+        items: [
+          { text: 'What is eFundaHR?', link: '/product/what-it-is' },
+          { text: 'Who uses it', link: '/product/users' },
+          { text: 'Workflows', link: '/product/workflows' },
+          { text: 'Scenarios', link: '/product/scenarios' },
+        ],
+      },
       {
         text: 'Overview',
         items: [
@@ -59,6 +69,7 @@ export default defineConfig({
           { text: 'Payments', link: '/api/payments' },
           { text: 'Errors', link: '/api/errors' },
           { text: 'Connecting an app', link: '/api/connecting-an-app' },
+          { text: 'Partner apps', link: '/api/partner-apps' },
         ],
       },
       {

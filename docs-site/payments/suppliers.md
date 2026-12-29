@@ -4,7 +4,7 @@ Everybody who gets money that is not pay. Under **Payments**, choose **Suppliers
 
 - Choose **Add** for a supplier, or a person who gets money back.
 - Who [wins a tender](/tenders/asking#_5-the-award) is added by itself, and can add the bank details under **My bids**.
-- A refund from Ilapha is added by itself.
+- A refund from iLapha is added by itself.
 
 ## Getting the bank details
 

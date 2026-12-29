@@ -93,7 +93,17 @@ role **Firebase Authentication Admin**. Wait two minutes and run it again.
 
 Sign out and in again. **eFundaHR staff** appears, where you add the first business.
 
-## 7. Automatic deploys (when you want them)
+## 7. Signing people in from a partner app (iLapha)
+
+Only when you connect a [partner app](/api/partner-apps). Our server signs the session, and needs one permission for that:
+
+1. Open the [IAM Service Account Credentials API](https://console.cloud.google.com/apis/library/iamcredentials.googleapis.com), choose this project at the top, and choose **Enable**.
+2. Open [IAM](https://console.cloud.google.com/iam-admin/iam) and find the account that ends in `-compute@developer.gserviceaccount.com`.
+3. Choose the pencil, **Add another role**, **Service Account Token Creator**, and **Save**. Wait two minutes.
+
+Without it, opening eFundaHR from the partner fails, and the log of `ssoStart` says "No session made".
+
+## 8. Automatic deploys (when you want them)
 
 1. Make a service account for GitHub with the roles **Editor**, **Cloud Functions Admin**, **Cloud Run Admin**,
    **Service Account User**, **Secret Manager Admin** and **Firebase Rules Admin**.

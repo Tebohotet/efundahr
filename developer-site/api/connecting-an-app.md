@@ -41,7 +41,7 @@ export async function inviteToHr(person: { uid: string; firstName: string; lastN
 Add `EFUNDAHR_KEY` to the `secrets` of the function that calls it.
 
 ::: warning One key, one business
-A key belongs to one eFundaHR business. While each business in Ilapha needs its own key, keep the keys in a server-only place per business, not in one shared secret.
+A key belongs to one eFundaHR business. While each business in iLapha needs its own key, keep the keys in a server-only place per business, not in one shared secret.
 :::
 
 ## 3. Show the person what is left
@@ -65,7 +65,11 @@ The administrators of the business get a message and a red line on the record. T
 
 ## 5. Tell people
 
-Your app's privacy notice must say that the details go to eFundaHR and why. ID papers do not move across: Ilapha keeps only a hash of the ID number, so the person gives it again in eFundaHR.
+Your app's privacy notice must say that the details go to eFundaHR and why. ID papers do not move across: iLapha keeps only a hash of the ID number, so the person gives it again in eFundaHR.
+
+## Without a second sign-in
+
+With an agreement, your server can make the business here itself, and hand people over. See [Partner apps](/api/partner-apps).
 
 ## An example that works
 

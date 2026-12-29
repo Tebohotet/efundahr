@@ -26,7 +26,7 @@ All times are server times. "Server only" means the rules refuse every read and 
 | `source` | `{app, externalRef}` |
 | `idType`, `hasTaxNumber` | What is saved, never the number |
 | `bank` | `{status, name, last4, note}`, group `bank` |
-| `checks`, `checkExpires`, `checkNotes`, `docs` | One entry per paper. Same shape as Ilapha, read by `DocRecord.fromMaps`. Group `document` |
+| `checks`, `checkExpires`, `checkNotes`, `docs` | One entry per paper. Same shape as iLapha, read by `DocRecord.fromMaps`. Group `document` |
 | `loginUid`, `invitedAt` | The login of this employee |
 | `time` | `{clock, proof, sundays}`: how the hours are kept |
 | `appRefs` | `{app: externalRef}`: other apps where the same person has a role |
@@ -114,6 +114,10 @@ Under `tenants/{t}`. See [Staff transport](/overview/transport).
 ## `publicTenders`, `tenderInvites`, `bids`, `quoteLinks`
 
 And `tenants/{t}/tenders`, `tenants/{t}/quotes`, and the field `modules` of a business. See [Tenders](/overview/tenders).
+
+## `partners`, `partnerEmployers`, `partnerPeople`, `ssoUsed`, `ssoPending`
+
+Only the server reads them. A partner with the hash of its key; which business is which there; which person is which account; tickets that were used; and who still has to sign in once. The last two are cleaned every night. See [Partner apps](/api/partner-apps).
 
 ## `appLogs/{id}`
 

@@ -313,7 +313,7 @@ export const openBids = onCall(async (req) => {
 export const openTenderFile = onCall({ memory: '512MiB' }, async (req) => {
   const p = (req.data ?? {}) as Params;
   const tenderId = id(p.tenderId, 'tenderId');
-  const uid = req.auth?.uid;
+  const uid = req.auth ? requireAuth(req) : undefined;
   const pub = (await publicTender(tenderId).get()).data();
   let tenantId = pub?.tenantId as string | undefined;
   const mail = req.auth?.token.email_verified === true ? String(req.auth.token.email ?? '').toLowerCase() : '';

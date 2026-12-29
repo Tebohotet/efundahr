@@ -74,6 +74,38 @@ paths:
       responses:
         "200": { $ref: "#/components/responses/Payment" }
         default: { $ref: "#/components/responses/Error" }
+  /partner/employers:
+    post:
+      summary: Make or connect a business (partner key)
+      description: Only for partner apps, with a key that starts with efhp_. The same externalRef gives the same business.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [externalRef]
+              properties:
+                externalRef: { type: string, maxLength: 128 }
+                name: { type: string, minLength: 2, maxLength: 100 }
+                regNo: { type: string, example: 2019/123456/07 }
+                owner:
+                  type: object
+                  additionalProperties: false
+                  required: [externalRef, email, emailVerified, name]
+                  properties:
+                    externalRef: { type: string, maxLength: 128 }
+                    email: { type: string, format: email }
+                    emailVerified: { type: boolean, enum: [true] }
+                    name: { type: string, minLength: 2, maxLength: 80 }
+                agreed: { type: boolean, enum: [true] }
+                newKey: { type: boolean, description: Gives a new API key and stops the old one }
+                apiKey: { type: string, description: Connects a business that exists, with a key its administrator made }
+      responses:
+        "200": { $ref: "#/components/responses/Employer" }
+        "201": { $ref: "#/components/responses/Employer" }
+        default: { $ref: "#/components/responses/Error" }
   /business:
     get:
       summary: Which business does this key belong to?
@@ -126,6 +158,18 @@ components:
   securitySchemes:
     key: { type: http, scheme: bearer, description: "efhr_<key id>_<secret>, from Connected apps" }
   responses:
+    Employer:
+      description: The business
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              id: { type: string }
+              externalRef: { type: string }
+              name: { type: string }
+              status: { type: string }
+              apiKey: { type: string, nullable: true, description: Only when it was just made }
     Employee: { description: The person, content: { application/json: { schema: { $ref: "#/components/schemas/Employee" } } } }
     Payment: { description: The refund, content: { application/json: { schema: { $ref: "#/components/schemas/Payment" } } } }
     Error: { description: What went wrong, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }

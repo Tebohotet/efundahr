@@ -39,6 +39,7 @@ import 'package:efundahr/models/open_items.dart';
 import 'package:efundahr/models/status_book.dart';
 import 'package:efundahr/models/quotes.dart';
 import 'package:efundahr/models/transport.dart';
+import 'package:efundahr/services/partner_session.dart';
 import 'package:efundahr/widgets/account_menu.dart';
 import 'package:efundahr/widgets/common.dart';
 import 'package:efunda_style/efunda_style.dart';
@@ -714,5 +715,20 @@ void main() {
     expect(find.text('Change my answer'), findsNothing);
     expect(find.text('Somebody else was chosen this time. Thank you.'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('somebody from a partner app sees its name, and our own again afterwards', (tester) async {
+    expect(PartnerSession.read(null), isNull);
+    expect(PartnerSession.read({'platformAdmin': true}), isNull);
+    final s = PartnerSession.read({'partner': 'ilapha', 'only': 't1', 'until': 5, 'back': 'https://elapha-dev.web.app/#/pay'})!;
+    expect((s.name, s.tenantId, s.until, s.back?.host), ('iLapha', 't1', 5, 'elapha-dev.web.app'));
+    expect(PartnerSession.read({'partner': 'ilapha', 'only': 't1', 'until': 5, 'back': 'javascript:alert(1)'})!.back, isNull);
+    PartnerSession.use(s);
+    addTearDown(() => PartnerSession.use(null));
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: AppPageHeader(title: 'Overview'))));
+    expect(find.text('iLapha'), findsOneWidget);
+    expect(find.text('Payroll by eFundaHR'), findsOneWidget);
+    PartnerSession.use(null);
+    expect((AppBrand.name, AppBrand.by), ('eFundaHR', null));
   });
 }

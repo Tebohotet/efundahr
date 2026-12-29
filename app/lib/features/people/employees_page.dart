@@ -10,7 +10,7 @@ import 'employee_page.dart';
 const employeeFields = [
   FieldSpec('firstName', 'First name', required: true),
   FieldSpec('lastName', 'Surname', required: true),
-  FieldSpec('workerType', 'Worker type', options: workerTypes, required: true, hint: 'Drivers paid commission through Ilapha are not employees by default.'),
+  FieldSpec('workerType', 'Worker type', options: workerTypes, required: true, hint: 'Drivers paid commission through iLapha are not employees by default.'),
   FieldSpec('occupation', 'Occupation', hint: 'Needed before the person can become active.'),
   FieldSpec('department', 'Department'),
   FieldSpec('startDate', 'Start date', isDate: true),

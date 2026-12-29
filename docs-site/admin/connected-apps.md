@@ -1,6 +1,6 @@
 # Connected apps
 
-Another app, such as Ilapha, can send people to eFundaHR and ask how far their onboarding is. Find it in the account menu, the person icon at the top right.
+Another app, such as iLapha, can send people to eFundaHR and ask how far their onboarding is. Find it in the account menu, the person icon at the top right.
 
 ## Connecting
 
@@ -12,6 +12,14 @@ Another app, such as Ilapha, can send people to eFundaHR and ask how far their o
 
 Only the people it sent itself: their number, worker type, status and how many items are still open. Never ID, tax or bank numbers, and never papers.
 
+## Coming from iLapha
+
+iLapha can set this up for you. Then its key is in the list by itself, and you open eFundaHR from iLapha without another password. You still type ID, tax and bank details here, and iLapha never sees them.
+
+Did you use eFundaHR before? Then you sign in here once.
+
 ## Stopping
 
 Choose the key and **Stop the key**. It works at once and cannot be undone. Do this straight away if a key may have leaked, then create a new one.
+
+Stopping a key of iLapha also stops opening eFundaHR from iLapha. Then sign in here with your email address. The first time, choose **Set or forgot password?**

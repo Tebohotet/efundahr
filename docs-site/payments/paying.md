@@ -35,9 +35,9 @@ Somebody who did not prepare the payment, and did not help to choose the supplie
 - **The file was never released:** choose **Not used**. The payments wait for a new file. Be sure: if the bank did pay, people get their money twice.
 - **The bank sent the money back:** open the payment and choose **The bank sent it back**. The bank details must be checked again before the next file.
 
-## Refunds from Ilapha
+## Refunds from iLapha
 
-When Ilapha is connected, a refund that must be paid by hand comes here by itself. The rider gets a [link](/payments/getting-money) to fill in a bank account. Refunds that Paystack pays back to a card do not come here.
+When iLapha is connected, a refund that must be paid by hand comes here by itself. The rider gets a [link](/payments/getting-money) to fill in a bank account. Refunds that Paystack pays back to a card do not come here.
 
 ## Not possible
 

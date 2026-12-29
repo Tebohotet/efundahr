@@ -38,6 +38,7 @@ export { declareEmp201, payEmp201 } from './payroll/declarations';
 export { openPayslip, saveEarlierPay } from './payroll/payslips';
 export { createApiKey, revokeApiKey } from './api/keys';
 export { api } from './api/api';
+export { listPartners, makePartnerKey, savePartner, ssoLink, ssoStart } from './partners/partners';
 // "Try as ..." of the public demo. Refuses everywhere else.
 export { demoFile, demoNightly, demoStart } from './demo/demo';
 

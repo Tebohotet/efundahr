@@ -294,3 +294,14 @@ test('error logs: signed-in people add with fixed fields, only staff read and cl
   await assertSucceeds(getDocs(collection(as('staff', { platformAdmin: true }), 'appLogs')));
   await assertSucceeds(deleteDoc(doc(as('staff', { platformAdmin: true }), 'appLogs/l1')));
 });
+
+test('a session of a partner app opens one business, until its time is over', async () => {
+  await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'tenants/other/members/hr'), { uid: 'hr', roles: ['admin'], status: 'active' }));
+  const until = Date.now() + 3_600_000;
+  const db = as('hr', { partner: 'ilapha', only: T, until });
+  await assertSucceeds(getDoc(doc(db, `tenants/${T}/employees/e1`)));
+  await assertFails(getDoc(doc(db, 'tenants/other')));
+  await assertSucceeds(getDoc(doc(as('hr'), 'tenants/other')));
+  await assertFails(getDoc(doc(as('hr', { partner: 'ilapha', only: T, until: Date.now() - 1000 }), `tenants/${T}/employees/e1`)));
+  for (const p of ['partners/ilapha', 'partnerEmployers/x', 'partnerPeople/x', 'ssoUsed/x', 'ssoPending/x']) await assertFails(getDoc(doc(as('hr'), p)));
+});
